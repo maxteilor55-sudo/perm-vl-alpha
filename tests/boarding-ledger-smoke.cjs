@@ -35,7 +35,8 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
  });
  assert.deepEqual(restored,{id:staged.id,seed:staged.seed,off:staged.off,on:staged.on,done:staged.done});
  const complete=await p.evaluate(()=>{
-  updateTraffic=()=>{};traffic4.bots=[];continueFromMenu4();S.paused=false;
+  updateTraffic=()=>{};traffic4.bots=[];continueFromMenu4();if(typeof prepShift144!=='undefined'&&prepShift144)finishPrepShift144(prepShift144,'skip');S.paused=false;
+  if(S.job.boarding061?.manualHold067)unload();
   for(let i=0;i<10000&&S.passengerAlight;i++)update(.05);
   const receipts=S.job.passengerLedger061[5],capacity=paxTotals038(S.job), variants=new Set(Array.from({length:18},(_,i)=>{const a=paxVisitPlan061(S.job,9,2,65519+i*85);return [a.off,a.on].join('|')}));
   return {receipts,done:S.job.passengerStops.filter(id=>id===5).length,active:!!S.job.boarding061,variants:variants.size,inRange:capacity.onboard<=capacity.capacity};

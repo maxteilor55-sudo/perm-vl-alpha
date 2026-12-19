@@ -17,7 +17,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   let aligned=false;for(let i=-16;i<=16;i++){S.pos=goal+i*.004;if(passengerHere036()?.id===st.id){aligned=true;break}}
   if(!aligned)throw Error('No actual platform door alignment on fixture: '+st.name);
   unload();if(S.passengerStopId!==st.id||!j.boarding061)throw Error('Boarding did not start');
-  S.passengerAlight=paxDwell038(j,st.id)+1;advancePaxVisit061(j,S.passengerAlight);unload();
+  S.passengerAlight=paxDwell038(j,st.id);advancePaxVisit061(j,S.passengerAlight);unload();
+  for(let i=0;i<30&&S.passengerAlight>0;i++)update(.05);
   const pos=S.pos;localDepartureTick044();if(playerDepartureCandidate154())throw Error('Premier while standing');
   S.reverse=-1;S.speed=3;S.pos=pos-.015*j.dir;localDepartureTick044();if(playerDepartureCandidate154())throw Error('Wrong-way departure announcement');
   S.reverse=1;S.pos=pos+.018*j.dir;localDepartureTick044();

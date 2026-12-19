@@ -23,7 +23,7 @@ const path=require('node:path');
     throw Error('Could not physically align doors at stop '+id);
    },
    finish(){
-    for(let i=0;S.passengerAlight>0&&i<1000;i++)update(.1);
+    if(S.job.boarding061?.manualHold067&&!Number.isFinite(S.job.boarding061.closeDoorAt067))unload();for(let i=0;S.passengerAlight>0&&i<1000;i++)update(.1);
     if(S.passengerAlight>0)throw Error('Doors did not complete cycle');
    },
   };
@@ -44,7 +44,7 @@ const path=require('node:path');
  check(state.clock===active.clock&&state.stop===active.stop&&state.kind===active.kind&&state.cross===active.cross&&state.seed===active.seed,'exact optional crossing reload');
  const settled=await page.evaluate(()=>{
   menuReturn4=false;closeModal();S.paused=false;S.throttle=0;
-  for(let i=0;S.passengerAlight>0&&i<1000;i++)update(.1);
+  if(S.job.boarding061?.manualHold067&&!Number.isFinite(S.job.boarding061.closeDoorAt067))unload();for(let i=0;S.passengerAlight>0&&i<1000;i++)update(.1);
   updateUI();
   return {optional:S.job.passengerOptional063.slice(),plan:S.job.passengerStops.slice(),goal:nextPassengerStop038().id,
    totals:paxTotals038(S.job),money:S.money,done:S.completed,entry:S.job.passengerLedger061[1],blocked:$('unloadBtn').disabled,order:S.job.passengerVisitOrder063};
@@ -69,7 +69,7 @@ const path=require('node:path');
    }
    throw Error('Test alignment '+id);
   };
-  const finish=()=>{for(let i=0;S.passengerAlight>0&&i<1000;i++)update(.1);check(!S.passengerAlight,'doors cycle complete');};
+  const finish=()=>{if(S.job.boarding061?.manualHold067&&!Number.isFinite(S.job.boarding061.closeDoorAt067))unload();for(let i=0;S.passengerAlight>0&&i<1000;i++)update(.1);check(!S.passengerAlight,'doors cycle complete');};
   run();
   position(0);const first=paxTotals038(S.job);unload();
   check(S.job.boarding061?.visitKind063==='origin'&&paxVisibleCrossings061().length===0,'origin opens cosmetically without riders');
