@@ -357,7 +357,7 @@ main.shell .controls3d .job-actions #endTrip035{background:#232b2e;border-color:
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-1.5.9';
+const PERM_VL_ALPHA_BUILD='beta-1.5.10';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -5727,16 +5727,17 @@ function renderTrainLights11(front){if(!GL||!(S.time<390||S.time>1080))return;if
 const dynamicLightsBase126=dynamicLights12;dynamicLights12=function(front){const data=dynamicLightsBase126(front),night=(S.time<390||S.time>1080);if(!night||!S.job)return data;const p=playerLampPose126(front);const slots=[{x:(p.fronts[0][0]+p.fronts[1][0])*.5,y:(p.fronts[0][1]+p.fronts[1][1])*.5,z:(p.fronts[0][2]+p.fronts[1][2])*.5-front,r:56},{x:(p.rears[0][0]+p.rears[1][0])*.5,y:(p.rears[0][1]+p.rears[1][1])*.5,z:(p.rears[0][2]+p.rears[1][2])*.5-front,r:-16}];for(let i=0;i<Math.min(2,slots.length);i++){const o=(14+i)*4,L=slots[i];if(o+3<data.length){data[o]=L.x;data[o+1]=L.y;data[o+2]=L.z;data[o+3]=L.r}}return data}
 // Recorded audio bank. The files are small, local, and fetched once after a play gesture.
 // Attribution and edits: assets/audio/credits.txt.
-const recordedFiles4={roll:'rail-roll.mp3',joint:'rail-joint.mp3',horn:'train-horn.mp3',vlHorn:'vl11-226-horn.mp3',brake:'air-brake.mp3',brakeFriction:'brake-friction-field.mp3',birds:'forest-birds.mp3'};
+const recordedFiles4={roll:'rail-roll-steady-160.mp3',joint:'rail-joint.mp3',horn:'train-horn.mp3',vlHorn:'vl11-226-horn.mp3',brake:'air-brake.mp3',brakeFriction:'brake-friction-field.mp3',birds:'forest-birds.mp3'};
 const recordedBuffers4=Object.create(null),recordedShots4=Object.create(null);
 let recordedLoad4=false,rollingSource4=null,rollingGain4=null,brakeLast4=null,brakePending4=false,brakeCooldown4=0,birdWait4=7,brakeNoise4=null;
 function loadRecorded4(){
  if(!ac||recordedLoad4)return;
  recordedLoad4=true;
  for(const [key,file] of Object.entries(recordedFiles4)){
-  fetch('./assets/audio/'+file)
+  const load=name=>fetch('./assets/audio/'+name)
    .then(r=>{if(!r.ok)throw Error('audio asset '+r.status);return r.arrayBuffer()})
-   .then(data=>new Promise((resolve,reject)=>ac.decodeAudioData(data,resolve,reject)))
+   .then(data=>new Promise((resolve,reject)=>ac.decodeAudioData(data,resolve,reject)));
+  const work=load(file);(key==='roll'?work.catch(()=>load('rail-roll.mp3')):work)
    .then(buffer=>{if(buffer?.duration>0)recordedBuffers4[key]=buffer})
    .catch(()=>{}); // The offline and unsupported-codec paths use the original synthesis.
  }

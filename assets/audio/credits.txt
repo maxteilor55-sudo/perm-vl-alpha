@@ -1,10 +1,12 @@
 Perm VL Alpha — использованные полевые аудиозаписи / field-recording credits
 
-rail-roll.mp3 and rail-joint.mp3
+rail-roll.mp3, rail-roll-steady-160.mp3 and rail-joint.mp3
 «Стук колёс поезда» — Ural-66; train wheels recorded inside a carriage.
 Source: https://commons.wikimedia.org/wiki/File:Стук_колёс_поезда.ogg
 License: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
 Changes: excerpts, EQ, crossfade for rolling loop / fades for joint, mono MP3 encoding.
+The alternate rolling loop also evens out volume between pulses and smooths
+the wrap. The separate rail-joint recording was not altered.
 
 train-horn.mp3
 “WWS Signalhorntrainhorn” — Work With Sounds / Konrad Gutkowski; the source also
