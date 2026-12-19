@@ -52,7 +52,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
    await p.locator('#cameraBtn').click();
    const out=await p.evaluate(()=>({mode:camera3D.mode,css:document.body.classList.contains('perm-driver-3d148'),dock:getComputedStyle(document.querySelector('.controls3d')).backgroundColor,dockbox:document.querySelector('.controls3d').getBoundingClientRect().toJSON(),turn:driverYaw148}));
    await p.screenshot({path:'/tmp/perm-vl-cab150-exterior-'+test+'.png'});
-   assert.equal(out.mode,3);assert(!out.css);assert.deepEqual(errors,[]);
+   assert.equal(out.mode,test==='after'?0:3);assert(!out.css);assert.deepEqual(errors,[]);
    results.push({test,state,out});console.log(test,JSON.stringify({state,out}));
   }finally{await b.close()}
  }

@@ -26,7 +26,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
    await p.screenshot({path:'/tmp/perm-vl-driver-cab-assistant.png'});
    await p.locator('#cameraBtn').click();
    const out=await p.evaluate(()=>({mode:camera3D.mode,css:document.body.classList.contains('perm-driver-3d148'),hidden:$('cabOverlay').hidden,verts:driverCabStatic148.count/9}));
-   assert.equal(out.mode,3);assert(!out.css&&out.hidden);assert.deepEqual(errors,[]);
+   assert.equal(out.mode,0);assert(!out.css&&out.hidden);assert.deepEqual(errors,[]);
    console.log(JSON.stringify({state,look,out}));
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

@@ -14,7 +14,7 @@ const path=require('node:path');
   await page.locator('#cargoSelect').selectOption(cargo);
   await page.locator('#destSelect').selectOption('24');
   await page.locator('#acceptBtn').tap();
-  for(let i=0;i<4;i++)await page.locator('#cameraBtn').tap();
+  for(let i=0;i<3;i++)await page.locator('#cameraBtn').tap();
   assert.equal(await page.evaluate(()=>camera3D.mode),name==='freight'?0:4);
   if(name!=='freight'){
    await page.evaluate(()=>{S.mode='running';S.audio=false;S.paused=true;S.time=690;S.speed=0;S.pos=.4;lastRenderSignature='';draw()});

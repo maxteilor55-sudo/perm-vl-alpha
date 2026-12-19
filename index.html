@@ -357,7 +357,7 @@ main.shell .controls3d .job-actions #endTrip035{background:#232b2e;border-color:
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-1.5.2';
+const PERM_VL_ALPHA_BUILD='beta-1.5.3';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -1905,7 +1905,7 @@ let GL=null,program3D=null,envBuffer,trainBuffer,loc3D={},envCell=null,envSeason
 const environment3D=new Mesh3D(1200000),train3D=new Mesh3D(360000);
 let menuPreview4=false,menuPreviewActive4=false,menuPreviewReady4=false;
 const camera3D={mode:0,azimuth:1.12,elevation:.38,zoom:1,labels:[]};
-const cameraNames=['Обзор','Следом','Кабина','Сбоку','Из вагона'];
+const cameraNames=['Обзор','Следом','Кабина',null,'Из вагона'];
 const season3D=[{ground:'#839568',pine:'#385844',leaf:'#849b62',sky:[.62,.76,.82]},{ground:'#78935d',pine:'#365a46',leaf:'#7c9b57',sky:[.51,.71,.83]},{ground:'#988467',pine:'#3b594d',leaf:'#b99660',sky:[.65,.73,.77]},{ground:'#dbe3e5',pine:'#49635d',leaf:'#bfc9be',sky:[.62,.73,.81]}];
 const MAIN_TRACK_RIGHT=2.8, TRACK_SPACING4=5.0;
 const PLAYER_LANE4=-TRACK_SPACING4, OPPOSITE_LANE4=0;
@@ -3229,7 +3229,7 @@ function updateWorldLabels3D(front,dir,matrix){
 }
 function weatherStyleClass4(){const w=weather4();if(w==='rain')return'rainy';if(w==='snow')return'snowy';return'clear'}
 function useFallbackCamera4(){return !!contextBroken}
-function updateFallbackScene4(){driverCabFallback148();const node=$('fallbackScene');if(!node)return;const active=useFallbackCamera4();node.hidden=!active;if(!active)return;const modeClass=camera3D.mode===2?'cab':camera3D.mode===1?'follow':camera3D.mode===3?'side':'overview';node.className='fallback-scene '+modeClass+' '+weatherStyleClass4()+(S.season===3?' snowy':'');const sig=nextSignal4(), note=$('fallbackNote');const next=segmentInfo().next.name;const profiles={0:['#7e9dac','#c6d9dd'],1:['#6e93aa','#c9dce0'],2:['#7c8f9a','#d4d8d2'],3:['#8fa6b3','#dfe7ea']};const sky=profiles[S.season]||profiles[1];node.style.setProperty('--fb-sky1',sky[0]);node.style.setProperty('--fb-sky2',sky[1]); note.hidden=false; note.innerHTML=`<b>${cameraNames[camera3D.mode]}</b>${stops[S.station]?.name||'Линия'} → ${next} · ${sig.aspect==='red'?'СТОЙ':sig.aspect==='yellow'?'ВНИМАНИЕ':'РАЗРЕШЕНО'}`; $('renderError').hidden=true }
+function updateFallbackScene4(){driverCabFallback148();const node=$('fallbackScene');if(!node)return;const active=useFallbackCamera4();node.hidden=!active;if(!active)return;const modeClass=camera3D.mode===2?'cab':camera3D.mode===1?'follow':'overview';node.className='fallback-scene '+modeClass+' '+weatherStyleClass4()+(S.season===3?' snowy':'');const sig=nextSignal4(), note=$('fallbackNote');const next=segmentInfo().next.name;const profiles={0:['#7e9dac','#c6d9dd'],1:['#6e93aa','#c9dce0'],2:['#7c8f9a','#d4d8d2'],3:['#8fa6b3','#dfe7ea']};const sky=profiles[S.season]||profiles[1];node.style.setProperty('--fb-sky1',sky[0]);node.style.setProperty('--fb-sky2',sky[1]); note.hidden=false; note.innerHTML=`<b>${cameraNames[camera3D.mode]}</b>${stops[S.station]?.name||'Линия'} → ${next} · ${sig.aspect==='red'?'СТОЙ':sig.aspect==='yellow'?'ВНИМАНИЕ':'РАЗРЕШЕНО'}`; $('renderError').hidden=true }
 
 /* Coach camera: only the occupied coach shell is replaced. Window apertures
    are real geometry; the route/weather/traffic behind them share the depth buffer. */
@@ -3539,7 +3539,7 @@ function drawCoachGlass074(){
 }
 
 function setup3DControls(){const pointers=new Map();let pinch=0;
- $('cameraBtn').onclick=()=>{const n=coachCameraOffered074()&&!contextBroken?5:4;const old=camera3D.mode;camera3D.mode=(old+1)%n;if(camera3D.mode===COACH_CAM074){coachPan074=0;coachPitch074=-.045;coachOutsideZoom074=camera3D.zoom;camera3D.zoom=1;}else if(old===COACH_CAM074&&coachOutsideZoom074!==null){camera3D.zoom=coachOutsideZoom074;coachOutsideZoom074=null;}if((!GL||contextBroken)&&!menuPreview4){try{GL=null;contextBroken=false;init3D()}catch(e){contextBroken=true}}$('fallbackScene').hidden=true;$('cabOverlay').hidden=camera3D.mode!==2;lastRenderSignature='';$('cameraBtn').textContent='Камера: '+cameraNames[camera3D.mode];updateUI();draw();toast(camera3D.mode===0?'Обзор: проведите по экрану для вращения':camera3D.mode===2?'Кабина: живой 3D-вид из локомотива':cameraNames[camera3D.mode])};$('zoomIn3D').onclick=()=>{camera3D.zoom=clamp(camera3D.zoom*.84,.55,1.8);lastRenderSignature='';draw()};$('zoomOut3D').onclick=()=>{camera3D.zoom=clamp(camera3D.zoom/.84,.55,1.8);lastRenderSignature='';draw()};
+ $('cameraBtn').onclick=()=>{const order=coachCameraOffered074()&&!contextBroken?[0,1,2,COACH_CAM074]:[0,1,2],old=camera3D.mode;camera3D.mode=order[(order.indexOf(old)+1)%order.length];if(camera3D.mode===COACH_CAM074){coachPan074=0;coachPitch074=-.045;coachOutsideZoom074=camera3D.zoom;camera3D.zoom=1;}else if(old===COACH_CAM074&&coachOutsideZoom074!==null){camera3D.zoom=coachOutsideZoom074;coachOutsideZoom074=null;}if((!GL||contextBroken)&&!menuPreview4){try{GL=null;contextBroken=false;init3D()}catch(e){contextBroken=true}}$('fallbackScene').hidden=true;$('cabOverlay').hidden=camera3D.mode!==2;lastRenderSignature='';$('cameraBtn').textContent='Камера: '+cameraNames[camera3D.mode];updateUI();draw();toast(camera3D.mode===0?'Обзор: проведите по экрану для вращения':camera3D.mode===2?'Кабина: живой 3D-вид из локомотива':cameraNames[camera3D.mode])};$('zoomIn3D').onclick=()=>{camera3D.zoom=clamp(camera3D.zoom*.84,.55,1.8);lastRenderSignature='';draw()};$('zoomOut3D').onclick=()=>{camera3D.zoom=clamp(camera3D.zoom/.84,.55,1.8);lastRenderSignature='';draw()};
  $('cameraBtn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')e.stopPropagation()});
  c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2){const a=[...pointers.values()];pinch=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}});
  c.addEventListener('pointermove',e=>{const prev=pointers.get(e.pointerId);if(!prev)return;const dx=e.clientX-prev.x,dy=e.clientY-prev.y;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2){const a=[...pointers.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(d>5&&pinch>5)camera3D.zoom=clamp(camera3D.zoom*pinch/d,.55,1.8);pinch=d;return}if(camera3D.mode===0){camera3D.azimuth-=dx*.006;camera3D.elevation=clamp(camera3D.elevation-dy*.004,.08,1.15);lastRenderSignature=''}else if(coachCameraActive074()){coachPan074=clamp(coachPan074-dx*.007,-1.80,1.80);coachPitch074=clamp(coachPitch074+dy*.004,-1.30,.78);lastRenderSignature=''}});
