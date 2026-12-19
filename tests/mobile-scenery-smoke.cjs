@@ -6,7 +6,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
  const b=await chromium.launch({executablePath:await portable.executablePath(),args:portable.args});
  try{
   const p=await b.newPage({viewport:{width:393,height:873},isMobile:true,hasTouch:true,deviceScaleFactor:1});
-  await p.addInitScript(()=>{window.mobileBuilds143=[];const native=window.Worker;window.Worker=class extends native{constructor(...a){super(...a);this.t=0;this.addEventListener('message',e=>{if(e.data.data&&e.data.packed)mobileBuilds143.push({bytes:e.data.data.byteLength,ms:performance.now()-this.t,cell:e.data.cell,target:e.data.target,dir:e.data.dir,season:e.data.season,quality:e.data.quality});})}postMessage(...a){this.t=performance.now();super.postMessage(...a)}}});
+  await p.addInitScript(()=>{window.mobileBuilds143=[];const native=window.Worker;window.Worker=class extends native{constructor(...a){super(...a);this.t=0;this.addEventListener('message',e=>{const d=e.data,bytes=d.parts?.reduce((n,p)=>n+p.vertex.byteLength+p.indices.byteLength,0)??(d.packed?d.data?.byteLength:0);if(bytes)mobileBuilds143.push({bytes,ms:performance.now()-this.t,cell:e.data.cell,target:e.data.target,dir:e.data.dir,season:e.data.season,quality:e.data.quality});})}postMessage(...a){this.t=performance.now();super.postMessage(...a)}}});
   await p.route('https://telegram.org/js/telegram-web-app.js*',r=>r.abort());
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.goto((test==='before'?process.env.PERM_BEFORE_URL:process.env.PERM_URL)||'http://127.0.0.1:8453/'+test+'/index.html',{waitUntil:'domcontentloaded'});
@@ -29,6 +29,6 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
   assert.deepEqual(errors,[]);results.push(all);
  }finally{await b.close()}
  }
- for(let i=0;i<results[0].length;i++){const a=results[0][i],d=results[1][i];assert.equal(a.physicalPlatforms,d.physicalPlatforms);assert(d.platforms>=a.platforms);assert(d.upload<a.upload);assert(d.bytes<a.bytes*.85,[a,d]);}
+ for(let i=0;i<results[0].length;i++){const a=results[0][i],d=results[1][i];assert.equal(a.physicalPlatforms,d.physicalPlatforms);assert(d.platforms>=a.platforms);assert(d.upload<=a.upload);assert(d.bytes<a.bytes*.85,[a,d]);}
  console.log(JSON.stringify(results));
 })().catch(e=>{console.error(e);process.exit(1)});

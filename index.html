@@ -357,7 +357,7 @@ main.shell .controls3d .job-actions #endTrip035{background:#232b2e;border-color:
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-1.5.8';
+const PERM_VL_ALPHA_BUILD='beta-1.5.9';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -6442,7 +6442,7 @@ function buildFallbackEnvironment4(front,dir){
 }
 // Build streamed scenery away from the UI thread. No external files are requested.
 let sceneryWorker4=null,sceneryBusy4=false,sceneryWorkerFailed4=false;
-const sceneryStride4=24,sceneryBatchVertices4=3*Math.floor(6*1024*1024/(24*3));
+const sceneryStride4=24,sceneryBatchVertices4=60000;
 const sceneryFrameBytes4=1536*1024;
 let sceneryActive4=null,sceneryPending4=null,sceneryRetired4=[],bootstrapSpec4=null;
 let sceneryUploadMaxBytes4=0,sceneryUploadFrames4=0;
@@ -6493,6 +6493,35 @@ function packScenery4(mesh,bins=null){
  }
  return new Uint8Array(buffer);
 }
+// Use 16-bit indices even on WebGL 1. Compare all six packed words, including
+// the normal and color, so flat shading and boundaries remain pixel-identical.
+function indexScenery159(packed,batch=60000){
+ const words=new Uint32Array(packed.buffer,packed.byteOffset,packed.byteLength/4),
+  rows=words.length/6,out=[];
+ const size=1<<Math.ceil(Math.log2(Math.max(8,batch*2))),mask=size-1;
+ const table=new Int32Array(size);
+ for(let first=0;first<rows;first+=batch){
+  const count=Math.min(batch,rows-first),indices=new Uint16Array(count),vertex=new Uint32Array(count*6);
+  table.fill(-1);let unique=0;
+  for(let i=0,a=first*6;i<count;i++,a+=6){
+   const x=words[a],y=words[a+1],z=words[a+2],n=words[a+3],c=words[a+4],d=words[a+5];
+   let h=(Math.imul(x^Math.imul(y,0x9e3779b1),0x85ebca6b)^Math.imul(z^n,0xc2b2ae35)^Math.imul(c^d,0x27d4eb2d))|0;
+   h=Math.imul(h^(h>>>16),0x7feb352d);let cell=(h^(h>>>15))&mask,idx=table[cell];
+   while(idx!==-1){
+    const j=idx*6;
+    if(vertex[j]===x&&vertex[j+1]===y&&vertex[j+2]===z&&vertex[j+3]===n&&vertex[j+4]===c&&vertex[j+5]===d)break;
+    cell=(cell+1)&mask;idx=table[cell];
+   }
+   if(idx===-1){
+    idx=unique++;table[cell]=idx;const j=idx*6;
+    vertex[j]=x;vertex[j+1]=y;vertex[j+2]=z;vertex[j+3]=n;vertex[j+4]=c;vertex[j+5]=d;
+   }
+   indices[i]=idx;
+  }
+  out.push({vertex:new Uint8Array(vertex.buffer.slice(0,unique*24)),indices,count,unique});
+ }
+ return out;
+}
 function sceneryMetaMatches4(s,dir){
  return !!s&&s.season===S.season&&s.dir===dir&&s.target===S.job?.to&&s.quality===S.quality;
 }
@@ -6512,34 +6541,41 @@ function sceneryChunkClose4(s,front,dir){
 function retireScenery4(window){
  if(window?.sections?.length)sceneryRetired4.push(...window.sections);
 }
+function deleteSceneryPart159(part){if(part?.buffer)GL.deleteBuffer(part.buffer);if(part?.elements)GL.deleteBuffer(part.elements)}
 function resetSceneryStream4(release=true){
- if(release&&GL){
-  for(const part of [...(sceneryActive4?.sections||[]),...(sceneryPending4?.sections||[]),...sceneryRetired4])if(part?.buffer)GL.deleteBuffer(part.buffer);
- }
+ if(release&&GL)for(const part of [...(sceneryActive4?.sections||[]),...(sceneryPending4?.sections||[]),...sceneryRetired4])deleteSceneryPart159(part);
  sceneryActive4=null;sceneryPending4=null;sceneryRetired4=[];bootstrapFront4=NaN;bootstrapSpec4=null;
 }
 function drainScenery4(front,dir){
  const next=sceneryPending4,gl=GL;
- // Retire one old VBO even while the next block streams; don't retain multiple full scene generations.
- if(sceneryRetired4.length)gl.deleteBuffer(sceneryRetired4.pop().buffer);
+ if(sceneryRetired4.length)deleteSceneryPart159(sceneryRetired4.pop());
  if(!next)return;
  if(!sceneryChunkClose4(next,front,dir)){
   retireScenery4(next);sceneryPending4=null;lastRenderSignature='';return;
  }
- if(next.offset>=next.data.length)return;
- const at=next.offset,index=Math.floor(at/(sceneryBatchVertices4*sceneryStride4));
- const base=index*sceneryBatchVertices4*sceneryStride4;
- const local=at-base,batchEnd=Math.min(next.data.length,base+sceneryBatchVertices4*sceneryStride4);
- if(!next.sections[index]){
-  const buffer=gl.createBuffer();if(!buffer)throw Error('Не удалось создать буфер пейзажа');
-  const bytes=batchEnd-base;next.sections[index]={buffer,count:bytes/sceneryStride4};
-  gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,bytes,gl.STATIC_DRAW);
- }else gl.bindBuffer(gl.ARRAY_BUFFER,next.sections[index].buffer);
- const end=Math.min(at+(MOBILE_4?Math.floor(sceneryFrameBytes4*.54/24)*24:sceneryFrameBytes4),batchEnd);
- gl.bufferSubData(gl.ARRAY_BUFFER,local,next.data.subarray(at,end));
- sceneryUploadFrames4++;sceneryUploadMaxBytes4=Math.max(sceneryUploadMaxBytes4,end-at);next.offset=end;
- if(end===next.data.length){
-  // Only fully loaded windows are visible. Keep the old scenery during the handoff.
+ const source=next.parts[next.index];if(!source)return;
+ let part=next.sections[next.index];
+ if(!part){
+  const buffer=gl.createBuffer(),elements=gl.createBuffer();
+  if(!buffer||!elements)throw Error('Не удалось создать буфер пейзажа');
+  part=next.sections[next.index]={buffer,elements,count:source.count,unique:source.unique};
+  gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,source.vertex.byteLength,gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,elements);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,source.indices.byteLength,gl.STATIC_DRAW);
+ }
+ let budget=MOBILE_4?Math.floor(sceneryFrameBytes4*.54/24)*24:sceneryFrameBytes4,uploaded=0;
+ if(next.vertexAt<source.vertex.byteLength){
+  const end=Math.min(source.vertex.byteLength,next.vertexAt+budget);
+  gl.bindBuffer(gl.ARRAY_BUFFER,part.buffer);gl.bufferSubData(gl.ARRAY_BUFFER,next.vertexAt,source.vertex.subarray(next.vertexAt,end));
+  uploaded=end-next.vertexAt;next.vertexAt=end;budget-=uploaded;
+ }
+ if(budget>=2&&next.vertexAt===source.vertex.byteLength&&next.indexAt<source.indices.length){
+  const end=Math.min(source.indices.length,next.indexAt+Math.floor(budget/2));
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,part.elements);gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER,next.indexAt*2,source.indices.subarray(next.indexAt,end));
+  uploaded+=(end-next.indexAt)*2;next.indexAt=end;
+ }
+ if(uploaded){next.bytesDone+=uploaded;sceneryUploadFrames4++;sceneryUploadMaxBytes4=Math.max(sceneryUploadMaxBytes4,uploaded)}
+ if(next.indexAt===source.indices.length){next.parts[next.index]=null;next.index++;next.vertexAt=0;next.indexAt=0;}
+ if(next.index===next.parts.length){
   const current=sceneryActive4;
   sceneryActive4={cell:next.cell,season:next.season,dir:next.dir,target:next.target,quality:next.quality,sections:next.sections,tiles:next.tiles,platforms:next.platforms||[]};
   sceneryPending4=null;retireScenery4(current);
@@ -6553,12 +6589,12 @@ function drawSceneryStream4(front,dir,matrix){
  gl.uniform1f(loc3D.uColorScale,4);
  gl.enableVertexAttribArray(loc3D.aPosition);gl.enableVertexAttribArray(loc3D.aNormal);gl.enableVertexAttribArray(loc3D.aColor);
  function bind(part){
-  gl.bindBuffer(gl.ARRAY_BUFFER,part.buffer);
+  gl.bindBuffer(gl.ARRAY_BUFFER,part.buffer);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,part.elements);
   gl.vertexAttribPointer(loc3D.aPosition,3,gl.FLOAT,false,sceneryStride4,0);
   gl.vertexAttribPointer(loc3D.aNormal,3,gl.BYTE,true,sceneryStride4,12);
   gl.vertexAttribPointer(loc3D.aColor,3,gl.UNSIGNED_SHORT,true,sceneryStride4,16);
  }
- if(!matrix||!s.tiles?.length){for(const part of s.sections){bind(part);gl.drawArrays(gl.TRIANGLES,0,part.count)}}
+ if(!matrix||!s.tiles?.length){for(const part of s.sections){bind(part);gl.drawElements(gl.TRIANGLES,part.count,gl.UNSIGNED_SHORT,0)}}
  else{
   // Tiles are contiguous in the packed VBOs. Merge adjacent visible intervals and split only
   // at real buffer boundaries, so draw-call overhead remains bounded.
@@ -6569,7 +6605,7 @@ function drawSceneryStream4(front,dir,matrix){
     if(!part)break;
     const end=Math.min(to,base+part.count);if(end<=at)break;
     if(i!==buffer){bind(part);buffer=i}
-    gl.drawArrays(gl.TRIANGLES,at-base,end-at);at=end;
+    gl.drawElements(gl.TRIANGLES,end-at,gl.UNSIGNED_SHORT,(at-base)*2);at=end;
    }
   }
   for(const t of s.tiles){
@@ -6584,13 +6620,16 @@ function drawSceneryStream4(front,dir,matrix){
 
 function sceneryWorkerSource4(){return `const clamp=${clamp.toString()},lerp=${lerp.toString()},rnd=${rnd.toString()};
 const V3={sub:${V3.sub.toString()},cross:${V3.cross.toString()},dot:${V3.dot.toString()},norm:${V3.norm.toString()}};
-const colorCache={};${rgb.toString()}${mixColor.toString()}${Mesh3D.toString()}${sceneryTilePlan147.toString()}${packScenery4.toString()}
+const colorCache={};${rgb.toString()}${mixColor.toString()}${Mesh3D.toString()}${sceneryTilePlan147.toString()}${packScenery4.toString()}${indexScenery159.toString()}
 const season3D=${JSON.stringify(season3D)},stops=${JSON.stringify(stops)},stationMeta4=${JSON.stringify(stationMeta4)},towns4=${JSON.stringify(towns4)},routeFeatures4=${JSON.stringify(routeFeatures4)},WORLD_PER_KM=${WORLD_PER_KM},STOP_ZONE=${STOP_ZONE},MAIN_TRACK_RIGHT=${MAIN_TRACK_RIGHT},TRACK_SPACING4=${TRACK_SPACING4},PLAYER_LANE4=${PLAYER_LANE4},OPPOSITE_LANE4=${OPPOSITE_LANE4},PERM2_PLAYER_MAIN4=${PERM2_PLAYER_MAIN4},PERM2_OPPOSITE_MAIN4=${PERM2_OPPOSITE_MAIN4},PERM2_EAST_LANES4=${JSON.stringify(PERM2_EAST_LANES4)},PERM2_WEST_LANES4=${JSON.stringify(PERM2_WEST_LANES4)},routeProfile4=${JSON.stringify(routeProfile4)},routeProfileTangents031=${JSON.stringify(routeProfileTangents031)};
 let S={},traffic4={junction:null},playerRoute11={stationId:-1,lane:null},envCell=null,envSeason=-1,envDirection=0,envTarget=null;const environment3D=new Mesh3D(1200000);
 ${routeElevationSample031.toString()}${routeElevationM4.toString()}${trackHeight.toString()}const routeAlignment4=${JSON.stringify(routeAlignment4)};${routeAlignmentSample4.toString()}${trackX.toString()}${trackYaw.toString()}${paintedTrackDistance034.toString()}${drawTrackMarker034.toString()}${drawRouteMarkers034.toString()}const stationYardKinds039=${JSON.stringify(stationYardKinds039)},stationYardRefs039=${JSON.stringify(stationYardRefs039)},stationYardCache039=new Map(),stationTerrainCache039=new Map();${yardProfile039.toString()}${throatProfile039.toString()}${fanLevel039.toString()}const extraServiceSpurs054=${JSON.stringify(extraServiceSpurs054)};${serviceSpurs039.toString()}${spurOffset039.toString()}${railFinish152.toString()}${railRibbon143.toString()}${railCrossSection152.toString()}${trackTie152.toString()}${trackBed152.toString()}${drawMainRail152.toString()}${drawServiceSpurs039.toString()}${stationTerrainBands039.toString()}${yardTerrainGrid039.toString()}${terrainPoint040.toString()}${terrainNearColor040.toString()}${terrainFarColor040.toString()}${terrainTile040.toString()}${terrainFineEdge040.toString()}${terrainOuterTicks040.toString()}${drawTerrainWindow040.toString()}const stationTurnoutCache034=new Map();${stationTurnoutPlan034.toString()}${stationTurnoutEase034.toString()}${stationBlendOffset4.toString()}${stationTurnoutShared034.toString()}${stationYaw034.toString()}${perm2MainLaneAtZ4.toString()}${playerRouteLane11.toString()}${playerTrackX4.toString()}${oppositeTrackX4.toString()}const PERM2_KEEP_OUT_MIN4=${PERM2_KEEP_OUT_MIN4},PERM2_KEEP_OUT_MAX4=${PERM2_KEEP_OUT_MAX4};${perm2LaneClear4.toString()}${physicalPlayerMainX1213.toString()}const mainTrackXForLane4=${mainTrackXForLane4.toString()};${mainTrackYawForLane4.toString()}${playerTrackYaw4.toString()}${terrainHeight.toString()}
 ${routeZone4.toString()}${stationMetaFor4.toString()}const baseTree4=${baseTree4.toString()};const tree3D=${tree3D.toString()};${bush3D.toString()}${roadsideHouse4.toString()}${buildingFoot040.toString()}${townBuilding4.toString()}${stationGreenery032.toString()}${stationTrackCount4.toString()}${stationYardLength4.toString()}${stationYardHalf4.toString()}${stationOffsets4.toString()}${stationOffsetsFor4.toString()}${drawStationYardTrack4.toString()}${drawTurnoutDetails4.toString()}${platformLayout041.toString()}${stationPlatformPeople032.toString()}${clearanceRails034.toString()}${clearanceRanges034.toString()}${clearancePlace034.toString()}${clearanceAxis034.toString()}const paxSlabCache061=new Map();${makePaxSlab061.toString()}${playerBerth150.toString()}${paxDeckY150.toString()}${paxDeckX150.toString()}${clearancePlatformPlan061.toString()}${makeHaltSlabs061.toString()}${paxSlabs061.toString()}${platformDeck145.toString()}${drawPaxSlabs061.toString()}${permForecourt144.toString()}${stationBuilding4.toString()}${stationPortal4.toString()}${drawStationWire4.toString()}
 ${permCityLot071.toString()}${cityGroundQuad071.toString()}${cityGround071.toString()}${cityRibbon071.toString()}${permCityBuilding071.toString()}${drawPermCity071.toString()}${drawMeadowClusters071.toString()}${drawForestDrifts071.toString()}${footbridge11.toString()};const stationFloodlights11=${stationFloodlights11.toString()};${stationExtras11.toString()}${car11.toString()}${crossingGround122.toString()}${crossingFlatPoint122.toString()}${crossingProfile122.toString()}${crossingDeckY122.toString()}${crossingRoadPoint122.toString()}${crossingRibbon122.toString()}${nearCrossingRoad122.toString()}const crossings11=${JSON.stringify(crossings11)};${crossing11.toString()}${drawWaysideDetails152.toString()}const baseBuildEnvironment10=${baseBuildEnvironment10.toString()};const buildEnvironment3D=${buildEnvironment3D.toString()};
-onmessage=function(e){const q=e.data;S=q.state;buildEnvironment3D(q.front,q.dir);const bins=q.packed?sceneryTilePlan147(environment3D):null,data=q.packed?packScenery4(environment3D,bins):environment3D.data.slice(0,environment3D.count);postMessage({data,tiles:bins?.tiles.map(({first,count,b})=>({first,count,b})),packed:!!q.packed,cell:envCell,season:envSeason,dir:envDirection,target:envTarget,quality:S.quality,platforms:environment3D.platforms334||[]},[data.buffer])};`}
+onmessage=function(e){const q=e.data;S=q.state;buildEnvironment3D(q.front,q.dir);
+const bins=sceneryTilePlan147(environment3D),parts=indexScenery159(packScenery4(environment3D,bins),${sceneryBatchVertices4});
+postMessage({parts,tiles:bins.tiles.map(({first,count,b})=>({first,count,b})),cell:envCell,season:envSeason,dir:envDirection,target:envTarget,quality:S.quality,platforms:environment3D.platforms334||[]},parts.flatMap(p=>[p.vertex.buffer,p.indices.buffer]))};`}
+
 function startSceneryWorker4(){
  if(sceneryWorker4||sceneryWorkerFailed4)return;if(typeof Worker==='undefined'){sceneryWorkerFailed4=true;return}
  try{
@@ -6599,8 +6638,8 @@ function startSceneryWorker4(){
   sceneryWorker4.onmessage=e=>{
    sceneryBusy4=false;const q=e.data,dir=S.job?.dir||1,front=S.pos*WORLD_PER_KM*dir;
    if(contextBroken||!GL||!sceneryChunkClose4(q,front,dir))return;
-   if(!q.packed||!(q.data instanceof Uint8Array)||!q.data.length||q.data.length%(sceneryStride4*3)!==0)return;
-   sceneryPending4={...q,offset:0,sections:[]};lastRenderSignature='';
+   if(!q.parts?.length||q.parts.some(p=>!(p.vertex instanceof Uint8Array)||!(p.indices instanceof Uint16Array)||p.count!==p.indices.length||p.count%3!==0))return;
+   sceneryPending4={...q,index:0,vertexAt:0,indexAt:0,bytesDone:0,totalBytes:q.parts.reduce((n,p)=>n+p.vertex.byteLength+p.indices.byteLength,0),sections:[]};lastRenderSignature='';
   };
   sceneryWorker4.onerror=()=>{
    sceneryWorkerFailed4=true;sceneryBusy4=false;sceneryWorker4?.terminate();sceneryWorker4=null;
@@ -8161,7 +8200,7 @@ function tickPrepShift144(){
   if(!sceneryPending4)warmDepartureSlice147(p);
   if(!sceneryChunkClose4(sceneryActive4,front,dir)&&!sceneryWorkerFailed4){
    const b=sceneryPending4;
-   if(b&&sceneryChunkClose4(b,front,dir))prepShiftStatus144(1,'Загружаем первый участок пути: '+Math.floor(b.offset*100/b.data.length)+'%');
+   if(b&&sceneryChunkClose4(b,front,dir))prepShiftStatus144(1,'Загружаем первый участок пути: '+Math.floor(b.bytesDone*100/b.totalBytes)+'%');
    else if(!sceneryBusy4&&!b)refreshScenery4(front,dir,true);
    return;
   }

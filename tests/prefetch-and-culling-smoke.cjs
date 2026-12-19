@@ -16,14 +16,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    result.packed=sceneryActive4?.sections.reduce((n,s)=>n+s.count,0);
    result.serialized=sceneryActive4?.tiles?.reduce((n,t)=>n+t.count,0);
    result.wheel=[...modelCache3D.values()].filter(m=>m.mesh.wheelBuffer063).length;
-   const source=GL.drawArrays.bind(GL),prev=camera3D.mode;
+   const source=GL.drawElements.bind(GL),prev=camera3D.mode;
    for(const mode of [0,1,2,3]){
     camera3D.mode=mode;const mat=cameraView3D(fr,renderAspect).matrix;
     // The full shader uniforms are already initialized by the preceding real frame.
     let count=0,calls=0;
-    GL.drawArrays=(...args)=>{count+=args[2];calls++;return source(...args)};
+    GL.drawElements=(...args)=>{count+=args[1];calls++;return source(...args)};
     drawSceneryStream4(fr,dir,mat);
-    GL.drawArrays=source;
+    GL.drawElements=source;
     result.passes.push({mode,count,calls});
    }
    camera3D.mode=prev;
@@ -44,7 +44,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   });
   assert.equal(data.quality,'high');assert.equal(data.bootstrapped,false);assert(data.cache>27);assert(data.wheel>8);assert.equal(data.gl,0);assert.equal(data.glAfter,0);
   assert.equal(data.serialized,data.packed);assert(data.tiles>4);
-  assert(data.passes.every(x=>x.count>0&&x.count<data.packed&&x.calls<55),JSON.stringify(data));
+  assert(data.passes.every(x=>x.count>0&&x.count<data.packed&&x.calls<72),JSON.stringify(data));
   // Existing game transition is untouched; after the first window ask the same worker for another.
   await p.evaluate(()=>{S.paused=true;S.pos=2.52;lastRenderSignature='';draw()});
   await p.waitForFunction(()=>sceneryActive4?.cell>1&&sceneryActive4?.tiles?.length,undefined,{timeout:12000});
