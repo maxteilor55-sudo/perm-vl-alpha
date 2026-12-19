@@ -459,7 +459,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-3.0.9';
+const PERM_VL_ALPHA_BUILD='beta-3.0.10';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -927,11 +927,16 @@ const playerOriginDepart154=new WeakMap(),playerRegularDepart154=new WeakMap();
 let regularDepartureSerial154=0;
 function emitPlayerDeparture154(id,j){
  if(localPax044(j)){emitLocalStop044('departure',id,j);return}
+ emitExpressMovement310('departure',id,j);
+}
+// Read-only record of the driver's actual stop and outbound movement.
+function emitExpressMovement310(kind,id,j){
  let events=playerRegularDepart154.get(j);
  if(!events){events=[];playerRegularDepart154.set(j,events)}
- events.push({serial:++regularDepartureSerial154,kind:'departure',stationId:id,serviceNo:paxPlayerService041(j),
-  serviceOrigin:j.from,serviceDestination:j.to,eventVisualTime:S.visualTime||0,clock304:S.time,terminal:false,local:false});
- if(events.length>12)events.shift();
+ if(events.some(e=>e.kind===kind&&e.stationId===id))return;
+ events.push({serial:++regularDepartureSerial154,kind,stationId:id,serviceNo:paxPlayerService041(j),
+  serviceOrigin:j.from,serviceDestination:j.to,eventVisualTime:S.visualTime||0,clock304:S.time,terminal:id===j.to,local:false});
+ if(events.length>24)events.shift();
 }
 function regularPlayerDeparture154(j){
  const pending=j.playerDeparture154;
@@ -1275,7 +1280,12 @@ const j=S.job,passenger=passengerJob033(j);
    j.boarding061={...paxVisitPlan061(j,st.id,doors.length),visitKind063:kind,manualHold067:true};
    if(kind==='confirmation'||kind==='origin'){j.boarding061.off=0;j.boarding061.on=0;}
 
-   S.passengerStopId=st.id;S.passengerAlight=.001;S.speed=0;if(localPax044(j)&&kind!=='origin')emitLocalStop044('arrival',st.id,j);setControls(0,100);doorCue067('open');save();updateUI();toast(st.id===j.to?'Конечная. Идёт высадка пассажиров.':'Двери открыты. Сначала высадка, затем посадка.');return}
+   S.passengerStopId=st.id;S.passengerAlight=.001;S.speed=0;
+   if(kind!=='origin'&&kind!=='confirmation'){
+    if(localPax044(j))emitLocalStop044('arrival',st.id,j);
+    else emitExpressMovement310('arrival',st.id,j);
+   }
+   setControls(0,100);doorCue067('open');save();updateUI();toast(st.id===j.to?'Конечная. Идёт высадка пассажиров.':'Двери открыты. Сначала высадка, затем посадка.');return}
   if(S.passengerStopId!==st.id)return;
   const tx=j.boarding061;
   if(!tx||tx.id!==st.id)return;
@@ -1297,7 +1307,7 @@ const j=S.job,passenger=passengerJob033(j);
   if(st.id!==j.to){
    const kind=applyPaxStopVisit063(j,st,tx,d);
    if(localPax044(j))j.localDeparture044={id:st.id,pos:S.pos};
-   else if(passengerPlan038(j).some(e=>e.id===st.id&&!e.terminal))j.playerDeparture154={id:st.id,pos:S.pos};
+   else j.playerDeparture154={id:st.id,pos:S.pos};
    setControls(0,100);save();updateUI();chime();toast(st.name+(kind==='confirmation'?' · расписание подтверждено, повторной посадки нет.':' · вышло '+d.off+' · село '+d.on+'.')+' Двери закрыты.');return
   }
  }else if(distance()>STOP_ZONE||S.speed>.15){toast('Полностью остановитесь в зелёной зоне выгрузки');return}
