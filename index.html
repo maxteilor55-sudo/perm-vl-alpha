@@ -357,7 +357,7 @@ main.shell .controls3d .job-actions #endTrip035{background:#232b2e;border-color:
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-1.5.7';
+const PERM_VL_ALPHA_BUILD='beta-1.5.8';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -967,7 +967,7 @@ function restore(data){if(!data||typeof data!=='object')return false;
  n.loco=(Object.hasOwn(specs,data.loco)&&data.loco!=='ВЛ11')?data.loco:data.loco==='ВЛ11'&&n.vl11?'ВЛ11':'ВЛ10';n.time=clamp(finite(data.time,380),0,1439.99);n.season=clamp(Math.floor(finite(data.season,1)),0,3);n.seasonTimer=clamp(finite(data.seasonTimer),0,240);
  ['seasonAuto','audio','music','weather','railSound','ambientSound'].forEach(k=>{if(typeof data[k]==='boolean')n[k]=data[k]});n.dayNumber=clamp(Math.floor(finite(data.dayNumber,1)),1,9999);n.weatherMode=['clear','clouds','rain','fog','snow','auto'].includes(data.weatherMode)?data.weatherMode:'auto';n.quality=['auto','low','high'].includes(data.quality)?data.quality:'auto';n.lastArrivalDir=data.lastArrivalDir===-1?-1:data.lastArrivalDir===1?1:0;n.locoFacing=data.locoFacing===-1?-1:1;n.turnaround=clamp(finite(data.turnaround),0,20);n.turnaroundFromDir=data.turnaroundFromDir===-1?-1:data.turnaroundFromDir===1?1:0;n.turnaroundToDir=data.turnaroundToDir===-1?-1:data.turnaroundToDir===1?1:0;n.job=null;n.mode='depot';
  const j=data.job;if(j&&Number.isInteger(j.from)&&Number.isInteger(j.to)&&stops[j.from]&&stops[j.to]&&j.from!==j.to&&[4,6,8,16,32].includes(j.count)&&Number.isInteger(j.cargo)&&cargoTypes[j.cargo]&&(!passengerJob033(j)||(!stops[j.to].op&&j.count<=8))&&Number.isFinite(j.pay)&&j.pay>0){
- n.job={from:j.from,to:j.to,count:j.count,cargo:j.cargo,pay:clamp(j.pay,1,1e7),km:Math.abs(stops[j.to].km-stops[j.from].km),dir:Math.sign(stops[j.to].km-stops[j.from].km),demand:clamp(finite(j.demand,1),.5,2)};if(freightJob035(n.job)){
+ n.job={from:j.from,to:j.to,count:j.count,cargo:j.cargo,pay:clamp(j.pay,1,1e7),km:Math.abs(stops[j.to].km-stops[j.from].km),dir:Math.sign(stops[j.to].km-stops[j.from].km),demand:clamp(finite(j.demand,1),.5,2)};if(Number.isInteger(j.yardSeed158)&&j.yardSeed158>0&&j.yardSeed158<=0x7fffffff)n.job.yardSeed158=j.yardSeed158;if(freightJob035(n.job)){
  const q=j.reception035, lane=Number.isFinite(q?.lane)?q.lane:null;
  n.job.reception035={requested:q?.requested===true,lane,entered:q?.requested===true&&lane!==null&&q?.entered===true,legacy:!q||q.legacy===true};
  }if(Number.isInteger(j.route036?.stationId)&&stops[j.route036.stationId]&&!stops[j.route036.stationId].op&&Number.isFinite(j.route036.lane))n.job.route036={stationId:j.route036.stationId,lane:j.route036.lane};n.mode=data.mode==='turnaround'?'turnaround':data.mode==='coupling'?'coupling':'running';n.couple=clamp(finite(data.couple),0,passengerBoardTime033(n.job));n.passengerAlight=passengerJob033(n.job)?clamp(finite(data.passengerAlight),0,900):0;n.passengerStopId=Number.isInteger(data.passengerStopId)&&stops[data.passengerStopId]?data.passengerStopId:-1;if(passengerJob033(n.job)&&j.passengerAll044===true)n.job.passengerAll044=true;n.job.passengerStops=passengerJob033(n.job)?passengerStopsNormal038(n.job,j.passengerStops):[];if(n.passengerStopId<0)n.passengerAlight=0;if(passengerJob033(n.job))restoreOptionalPax063(n,j);restorePassengerPlan038(n,j);restorePaxVisits061(n,j);if(n.mode==='turnaround'&&!n.turnaroundFromDir)n.turnaroundFromDir=-n.job.dir;if(n.mode==='turnaround'&&!n.turnaroundToDir)n.turnaroundToDir=n.job.dir;n.speed=clamp(finite(data.speed),0,100);n.throttle=clamp(Math.round(finite(data.throttle)),0,8);n.brake=clamp(finite(data.brake),0,100);n.air=clamp(finite(data.air),0,100);n.integrity=clamp(finite(data.integrity,100),0,100);n.reverse=data.reverse===-1?-1:1;n.auto=!!data.auto;n.paused=true;
@@ -3634,7 +3634,31 @@ function addStationBot4(stationId,dir,wait=20,slot=0){const st=stops[stationId];
  // Try multiple legal tracks and multiple longitudinal slots. If nothing is safe, skip the spawn.
  let ok=false;for(let attempt=0;attempt<16;attempt++){bot.departLane=stationSpawnLane125(st,dir,slot+id*2+attempt);bot.routeLane=bot.departLane;bot.z=safeStationBotPosition125(st,dir,slot+attempt*3,count,loco);if(stationSpawnClear125(bot)){ok=true;break}}
  if(!ok)return null;traffic4.bots.push(bot);return bot}
-function resetTraffic4(){const f=playerFront4();traffic4={key:S.job?`${S.job.from}:${S.job.to}:${S.completed}`:'depot',bots:[],junction:null,serial:0,completed:0,seen:new Set(),incidents:0,stationSeed:0,interlocks:{}};if(!S.job)return;addBot4(f+3600,1,0);addBot4(f+1900,-1,0);addBot4(f+3100,-1,0);const km=S.pos,open=stops.filter(s=>!s.op&&s.id!==S.station).sort((a,b)=>Math.abs(a.km-km)-Math.abs(b.km-km));for(let i=0;i<Math.min(7,open.length);i++){const st=open[i];const baseWait=18+Math.floor(Math.random()*35)+i*5;addStationBot4(st.id,i%2?1:-1,baseWait,i);if(stationTrackCount4(st.id)>=7&&i<3)addStationBot4(st.id,i%2?-1:1,42+i*7,i+3)}}
+function shiftTrafficSeed158(){
+ const j=S.job;if(!j)return 1;
+ return j.yardSeed158??(j.yardSeed158=1+Math.floor(Math.random()*0x7ffffffe))
+}
+function yardRand158(seed,index){
+ let x=(seed^Math.imul(index+1,0x9e3779b1))>>>0;
+ x=Math.imul(x^(x>>>16),0x7feb352d);x=Math.imul(x^(x>>>15),0x846ca68b);
+ return ((x^(x>>>16))>>>0)/4294967296
+}
+function resetTraffic4(){
+ const f=playerFront4(),seed=shiftTrafficSeed158();
+ traffic4={key:S.job?`${S.job.from}:${S.job.to}:${S.completed}`:'depot',seed,bots:[],junction:null,serial:0,completed:0,seen:new Set(),incidents:0,stationSeed:0,interlocks:{}};
+ if(!S.job)return;
+ addBot4(f+3400+yardRand158(seed,1)*660,1,0);
+ addBot4(f+1700+yardRand158(seed,2)*430,-1,0);
+ addBot4(f+2900+yardRand158(seed,3)*470,-1,0);
+ const km=S.pos,open=stops.filter(st=>!st.op&&st.id!==S.job.from).sort((a,b)=>Math.abs(a.km-km)-Math.abs(b.km-km));
+ for(let i=0;i<Math.min(7,open.length);i++){
+  const st=open[i],key=st.id*23+83,choice=yardRand158(seed,key);
+  if(choice<.24)continue;
+  const dir=yardRand158(seed,key+1)<.5?-1:1,slot=Math.floor(yardRand158(seed,key+2)*18);
+  addStationBot4(st.id,dir,18+Math.floor(yardRand158(seed,key+3)*47)+i*4,slot);
+  if(stationTrackCount4(st.id)>=8&&i<3&&choice>.76)addStationBot4(st.id,-dir,31+yardRand158(seed,key+4)*43,(slot+7)%18);
+ }
+}
 function routeBlend4(z,center,stationId){const outer=stationYardLength4(stationId)+28,inner=Math.max(70,outer*.48),d=Math.abs(z-center);if(d>=outer)return 0;if(d<=inner)return 1;const t=clamp((outer-d)/(outer-inner),0,1);return t*t*(3-2*t)}
 function laneAt4(bot,z){const base=baseLaneForDir4(bot.dir),routeDir=S.job?.dir||1;let chosen=perm2MainLaneAtZ4(z,bot.dir),best=1e9;for(const pair of[[bot.departStation,bot.departLane],[bot.arriveStation,bot.arriveLane],[bot.previousStation036,bot.previousLane036]]){const sid=pair[0],lane=pair[1];if(sid==null||lane==null)continue;const st=stops[sid];if(!st||st.op)continue;const center=st.km*WORLD_PER_KM*routeDir,d=Math.abs(z-center);if(d<stationYardLength4(st.id)&&d<best){chosen=stationBlendOffset4(z,center,lane,st.id);best=d}}return chosen}
 
@@ -5402,9 +5426,9 @@ function updatePlayerRoute11(){ensureStationScenario11();if(!S.job){playerRoute1
 
 
 // Diverse traffic and occasional occupied main track on larger stations.
-function spawnStationTraffic11(){if(!S.job)return;const open=stops.filter(s=>!s.op&&Math.abs(s.km-S.pos)<15).sort((a,b)=>Math.abs(a.km-S.pos)-Math.abs(b.km-S.pos));let made=0;for(const st of open){const meta=stationMetaFor4(st.id);if(meta.tracks<6||made>=5)continue;const seed=(traffic4.seed||1)+st.id*211;const qty=meta.tracks>=10?2+(rnd(seed)>.45?1:0):1;for(let q=0;q<qty&&traffic4.bots.length<15;q++){const dir=(q+st.id)%2?1:-1,b=addStationBot4(st.id,dir,48+Math.floor(rnd(seed+q*7)*90),q+5);if(!b)continue;if(!passengerJob033(b)){b.count=aiCountChoice14(seed+q*13);b.cargo=Math.floor(rnd(seed+q*17)*passengerCargoId033);b.loco=['ВЛ8','ВЛ10','ВЛ11','ВЛ23','2ТЭ10В','2ТЭ116','2ЭС10','2ЭС6'][Math.floor(rnd(seed+q*19)*8)];}made++}if(meta.tracks>=7&&rnd(seed+91)>.55&&traffic4.bots.length<15){const b=addStationBot4(st.id,1,70+Math.floor(rnd(seed+101)*100),11);if(b){if(!b.servicePlan040){b.departLane=PLAYER_LANE4;b.arriveLane=PLAYER_LANE4;b.routeLane=PLAYER_LANE4;b.routeMode='main';b.routeState='parked'}made++}}}}
+function spawnStationTraffic11(){if(!S.job)return;const open=stops.filter(s=>!s.op&&Math.abs(s.km-S.pos)<15).sort((a,b)=>Math.abs(a.km-S.pos)-Math.abs(b.km-S.pos));let made=0;for(const st of open){const meta=stationMetaFor4(st.id);if(meta.tracks<6||made>=5||st.id===S.job.from)continue;const seed=(traffic4.seed||1)+st.id*211;if(yardRand158(seed,275)<.36)continue;const qty=meta.tracks>=10?2+(rnd(seed)>.45?1:0):1;for(let q=0;q<qty&&traffic4.bots.length<15;q++){const dir=(q+st.id)%2?1:-1,b=addStationBot4(st.id,dir,48+Math.floor(rnd(seed+q*7)*90),q+5);if(!b)continue;if(!passengerJob033(b)){b.count=aiCountChoice14(seed+q*13);b.cargo=Math.floor(rnd(seed+q*17)*passengerCargoId033);b.loco=['ВЛ8','ВЛ10','ВЛ11','ВЛ23','2ТЭ10В','2ТЭ116','2ЭС10','2ЭС6'][Math.floor(rnd(seed+q*19)*8)];}made++}if(meta.tracks>=7&&rnd(seed+91)>.55&&traffic4.bots.length<15){const b=addStationBot4(st.id,1,70+Math.floor(rnd(seed+101)*100),11);if(b){if(!b.servicePlan040){b.departLane=PLAYER_LANE4;b.arriveLane=PLAYER_LANE4;b.routeLane=PLAYER_LANE4;b.routeMode='main';b.routeState='parked'}made++}}}}
 const resetTrafficBase11=resetTraffic4;
-resetTraffic4=function(){resetTrafficBase11();traffic4.seed=Math.floor(Math.random()*1e9);spawnStationTraffic11();playerRoute11={stationId:-1,lane:null,trackNo:0,reason:'',assigned:false}};
+resetTraffic4=function(){resetTrafficBase11();spawnStationTraffic11();playerRoute11={stationId:-1,lane:null,trackNo:0,reason:'',assigned:false}};
 
 // Seasonal dynamic weather. Snow is impossible outside winter even if an old save requested it.
 weather4=function(){if(!S.weather)return'clear';const seasonSets=[['clear','clouds','rain','fog','rain'],['clear','clear','clouds','rain','clear','clouds'],['clouds','rain','fog','clear','clouds'],['snow','clouds','snow','fog','clear','snow']];if(S.weatherMode!=='auto'){if(S.weatherMode==='snow'&&S.season!==3)return S.season===1?'rain':'clouds';return S.weatherMode||'clear'}const slot=Math.floor((S.visualTime||0)/210),set=seasonSets[S.season]||seasonSets[1],idx=Math.floor(rnd(slot*37+S.season*101+(S.dayNumber||1)*13)*set.length);return set[idx]};
@@ -7754,13 +7778,16 @@ refreshInterlocks4=function(){baseCommuterRefresh040();refreshCommuterSlots040()
 
 // Sparse, real yard consists. Geometry and shared interlocking remain authoritative.
 const YARD_STAGE_NEAR045=1250,YARD_STAGE_RANGE045=5850,YARD_STAGE_KEEP045=6460;
-const yardMajor045=st=>!!st&&!st.op&&stationTrackCount4(st.id)>=8;
+const yardMajor045=st=>!!st&&!st.op&&stationTrackCount4(st.id)>=6;
 /* Reserve two through roads; favor useful near-side berths first, without making parked
    display stock out of nonphysical portals or channels used by the active player train. */
 function yardCountTarget076(st,cold){
- const tracks=stationTrackCount4(st.id);
- if(tracks>=14)return S.quality==='low'?2:S.quality==='high'?4:3;
- return tracks>=10&&S.quality!=='low'?2:1+(!!cold&&tracks>=10?1:0)
+ const tracks=stationTrackCount4(st.id),pick=yardRand158(shiftTrafficSeed158(),st.id*131+21);
+ const limit=tracks>=14?(S.quality==='low'?2:3):tracks>=10&&S.quality!=='low'?2:1;
+ if(cold&&st.id===0)return Math.min(limit,pick<.30?1:pick<.77?2:3);
+ if(pick<(cold?.17:tracks>=10?.23:.39))return 0;
+ return Math.min(limit,1+Math.floor(pick*(tracks>=14?3:2)));
+
 }
 function yardWorldRoom076(){
  return traffic4.bots.reduce((n,b)=>n+!b.done,0)<(S.quality==='low'?18:S.quality==='high'?25:22)
@@ -7823,19 +7850,35 @@ function makeYardStock045(st,dir,cold,slot){
  const geo=dir*(S.job?.dir||1),center=st.km*WORLD_PER_KM*(S.job?.dir||1),
    target=stops.filter(s=>!s.op&&(s.km-st.km)*geo>2).sort((a,b)=>(a.km-b.km)*geo)[0];
  if(!target)return null;
- const id=++traffic4.serial,plan=slot===0&&traffic4.bots.filter(b=>!b.done&&b.emu==='ed4m').length<3?commuterPlan040(st.km,geo,st.id):null;
- const b={id,z:center,dir,count:4+(st.id%2)*2,loco:['ВЛ11','2ЭС6','2ЭС10','ВЛ10'][(st.id+slot)%4],cargo:plan?passengerCargoId033:(st.id+slot*3)%passengerCargoId033,
-  speed:0,wait:60,done:false,delivered:false,from:st.id,to:target.id};
- if(plan)configureCommuter040(b,plan,true);else{configureBotRoute4(b);decorateBot12(b,st.id);b.routeState='parked';}
- const readyAt=b.readyVisual040||0;
- for(const lane of lanes){
+ const seed=shiftTrafficSeed158(),key=st.id*257+slot*73+(dir>0?7:29),pick=i=>yardRand158(seed,key+i),
+  id=++traffic4.serial,canEmu=traffic4.bots.filter(b=>!b.done&&b.emu==='ed4m').length<3,
+  plan=canEmu&&pick(1)<(slot===0?.37:.16)?commuterPlan040(st.km,geo,st.id):null,
+  express=!plan&&pick(2)<(stationTrackCount4(st.id)>=10?.23:.09),
+  fleet=express?['ВЛ10','ВЛ11','ВЛ23','2ЭС6']:['ВЛ8','ВЛ10','ВЛ11','ВЛ23','2ЭС6','2ЭС10','2ТЭ116','2ТЭ10В'],
+  b={id,z:center,dir,count:(plan||express?[4,6,8]:[4,4,6,8])[Math.floor(pick(3)*(plan||express?3:4))],
+   loco:fleet[Math.floor(pick(4)*fleet.length)],cargo:plan||express?passengerCargoId033:Math.floor(pick(5)*passengerCargoId033),
+   speed:0,wait:60,done:false,delivered:false,from:st.id,to:target.id};
+ if(plan)configureCommuter040(b,plan,true);else{
+  configureBotRoute4(b);decorateBot12(b,st.id);
+  if(express)b.serviceType='пассажирский экспресс';b.routeState='parked'
+ }
+ const readyAt=b.readyVisual040||0,now=S.visualTime||0;
+ // Rotate lanes with a slight preference for visible near-side tracks, never the main.
+ const roadOrder=lanes.map((lane,i)=>[lane,pick(10+i)+.07*i]).sort((a,b)=>a[1]-b[1]);
+ for(const [lane] of roadOrder){
   b.departLane=lane;b.routeLane=lane;b.routeMode='siding';
-  for(const off of [108+slot*17,92+slot*15,126+slot*14,154,176,194,225,268]){
+  const half=stationYardLength4(st.id);
+  // Randomized centers rather than a fixed staircase of locomotive noses.
+  const len=length4(b.count,b.loco),spread=Math.min(115,Math.max(28,half*.29)),
+   offsets=Array.from({length:18},(_,i)=>len*.49+Math.round((pick(30+i)*2-1)*spread));
+  offsets.push(Math.ceil(len+10),Math.ceil(len+38),108,142,176,205,232,265);
+  for(const off of offsets){
    b.z=center+dir*off;
    if(!yardRoadAvailable045(st,b,cold))continue;
-   // Same trains drive out of these actual occupied slots; once staged they cannot be reseated.
    b.committedPath036=true;
-   b.yardStock045={station:st.id,phase:'staged',cold,due:null,readyAt,born:S.visualTime||0};
+   // Some departures are due before the player reaches the yard. Others wait alongside.
+   const dwell=12+Math.floor(pick(65)*76),early=!cold&&pick(66)<.45;
+   b.yardStock045={station:st.id,phase:'staged',cold,due:early?now+8+Math.floor(pick(67)*43):null,readyAt,born:now,dwell};
    b.routeState='yard_parked';b.wait=60;traffic4.bots.push(b);return b;
   }
  }
@@ -7850,7 +7893,7 @@ function stageYard045(st,cold=false){
    yardSidingLanes045(st,b.dir).some(l=>Math.abs(l-b.departLane)<.2));
  const max=yardCountTarget076(st,cold);
  if(existing.length>=max){seen.add(st.id);return 0}
- let made=0;const dirs=cold?[1,-1]:st.id%2?[1,-1]:[-1,1];
+ let made=0;const dirs=yardRand158(shiftTrafficSeed158(),st.id*59+101)<.5?[1,-1]:[-1,1];
  // Start with at most one on either side. Terminals may have no route in the second
  // direction; retry the viable side on another physical lane, not another fake train.
  for(let round=0;round<max&&existing.length+made<max;round++){
@@ -7878,8 +7921,9 @@ function yardDepartureHold045(b){
  const y=b.yardStock045;if(!y||y.phase==='released')return false;
  const now=S.visualTime||0,dist=trafficDistance037(b),station=stops[y.station];
  if(dist>YARD_STAGE_KEEP045){b.done=true;return true}
+ if(dist>AI_VIEW4+250){b.wait=60;b.speed=0;return true}
  if(yardProtectPlayer076(b,station,y)){b.wait=Math.max(.5,b.wait||0);b.speed=0;b.routeState='yard_parked';return true}
- if(y.due==null&&dist<=YARD_STAGE_NEAR045)y.due=now+26+((b.id*17+station.id)%30);
+ if(y.due==null&&dist<=YARD_STAGE_NEAR045)y.due=now+(y.dwell??26+((b.id*17+station.id)%30));
  const leave=Math.max(y.due??Infinity,y.readyAt);
  if(now<leave){
   b.wait=Number.isFinite(leave)?Math.max(.05,leave-now):60;b.speed=0;b.routeState='yard_parked';return true;
@@ -7904,7 +7948,8 @@ resetTraffic4=function(){
 };
 const yardAcceptBase045=acceptJob;
 acceptJob=function(){
- const previous=S.job;yardAcceptBase045();if(previous||!S.job||!yardMayStageOrigin076())return;
+ const previous=S.job;yardAcceptBase045();if(previous||!S.job)return;
+ shiftTrafficSeed158();save();if(!yardMayStageOrigin076())return;
  // Seed real parked stock before the first gameplay frame, including immediate-running passenger jobs.
  resetTraffic4();
 };
