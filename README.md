@@ -53,3 +53,9 @@ The mobile tests use separate browser sessions, not the live Telegram save. The 
 - Optional ED4M all-stops service, including minor stops. The ordinary passenger express is unchanged.
 - Near-station yard traffic uses real track occupancy and the common dispatcher. The exit signal explains a true lock or occupied path; it can release a reservation only when a stopped train behind the player physically cannot use it.
 - Fuller crossing barriers, consistent rails and ballast, small wayside details, and a field recording of braking friction; [audio attribution](assets/audio/brake-friction-field-credit.txt).
+
+## Beta 1.4
+
+- Station platforms and train doorways now share their actual geometry, for both ordinary coaches and the all-stops ED4M.
+- Animated arrivals and departures through the doors, one counted passenger per crossing. The demand draw and progress persist when the train is saved or reloaded mid-stop.
+- Restored the original station-announcement voice. The lower-quality generated numbered announcements are disabled; the dispatcher channel is unchanged.

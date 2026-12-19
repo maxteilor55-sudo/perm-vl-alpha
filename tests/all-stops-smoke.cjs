@@ -41,7 +41,7 @@ const path=require('node:path');
  check(after.stop===motion.stop&&after.timer===motion.timer&&after.flag&&after.money===motion.money,'reload mid platform dwell');
  const reverse=await page.evaluate(()=>{
   function check(v,m){if(!v)throw Error(m)}
-  menuReturn4=false;closeModal();S.paused=false;S.throttle=0;S.auto=false;update(14);
+  menuReturn4=false;closeModal();S.paused=false;S.throttle=0;S.auto=false;for(let i=0;i<6000&&S.passengerAlight;i++)update(.05);
   check(S.job.passengerStops[0]===1&&paxTotals038(S.job).total>motionFallback(),'small platform boards riders');
   function motionFallback(){return passengers033(S.job.count,S.job.demand)}
   S.pos=stops[24].km;S.speed=0;unload();check(S.completed===0&&S.job,'cannot skip to terminal and collect');

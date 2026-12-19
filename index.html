@@ -306,7 +306,7 @@ main.shell .controls3d .job-actions #endTrip035{background:#232b2e;border-color:
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-1.3';
+const PERM_VL_ALPHA_BUILD='beta-1.4';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -496,6 +496,89 @@ const LOW_END_4=MOBILE_4&&(((navigator.hardwareConcurrency||4)<=6)||((navigator.
 const finite=(x,d=0)=>Number.isFinite(x)?x:d;
 // Beta passenger timetable. Offsets are measured in actual running time, independent of decorative day/night speed.
 const PAX_MAX_DWELL038=14;
+let paxSaveDirty061=false;
+// One event crosses one threshold. Station population varies but never rerolls on reload.
+const paxEventsCache061=new WeakMap();
+function paxRng061(seed,index){
+ let n=(seed^Math.imul(index+1,0x9e3779b9))>>>0;
+ n=Math.imul(n^(n>>>16),0x85ebca6b);n=Math.imul(n^(n>>>13),0xc2b2ae35);
+ return ((n^(n>>>16))>>>0)/4294967296;
+}
+function paxTxnEvents061(tx){
+ if(paxEventsCache061.has(tx))return paxEventsCache061.get(tx);
+ const p=[],stride=1.48,duration=1.25,doorSkew=.23;
+ const stationTime=1.1;
+ function phase(count,boarding,start,offset){
+  for(let i=0;i<count;i++){
+   const k=i+offset,door=i%tx.doors,row=Math.floor(i/tx.doors),seed=(tx.seed^Math.imul(k+7,76963))>>>0;
+   const at=start+row*stride+door*doorSkew+paxRng061(tx.seed,k)*.12,d=duration+paxRng061(tx.seed,k+655)*.09;
+   p.push({door,boarding,seed,at,d,cross:at+d*.5});
+  }
+ }
+ phase(tx.off,false,stationTime,0);
+ const leave=Math.max(stationTime, ...p.map(e=>e.at+e.d));
+ phase(tx.on,true,leave+.38,tx.off);
+ p.sort((a,b)=>a.cross-b.cross||a.door-b.door);
+ const out={events:p,doneAt:p.length?Math.max(5,...p.map(e=>e.at+e.d))+.55:5};
+ paxEventsCache061.set(tx,out);return out;
+}
+function paxVisitPlan061(j,id,doors,seed=undefined){
+ const n=paxTotals038(j),d=paxDelta038(j,id,n.onboard);
+ const s=seed===undefined?Math.floor(Math.random()*4294967296)>>>0:seed>>>0;
+ const small=!!stops[id]?.op,off=id===j.to?n.onboard:Math.min(n.onboard,Math.max(0,Math.round(d.off*(.57+paxRng061(s,354)*.91))));
+ const enter=id===j.to?0:Math.min(n.capacity-n.onboard+off,Math.max(0,Math.round(d.on*(.50+paxRng061(s,702)*(small?1.38:1.55)))));
+ return {id,seed:s,off,on:enter,doors:clamp(Math.floor(doors),1,4),done:0};
+}
+function paxTxnCounts061(tx){
+ let on=0,off=0;const ev=paxTxnEvents061(tx).events;
+ for(let i=0;i<Math.min(tx.done,ev.length);i++)if(ev[i].boarding)on++;else off++;
+ return {on,off};
+}
+function advancePaxVisit061(j,t){
+ const tx=j?.boarding061;if(!tx)return false;
+ const e=paxTxnEvents061(tx).events;let i=tx.done;
+ while(i<e.length&&e[i].cross<=t+1e-8)i++;
+ if(i===tx.done)return false;
+ tx.done=i;return true;
+}
+function paxDoorPhase061(j=S.job){
+ const act=j?.boarding061;if(!act)return 'Открытие дверей';
+ const d=paxTxnCounts061(act);
+ if(d.off<act.off)return 'Высадка';
+ if(d.on<act.on)return 'Посадка';
+ return 'Закрытие дверей';
+}
+function paxVisibleCrossings061(){
+ const tx=S.job?.boarding061,t=S.passengerAlight;
+ if(!tx||tx.id!==S.passengerStopId||!(t>0))return [];
+ const all=paxTxnEvents061(tx).events,out=[];
+ for(let i=Math.max(0,tx.done-12);i<Math.min(all.length,tx.done+12);i++){
+  const e=all[i],progress=(t-e.at)/e.d;
+  if(progress>=0&&progress<=1)out.push({door:e.door,progress,boarding:e.boarding,seed:e.seed});
+ }
+ return out;
+}
+function restorePaxVisits061(n,old){
+ if(!passengerJob033(n.job))return;
+ const j=n.job,oldDone=old.passengerLedger061;
+ j.passengerLedger061={};
+ let onboard=passengers033(j.count,j.demand);
+ for(const id of j.passengerStops){
+  const row=oldDone?.[id];let d=paxDelta038(j,id,onboard);
+  if(Number.isInteger(row?.off)&&Number.isInteger(row?.on)&&row.off>=0&&row.off<=onboard&&row.on>=0&&row.on<=j.count*54-onboard+row.off){
+   d={off:row.off,on:row.on};j.passengerLedger061[id]=d;
+  }
+  onboard+=d.on-d.off;
+ }
+ const source=old.boarding061;
+ if(!n.passengerAlight||!source||source.id!==n.passengerStopId||!Number.isInteger(source.seed))return;
+ const off=source.off,on=source.on,doors=source.doors;
+ if(!Number.isInteger(off)||off<0||off>onboard||!Number.isInteger(on)||on<0||on>j.count*54-onboard+off||!Number.isInteger(doors)||doors<1||doors>4)return;
+ j.boarding061={id:source.id,seed:source.seed>>>0,off,on,doors,done:0};
+ const restoredClock=clamp(finite(n.passengerAlight),0,paxTxnEvents061(j.boarding061).doneAt);
+ n.passengerAlight=restoredClock;advancePaxVisit061(j,restoredClock);
+}
+
 const passengerPlans038=new WeakMap();
 // Optional player stopping service. Express/freight continue to use their existing models and rules.
 const localPax044=j=>passengerJob033(j)&&j.passengerAll044===true;
@@ -504,14 +587,7 @@ function localGoal044(st){
  return st.km+S.job.dir*((S.loco==='ВЛ23'?23:39)+Math.min(13.8*1.25,localPlatformSpan044(st)*.25))/WORLD_PER_KM;
 }
 function localDoorsAligned044(st){
- const slot=nextPassengerStop038(S.job);if(slot?.id!==st.id)return false;
- const center=st.km*WORLD_PER_KM*S.job.dir,len=localPlatformSpan044(st),nose=playerFront4(),first=S.loco==='ВЛ23'?23:39;
- for(let i=0;i<S.job.count;i++){
-  const z=nose-first-i*13.8;
-  if(Math.abs(z-center)>len*.5+2)continue;
-  if(!st.op||Math.abs(playerRouteLane11(z)-perm2MainLaneAtZ4(z,1))<1.6)return true;
- }
- return false;
+ return nextPassengerStop038(S.job)?.id===st.id&&playerBoardingDoors061(st).length>0
 }
 function localAutovod044(){
  const j=S.job,slot=nextPassengerStop038(j);if(!slot){S.throttle=0;S.brake=100;return}
@@ -626,11 +702,13 @@ function paxTotals038(j){
  const initial=passengers033(j.count,j.demand);
  let onboard=initial,total=initial;
  for(const id of j.passengerStops||[]){
-  const d=paxDelta038(j,id,onboard);onboard+=d.on-d.off;total+=d.on;
+  const d=j.passengerLedger061?.[id]||paxDelta038(j,id,onboard);onboard+=d.on-d.off;total+=d.on;
  }
+ const active=j.boarding061;if(active&&!(j.passengerStops||[]).includes(active.id)){const d=paxTxnCounts061(active);onboard+=d.on-d.off;total+=d.on}
  return {onboard,total,capacity:j.count*54};
 }
 function paxDwell038(j,id){
+ if(j.boarding061?.id===id)return paxTxnEvents061(j.boarding061).doneAt;
  if(id===j.to)return PASS_ALIGHT033;
  const d=paxDelta038(j,id,paxTotals038(j).onboard);
  return Math.max(8,Math.min(PAX_MAX_DWELL038,7+Math.ceil((d.off+d.on)/28)));
@@ -690,7 +768,7 @@ function restore(data){if(!data||typeof data!=='object')return false;
  n.job={from:j.from,to:j.to,count:j.count,cargo:j.cargo,pay:clamp(j.pay,1,1e7),km:Math.abs(stops[j.to].km-stops[j.from].km),dir:Math.sign(stops[j.to].km-stops[j.from].km),demand:clamp(finite(j.demand,1),.5,2)};if(freightJob035(n.job)){
  const q=j.reception035, lane=Number.isFinite(q?.lane)?q.lane:null;
  n.job.reception035={requested:q?.requested===true,lane,entered:q?.requested===true&&lane!==null&&q?.entered===true,legacy:!q||q.legacy===true};
- }if(Number.isInteger(j.route036?.stationId)&&stops[j.route036.stationId]&&!stops[j.route036.stationId].op&&Number.isFinite(j.route036.lane))n.job.route036={stationId:j.route036.stationId,lane:j.route036.lane};n.mode=data.mode==='turnaround'?'turnaround':data.mode==='coupling'?'coupling':'running';n.couple=clamp(finite(data.couple),0,passengerBoardTime033(n.job));n.passengerAlight=passengerJob033(n.job)?clamp(finite(data.passengerAlight),0,PAX_MAX_DWELL038):0;n.passengerStopId=Number.isInteger(data.passengerStopId)&&stops[data.passengerStopId]?data.passengerStopId:-1;if(passengerJob033(n.job)&&j.passengerAll044===true)n.job.passengerAll044=true;n.job.passengerStops=passengerJob033(n.job)?passengerStopsNormal038(n.job,j.passengerStops):[];if(n.passengerStopId<0)n.passengerAlight=0;restorePassengerPlan038(n,j);if(n.mode==='turnaround'&&!n.turnaroundFromDir)n.turnaroundFromDir=-n.job.dir;if(n.mode==='turnaround'&&!n.turnaroundToDir)n.turnaroundToDir=n.job.dir;n.speed=clamp(finite(data.speed),0,100);n.throttle=clamp(Math.round(finite(data.throttle)),0,8);n.brake=clamp(finite(data.brake),0,100);n.air=clamp(finite(data.air),0,100);n.integrity=clamp(finite(data.integrity,100),0,100);n.reverse=data.reverse===-1?-1:1;n.auto=!!data.auto;n.paused=true;
+ }if(Number.isInteger(j.route036?.stationId)&&stops[j.route036.stationId]&&!stops[j.route036.stationId].op&&Number.isFinite(j.route036.lane))n.job.route036={stationId:j.route036.stationId,lane:j.route036.lane};n.mode=data.mode==='turnaround'?'turnaround':data.mode==='coupling'?'coupling':'running';n.couple=clamp(finite(data.couple),0,passengerBoardTime033(n.job));n.passengerAlight=passengerJob033(n.job)?clamp(finite(data.passengerAlight),0,900):0;n.passengerStopId=Number.isInteger(data.passengerStopId)&&stops[data.passengerStopId]?data.passengerStopId:-1;if(passengerJob033(n.job)&&j.passengerAll044===true)n.job.passengerAll044=true;n.job.passengerStops=passengerJob033(n.job)?passengerStopsNormal038(n.job,j.passengerStops):[];if(n.passengerStopId<0)n.passengerAlight=0;restorePassengerPlan038(n,j);restorePaxVisits061(n,j);if(n.mode==='turnaround'&&!n.turnaroundFromDir)n.turnaroundFromDir=-n.job.dir;if(n.mode==='turnaround'&&!n.turnaroundToDir)n.turnaroundToDir=n.job.dir;n.speed=clamp(finite(data.speed),0,100);n.throttle=clamp(Math.round(finite(data.throttle)),0,8);n.brake=clamp(finite(data.brake),0,100);n.air=clamp(finite(data.air),0,100);n.integrity=clamp(finite(data.integrity,100),0,100);n.reverse=data.reverse===-1?-1:1;n.auto=!!data.auto;n.paused=true;
  }else{n.pos=stops[n.station].km;n.speed=0;n.throttle=0;n.brake=0;n.air=0;n.reverse=1;n.auto=false;n.paused=false;}n.careerStarted=data.careerStarted===true;n.liveries={};
  for(const loco of Object.keys(specs)){
   const name=data.liveries?.[loco];if(typeof name==='string'&&name!=='factory'&&Object.hasOwn(locomotivePaint032,name))n.liveries[loco]=name;
@@ -814,7 +892,7 @@ function passengerPlatform036(st){
  // Keep the original marker accessible in old saves, and also accept a consist alongside the platform.
  const offset=(S.pos-st.km)*j.dir*WORLD_PER_KM,
  longEdge=(S.loco==='ВЛ23'?23:39)+(j.count-1)*13.8/2+26;
- return offset>=-STOP_ZONE*WORLD_PER_KM&&offset<=longEdge;
+ return offset>=-STOP_ZONE*WORLD_PER_KM&&offset<=longEdge&&playerBoardingDoors061(st).length>0;
 }
 function passengerHere036(){const local=localPax044(S.job),near=local?stops[nextPassengerStop038()?.id]:segmentInfo().near;return passengerPlatform036(near)?near:null}
 function unload(){if(!S.job||S.mode!=='running')return;
@@ -825,11 +903,17 @@ const j=S.job,passenger=passengerJob033(j);
   if(isFrozen()){toast('Снимите паузу, чтобы открыть двери');return}
   const st=passengerHere036();
   if(!st||S.speed>.15){toast('Остановитесь у платформы на станции своего рейса');return}
-  if(!S.passengerAlight){S.passengerStopId=st.id;S.passengerAlight=.001;if(localPax044(j)){S.speed=0;emitLocalStop044('arrival',st.id,j);}setControls(0,100);save();updateUI();toast(st.id===j.to?'Конечная. Идёт высадка пассажиров.':'Двери открыты. Сначала высадка, затем посадка.');return}
+  if(!S.passengerAlight){
+   const doors=playerBoardingDoors061(st);
+   if(!doors.length){toast('Остановите состав дверями у платформы');return}
+   j.boarding061=paxVisitPlan061(j,st.id,doors.length);
+   S.passengerStopId=st.id;S.passengerAlight=.001;if(localPax044(j)){S.speed=0;emitLocalStop044('arrival',st.id,j);}setControls(0,100);save();updateUI();toast(st.id===j.to?'Конечная. Идёт высадка пассажиров.':'Двери открыты. Сначала высадка, затем посадка.');return}
   if(S.passengerStopId!==st.id||S.passengerAlight<paxDwell038(j,st.id))return;
-  S.passengerAlight=0;S.passengerStopId=-1;
+  const tx=j.boarding061;
+  if(!tx||tx.id!==st.id||tx.done!==tx.off+tx.on)return;
+  const d=paxTxnCounts061(tx);S.passengerAlight=0;S.passengerStopId=-1;
   if(st.id!==j.to){
-   const d=paxDelta038(j,st.id,paxTotals038(j).onboard);
+   (j.passengerLedger061??={})[st.id]=d;delete j.boarding061;
    (j.passengerStops??=[]).push(st.id);(j.passengerTimes??={})[st.id]=Math.round(S.elapsed);if(localPax044(j))j.localDeparture044={id:st.id,pos:S.pos};
    setControls(0,100);save();updateUI();chime();toast(st.name+' · вышло '+d.off+' · село '+d.on+'. Двери закрыты.');return
   }
@@ -1140,7 +1224,7 @@ function freightAutopilot043(){
  }
  freightAutoBrake043(Math.max(0,signed-.045),signed<1.6?Math.min(34,S.limit):Math.max(22,S.limit-4),j.dir);
 }
-function autopilot(){if(freightJob035(S.job)){freightAutopilot043();return}if(localPax044(S.job)){localAutovod044();return}const next=nextPassengerStop038(),goal=stops[next?.id??S.job.to],remaining=Math.abs(goal.km-S.pos),targetDir=Math.sign(goal.km-S.pos)||S.job.dir;
+function autopilot(){if(freightJob035(S.job)){freightAutopilot043();return}if(localPax044(S.job)){localAutovod044();return}const next=nextPassengerStop038(),goal=stops[next?.id??S.job.to],aim=passengerJob033(S.job)?localGoal044(goal):goal.km,remaining=Math.abs(aim-S.pos),targetDir=Math.sign(aim-S.pos)||S.job.dir;
  if(S.speed<.1&&targetDir!==netDir())S.reverse=targetDir*S.job.dir;
  if(remaining<.09){S.throttle=0;S.brake=Math.max(S.brake,78);return}
  const stoppingSpeed=Math.sqrt(Math.max(0,remaining-.055)*2*brakingDecel()*3600/TRAVEL_RATE)*.81;
@@ -1156,12 +1240,21 @@ function update(dt){if(isFrozen())return;updateTraffic(dt);S.visualTime+=dt;if(S
  if(S.mode==='coupling'){S.couple+=dt;if(S.couple>=passengerBoardTime033(S.job)){S.mode='running';S.couple=passengerBoardTime033(S.job);if(S.audio){tone(70,.3,.1,'triangle');tone(45,.4,.08,'triangle',.1)}toast(passengerJob033(S.job)?'Посадка завершена. Двери закрыты.':'Сцеплено. Тормоз отпущен — добавьте тягу!');save()}return}
  if(S.mode!=='running'||!S.job)return;
  if(passengerJob033(S.job)&&S.passengerAlight>0){
-  if(!passengerPlatform036(stops[S.passengerStopId])||S.speed>.15||S.throttle>0){S.passengerAlight=0;S.passengerStopId=-1;save();toast('Двери закрыты. Высадка прервана.')}
-  else{S.passengerAlight+=dt;S.speed=0;S.elapsed+=dt;if(S.passengerAlight>=paxDwell038(S.job,S.passengerStopId))unload();return}
+  const st=stops[S.passengerStopId],j=S.job,doors=st?playerBoardingDoors061(st):[];
+  if(!passengerPlatform036(st)||!doors.length){
+   // A previous build may have recorded the doors open before real platform geometry existed.
+   if(j.boarding061){S.speed=0;S.throttle=0;S.brake=100;return}
+   S.passengerAlight=0;S.passengerStopId=-1;save();toast('Двери закрыты. Остановите вагоны у платформы.');
+  }else{
+   if(!j.boarding061){j.boarding061=paxVisitPlan061(j,st.id,doors.length);S.passengerAlight=.001;paxSaveDirty061=true}
+   S.passengerAlight+=dt;S.speed=0;S.throttle=0;S.brake=100;S.elapsed+=dt;
+   if(advancePaxVisit061(j,S.passengerAlight))paxSaveDirty061=true;
+   if(S.passengerAlight>=paxDwell038(j,st.id))unload();return
+  }
  }
  if(passengerJob033(S.job)&&S.auto&&S.speed<=.15){
   const next=nextPassengerStop038(),here=passengerHere036();
-  if(next&&here?.id===next.id&&(localPax044(S.job)||!next.terminal&&Math.abs(here.km-S.pos)<.11)){unload();return}
+  if(next&&here?.id===next.id&&(localPax044(S.job)||!next.terminal&&Math.abs(localGoal044(here)-S.pos)<.11)){unload();return}
  }
  S.elapsed+=dt;if(S.speed>.5){S.seasonTimer+=dt;if(S.seasonAuto&&S.seasonTimer>=480){S.seasonTimer-=480;S.season=(S.season+1)%4;toast('На Урале '+seasons[S.season].toLowerCase())}}
  S.limit=Math.min(routeSpeedLimit4(S.pos),distance()<2?40:120);updatePlayerRoute11();if(S.auto)autopilot();trafficProtection(dt);const brakeTau=S.brake>S.air?1.55:2.85;S.air=lerp(S.air,S.brake,1-Math.exp(-dt/brakeTau));
@@ -1202,13 +1295,13 @@ function updateUI(){const j=S.job,{near,last:passed,next}=segmentInfo(),rem=dist
  $('sceneLabel').innerHTML=esc(label.toUpperCase())+`<span>${S.mode==='depot'?'Депо · '+S.loco+' · состояние '+S.condition.toFixed(0)+'%':S.mode==='turnaround'?'Перецепка локомотива · маневровый обгон состава…':S.mode==='coupling'?'Подача и сцепка состава…':`${S.pos.toFixed(1)} км · ${netDir()>0?'на восток':'на запад'} · до пункта ${Math.abs(next.km-S.pos).toFixed(1)} км`}</span>`;
  const tod=S.time<300||S.time>1260?'НОЧЬ':S.time<480?'РАССВЕТ':S.time<1050?'ДЕНЬ':'ЗАКАТ';$('weatherLabel').innerHTML=seasons[S.season].toUpperCase()+' · '+tod+`<span>${S.season===3?'Сцепление снижено · снег':S.season===2?'Золотой лес · Уральские горы':'Сосны, реки и Уральские горы'}</span>`;
  let dispatch;if(j){$('jobNumber').textContent='№ '+String(S.completed+1).padStart(4,'0');$('destination').textContent='→ '+stops[j.to].name;$('cargoLine').textContent=`${cargoTypes[j.cargo].name} · ${j.count} ваг. · договор ${fmt(j.pay)} ₽`;$('arrivalLine').textContent=`Осталось ${rem.toFixed(2)} км · ${passengerJob033(j)?'комфорт':'сохранность'} ${S.integrity.toFixed(0)}%`;$('routeStart').textContent=stops[j.from].name;$('routeEnd').textContent=stops[j.to].name;
- const progress=clamp((S.pos-stops[j.from].km)*j.dir/j.km,0,1);$('routeDistance').textContent=`${(progress*j.km).toFixed(1)} / ${j.km.toFixed(1)} км`;$('progress').style.width=progress*100+'%';$('depotBtn').hidden=true;$('unloadBtn').hidden=false;$('unloadBtn').textContent=passengerJob033(j)?S.passengerAlight>0?(S.passengerAlight<3||S.passengerStopId===j.to?'Высадка · ':'Посадка · ')+Math.max(0,Math.ceil(paxDwell038(j,S.passengerStopId)-S.passengerAlight))+' с':'Открыть двери':'Сдать груз';const pax=passengerJob033(j),platform=pax&&passengerHere036();
+ const progress=clamp((S.pos-stops[j.from].km)*j.dir/j.km,0,1);$('routeDistance').textContent=`${(progress*j.km).toFixed(1)} / ${j.km.toFixed(1)} км`;$('progress').style.width=progress*100+'%';$('depotBtn').hidden=true;$('unloadBtn').hidden=false;$('unloadBtn').textContent=passengerJob033(j)?S.passengerAlight>0?(paxDoorPhase061(j)+' · ')+Math.max(0,Math.ceil(paxDwell038(j,S.passengerStopId)-S.passengerAlight))+' с':'Открыть двери':'Сдать груз';const pax=passengerJob033(j),platform=pax&&passengerHere036();
  $('unloadBtn').disabled=pax?(S.mode!=='running'||S.speed>.15||!platform||S.passengerAlight>0||isFrozen()):!(rem<=STOP_ZONE&&S.speed<=.15&&S.mode==='running');
  if(pax)$('unloadBtn').title=platform?'Откройте двери после полной остановки':'Остановка у платформы станции по маршруту';else $('unloadBtn').removeAttribute('title');
  dispatch=`Путь свободен. Тормозной путь при полном тормозе ~ ${stopDistance().toFixed(2)} км.`;
  if(S.mode==='turnaround'){const t=S.turnaround/TURNAROUND_DURATION4;dispatch=t<.16?'Вагоны закреплены. Локомотив отцепляется от прежнего конца состава.':t<.31?'Локомотив выходит на соседний станционный путь.':t<.72?'Маневровый обгон: локомотив проходит вдоль состава к противоположному концу.':t<.88?'Локомотив возвращается на путь перед составом.':'Подход к вагонам и контрольная сцепка. После неё будет использована другая кабина.';}
  else if(S.mode==='coupling')dispatch=passengerJob033(j)?'Посадка пассажиров. Отправление через '+Math.max(0,Math.ceil(PASS_BOARD033-S.couple))+' с.':'Маневровая бригада подаёт вагоны. Сцепка…';
- else if(pax&&S.passengerAlight>0)dispatch='Двери открыты · '+(S.passengerAlight<3||S.passengerStopId===j.to?'высадка':'посадка')+' пассажиров.';
+ else if(pax&&S.passengerAlight>0)dispatch='Двери · '+paxDoorPhase061(j).toLowerCase()+'.';
  else if(pax&&platform&&S.speed<=.15)dispatch=platform.name+' · можно открыть двери.';
  else if(!pax&&rem<=STOP_ZONE&&S.speed<=.15)dispatch='Прибыли на '+stops[j.to].name+'. Для сдачи нужен назначенный путь приёма.';
  else if(Math.sign(stops[j.to].km-S.pos)!==netDir())dispatch='Проехали цель. Полностью остановитесь, переключите реверс и вернитесь.';
@@ -1775,7 +1868,7 @@ function wagonModel052(index,z){
  const model={mesh,buffer};modelCache3D.set(key,model);return model;
 }
 function buildTrain3D(front){const mesh=train3D.clear();if(S.job){const slide=S.mode==='coupling'?Math.pow(1-clamp(S.couple/3.2,0,1),2)*40:0;for(let i=S.job.count-1;i>=0;i--)wagon3D(mesh,front-(S.loco==='ВЛ23'?23:39)-i*13.8-slide,i)}if(S.loco!=='ВЛ23')loco3D(mesh,front-24,false);loco3D(mesh,front-8,true);mesh.transform(0,0,0)}
-function init3D(){try{livingSky334=null;platformFigureBuffer334=null;platformFigureMesh334=null;platformFigureFrame334=null;platformFigureSet334=null;GL=c.getContext('webgl',{alpha:false,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:false});if(!GL)throw Error('WebGL недоступен');const gl=GL,compile=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s};program3D=gl.createProgram();gl.attachShader(program3D,compile(gl.VERTEX_SHADER,vertexShader3D));gl.attachShader(program3D,compile(gl.FRAGMENT_SHADER,fragmentShader3D));gl.linkProgram(program3D);if(!gl.getProgramParameter(program3D,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program3D));gl.useProgram(program3D);resetSceneryStream4();loc3D.uColorScale=gl.getUniformLocation(program3D,'uColorScale');gl.uniform1f(loc3D.uColorScale,1);for(const n of['aPosition','aNormal','aColor'])loc3D[n]=gl.getAttribLocation(program3D,n);for(const n of['uTranslate','uRotation','uMatrix','uOrigin','uSky','uEye','uLamp','uDay','uFog'])loc3D[n]=gl.getUniformLocation(program3D,n);loc3D.uLights=gl.getUniformLocation(program3D,'uLights[0]');loc3D.uSun=gl.getUniformLocation(program3D,'uSun');loc3D.uTwilight=gl.getUniformLocation(program3D,'uTwilight');envBuffer=gl.createBuffer();trainBuffer=gl.createBuffer();signalBuffer037=null;gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);modelCache3D.clear();lastRenderSignature='';envCell=null;contextBroken=false;$('renderError').hidden=true;return true}catch(e){contextBroken=true;$('renderError').hidden=false;$('renderError').textContent='3D-контекст не запустился. Симуляция не заблокирована: попробуйте качество «низкое», затем перезапустите страницу в Chrome.';console.error(e);return false}}
+function init3D(){try{livingSky334=null;platformFigureBuffer334=null;platformFigureMesh334=null;platformFigureFrame334=null;platformFigureSet334=null;boardingMesh061=null;boardingBuffer061=null;boardingFrame061='';GL=c.getContext('webgl',{alpha:false,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:false});if(!GL)throw Error('WebGL недоступен');const gl=GL,compile=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s};program3D=gl.createProgram();gl.attachShader(program3D,compile(gl.VERTEX_SHADER,vertexShader3D));gl.attachShader(program3D,compile(gl.FRAGMENT_SHADER,fragmentShader3D));gl.linkProgram(program3D);if(!gl.getProgramParameter(program3D,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program3D));gl.useProgram(program3D);resetSceneryStream4();loc3D.uColorScale=gl.getUniformLocation(program3D,'uColorScale');gl.uniform1f(loc3D.uColorScale,1);for(const n of['aPosition','aNormal','aColor'])loc3D[n]=gl.getAttribLocation(program3D,n);for(const n of['uTranslate','uRotation','uMatrix','uOrigin','uSky','uEye','uLamp','uDay','uFog'])loc3D[n]=gl.getUniformLocation(program3D,n);loc3D.uLights=gl.getUniformLocation(program3D,'uLights[0]');loc3D.uSun=gl.getUniformLocation(program3D,'uSun');loc3D.uTwilight=gl.getUniformLocation(program3D,'uTwilight');envBuffer=gl.createBuffer();trainBuffer=gl.createBuffer();signalBuffer037=null;gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);modelCache3D.clear();lastRenderSignature='';envCell=null;contextBroken=false;$('renderError').hidden=true;return true}catch(e){contextBroken=true;$('renderError').hidden=false;$('renderError').textContent='3D-контекст не запустился. Симуляция не заблокирована: попробуйте качество «низкое», затем перезапустите страницу в Chrome.';console.error(e);return false}}
 function cameraView3D(front,aspect){if(menuPreviewActive4){const y=trackHeight(0);const target=[trackX(5)+38,y+5.4,8],eye=[trackX(-70)-62,y+16.5,-88];return{eye,target,matrix:multiply(perspective(Math.PI/3.25,aspect,.08,5200),lookAt(eye,target))}}const len=(S.loco==='ВЛ23'?16:32)+(S.job?S.job.count*13.8:0),locoCenter=front-(S.loco==='ВЛ23'?8:16),center=front-(len*.45),centerY=trackHeight(center),frontY=trackHeight(front);let target=[playerTrackX4(center),centerY+2.65,center-front],eye;
  if(camera3D.mode===0){const locoY=trackHeight(locoCenter);target=[playerTrackX4(locoCenter),locoY+2.8,locoCenter-front];const radius=clamp(78/Math.min(1.35,Math.max(.62,aspect)),58,112)*camera3D.zoom;eye=[target[0]+Math.cos(camera3D.azimuth)*radius*Math.cos(camera3D.elevation),target[1]+Math.sin(camera3D.elevation)*radius,target[2]+Math.sin(camera3D.azimuth)*radius*Math.cos(camera3D.elevation)]}
  else if(camera3D.mode===1){const z=front-52*camera3D.zoom;eye=[playerTrackX4(z)+17*camera3D.zoom,trackHeight(z)+7.0+3.5*camera3D.zoom,-52*camera3D.zoom];target[0]=playerTrackX4(front+30);target[1]=trackHeight(front+30)+3.0;target[2]=30}
@@ -1795,6 +1888,102 @@ function smoothStep4(t){t=clamp(t,0,1);return t*t*(3-2*t)}
 function turnaroundPose4(front){const t=clamp(S.turnaround/TURNAROUND_DURATION4,0,1),base=S.loco==='ВЛ23'?23:39,lastWagon=front-base-(Math.max(1,S.job?.count||4)-1)*13.8,start=lastWagon-31,side=(S.station%2?1:-1)*8.5;let z=start,x=0;if(t<.16){const u=smoothStep4(t/.16);z=lerp(start,start-18,u)}else if(t<.31){const u=smoothStep4((t-.16)/.15);z=lerp(start-18,start-22,u);x=lerp(0,side,u)}else if(t<.72){const u=smoothStep4((t-.31)/.41);z=lerp(start-22,front+30,u);x=side}else if(t<.86){const u=smoothStep4((t-.72)/.14);z=lerp(front+30,front+23,u);x=lerp(side,0,u)}else{const u=smoothStep4((t-.86)/.14);z=lerp(front+23,front,u);x=0}return{trainFront:z,lateral:x,facing:S.locoFacing||-1}}
 function renderTurnaroundTrain4(front){if(!S.job)return;const base=S.loco==='ВЛ23'?23:39;for(let i=S.job.count-1;i>=0;i--){const z=front-base-i*13.8;instance3D(wagonModel052(i,z),z)}const p=turnaroundPose4(front);renderPlayerLoco4(p.trainFront,p.lateral,p.facing)}
 function renderTrain3D(front){if(camera3D.mode===2&&S.mode!=='turnaround')return;if(S.mode==='turnaround'){renderTurnaroundTrain4(front);return}if(localPax044(S.job)){drawPlayerLocal044(front);return}if(S.job){const slide=S.mode==='coupling'?Math.pow(1-clamp(S.couple/3.2,0,1),2)*40:0;for(let i=S.job.count-1;i>=0;i--){const z=front-(S.loco==='ВЛ23'?23:39)-i*13.8-slide;instance3D(wagonModel052(i,z),z)}}renderPlayerLoco4(front,0,S.locoFacing||1)}
+
+// The same transforms and door stations the rolling stock uses. Returns one actual
+// visible doorway per coach side, no boardable area if a track separates train and platform.
+function emuDoorOffsets061(kind,lead){
+ const cab=kind==='head'||kind==='rear',h=lead?7.83:6.73;
+ return [-h+1.60,h-(cab?3.35:1.60)]
+}
+function playerBoardingDoors061(st,front=playerFront4()){
+ const j=S.job;
+ if(!st||!passengerJob033(j))return [];
+ const s=j.dir||1,center=st.km*WORLD_PER_KM*s;
+ if(Math.abs(front-center)>length4(j.count,S.loco)+140)return [];
+ const emu=localPax044(j),slots=emu?emuConsist040({loco:S.loco,count:j.count}):Array.from({length:j.count},(_,i)=>({dist:(S.loco==='ВЛ23'?23:39)+i*13.8,flip:0}));
+ const plans=paxSlabs061(st,s),matches=[];
+ for(let slot=0;slot<slots.length;slot++){
+  const p=slots[slot],z=front-p.dist;
+  if(Math.abs(z-center)>145)continue;
+  const x=playerTrackX4(z),y=trackHeight(z),yaw=playerTrackYaw4(z)+(p.flip||0),cs=Math.cos(yaw),sn=Math.sin(yaw),
+   coords=emu?emuDoorOffsets061(p.kind,p.lead):[-5.39,5.39],doorBound=emu?1.60:1.55,threshold=emu?1.56:1.60;
+  for(let index=0;index<coords.length;index++)for(const side of[-1,1]){
+   const zz=coords[index],dx=side*cs,dz=-side*sn,wx=x+side*doorBound*cs+zz*sn,wz=z-side*doorBound*sn+zz*cs,wy=y+threshold;
+   let best=null;
+   for(const slab of plans){
+    const dX=wx-slab.x,dZ=wz-slab.z, across=dX*slab.cs-dZ*slab.sn, toward=dx*slab.cs-dz*slab.sn;
+    if(Math.abs(toward)<.8||across*toward>=0)continue;
+    const edge=-Math.sign(toward)*slab.width*.5,gap=(edge-across)/toward;
+    if(gap<.15||gap>1.10)continue;
+    const crossX=wx+gap*dx,crossZ=wz+gap*dz,
+     along=(crossX-slab.x)*slab.sn+(crossZ-slab.z)*slab.cs,py=slab.y+slab.slabTop;
+    if(Math.abs(along)>slab.length*.5-1.10||wy-py<.32||wy-py>1.55)continue;
+    const localFixtures=slab.halt?[(st.id%2?5:-5),(st.id%2?12:-12)]:[];
+    if(slab.halt?localFixtures.some(z0=>Math.abs(z0-along)<2.55):Math.abs(along-Math.round(along/22)*22)<.95)continue;
+    if(!best||gap<best.gap)best={x:wx,y:wy,z:wz,px:crossX+dx*Math.min(.68,slab.width*.5),py,pz:crossZ+dz*Math.min(.68,slab.width*.5),side,yaw,slot,index,dx,dz,emu,along,slab,gap};
+   }
+   if(best)matches.push(best)
+  }
+ }
+ // Spread flow by available coaches before spending a draw on secondary doors.
+ matches.sort((a,b)=>Math.abs(a.along)-Math.abs(b.along)||a.slot-b.slot||a.index-b.index||a.side-b.side);
+ const used=new Set(),ordered=[];
+ for(const a of matches)if(!used.has(a.slot)){used.add(a.slot);ordered.push(a)}
+ return ordered.slice(0,4)
+}
+let boardingMesh061=null,boardingBuffer061=null,boardingFrame061='';
+function boardingFigure061(mesh,d,q,time){
+ const f=clamp(q.progress,0,1),p=q.boarding?1-f:f,outside=Math.max(0,(p-.5)*2),inside=Math.min(0,(p-.5)*.64),
+   rise=outside<.30?0:outside<.68?.53:1,
+   // At exactly .5 the nearest foot is on the physical door threshold, in either direction.
+   x=lerp(d.x,d.px,outside)+d.dx*inside,z=lerp(d.z,d.pz,outside)+d.dz*inside,y=lerp(d.y,d.py,rise),
+   seed=Number.isFinite(q.seed)?q.seed:0,h=.81+rnd(seed+7)*.23,swing=Math.sin(f*12.566+seed)*.72;
+ const coats=['#334e5d','#8d4a39','#56596e','#3d5c4c','#a89760','#54333c'],coat=coats[Math.floor(rnd(seed+11)*coats.length)];
+ mesh.transform(x,y,z,Math.atan2(d.dx,d.dz)+(q.boarding?Math.PI:0));
+ for(const side of[-1,1]){
+  const off=swing*side*.17,lift=Math.max(0,swing*side)*.09;
+  mesh.beam([side*.107*h,.745*h,0],[side*.107*h,(.15+lift)*h,off*h],.116*h,'#303a3e');
+  mesh.box(side*.107*h,(.08+lift)*h,(off+.04)*h,.165*h,.13*h,.24*h,'#282d30');
+  mesh.beam([side*.24*h,1.15*h,0],[side*.25*h,.77*h,-off*h],.11*h,coat)
+ }
+ mesh.box(0,1.04*h,0,.398*h,.59*h,.27*h,coat);
+ mesh.box(0,1.44*h,0,.19*h,.23*h,.19*h,['#d9b392','#b48967','#9e755c'][Math.floor(rnd(seed+4)*3)]);
+ if(S.season===3)mesh.box(0,1.55*h,0,.22*h,.079*h,.21*h,'#3f4547')
+}
+function renderPlayerBoarding061(front){
+ if(!GL||!S.job||S.speed>.15||S.passengerAlight<=0){boardingFrame061='';return}
+ const st=stops[S.passengerStopId];if(!st)return;
+ const cap=4,tick=Math.floor(S.passengerAlight*15),key=st.id+':'+tick+':'+front+':'+S.quality;
+ if(boardingFrame061!==key){
+  const doors=playerBoardingDoors061(st,front);
+  if(!boardingMesh061)boardingMesh061=new Mesh3D(20000);
+  if(!boardingBuffer061)boardingBuffer061=GL.createBuffer();
+  const mesh=boardingMesh061.clear(),list=typeof paxVisibleCrossings061==='function'?paxVisibleCrossings061():[];
+  const showing=Math.min(cap,doors.length),seen=new Set();
+  for(let i=0;i<showing;i++){
+   const d=doors[i],open=Math.min(1,S.passengerAlight/.25);
+   mesh.transform(d.x,d.y,d.z,d.yaw);
+   const width=d.emu?1.12:.87,height=d.emu?2.16:1.92;
+   // Dark open vestibule and displaced door leaves, at the actual model's door position.
+   mesh.box(-d.side*.015,height*.5,0,.07,height,width,'#18262d');
+   mesh.box(d.side*.022,height*.5,-width*(.39+open*.12),.05,height*.94,.22,'#ac3a3b');
+   mesh.box(d.side*.022,height*.5,width*(.39+open*.12),.05,height*.94,.22,'#ac3a3b');
+   mesh.box(d.side*.17,-.098,0,.38,.16,width*.88,'#65716d');
+   mesh.box(d.side*.40,-(d.y-d.py)*.56,0,.29,.12,width*.76,'#515d5b')
+  }
+  for(const q of list.slice(0,cap)){
+   const d=doors[q.door];
+   if(!d||!Number.isFinite(q.progress)||seen.has(q.door))continue;
+   seen.add(q.door);boardingFigure061(mesh,d,q,S.passengerAlight)
+  }
+  if(mesh.count)upload3D(boardingBuffer061,mesh);
+  boardingFrame061=key;
+ }
+ if(boardingMesh061?.count){
+  GL.uniform3fv(loc3D.uTranslate,[0,0,0]);GL.uniform2fv(loc3D.uRotation,[1,0]);
+  renderMesh3D(boardingBuffer061,boardingMesh061)
+ }
+}
 
 function renderMesh3D(buffer,mesh){const gl=GL;gl.bindBuffer(gl.ARRAY_BUFFER,buffer);for(const [name,offset]of[['aPosition',0],['aNormal',12],['aColor',24]]){gl.enableVertexAttribArray(loc3D[name]);gl.vertexAttribPointer(loc3D[name],3,gl.FLOAT,false,36,offset)}gl.drawArrays(gl.TRIANGLES,0,mesh.count/9)}
 function dynamicLights12(front){const data=new Float32Array(64),night=(S.time<390||S.time>1080);if(!night)return data;let slots=[];const routeDir=S.job?.dir||1;
@@ -1895,7 +2084,7 @@ function driftFallbackSky334(){
 function draw(){if(menuPreview4&&!menuPreviewActive4){const snap={pos:S.pos,station:S.station,season:S.season,time:S.time,loco:S.loco,job:S.job,quality:S.quality,weather:S.weather,weatherMode:S.weatherMode},cam={mode:camera3D.mode,azimuth:camera3D.azimuth,elevation:camera3D.elevation,zoom:camera3D.zoom};menuPreviewActive4=true;try{S.pos=0;S.station=0;S.season=3;S.time=780;S.loco='ВЛ11';S.job={from:0,to:5,dir:1,cargo:2,count:6,km:19.3};S.quality=LOW_END_4?'low':'auto';S.weather=true;S.weatherMode='snow';camera3D.mode=0;camera3D.zoom=.88;if(!menuPreviewReady4&&GL){buildEnvironment3D(0,1);upload3D(envBuffer,environment3D);envCell=0;menuPreviewReady4=true}lastRenderSignature='';draw()}finally{Object.assign(S,snap);Object.assign(camera3D,cam);menuPreviewActive4=false}return}if(useFallbackCamera4()){updateFallbackScene4();driftFallbackSky334();return}if(!GL){if(!contextBroken)init3D();if(!GL){updateFallbackScene4();return}}if(contextBroken){updateFallbackScene4();return}const gl=GL,rect=c.getBoundingClientRect(),ratio=scenePixelRatio031(rect.width,rect.height,window.devicePixelRatio,S.quality,LOW_END_4),w=Math.max(1,Math.round(rect.width*ratio)),h=Math.max(1,Math.round(rect.height*ratio));$('fallbackScene').hidden=true;if(c.width!==w||c.height!==h){c.width=w;c.height=h}gl.viewport(0,0,w,h);renderAspect=w/h;const streamDir=S.job?.dir||1;drainScenery4(S.pos*WORLD_PER_KM*streamDir,streamDir);const signature=[S.pos,S.season,S.time,S.loco,S.job?.cargo,S.job?.count,S.job?.to,S.couple,S.turnaround,S.locoFacing,S.visualTime,camera3D.mode,camera3D.azimuth,camera3D.elevation,camera3D.zoom,w,h,S.weather,S.weatherMode,S.quality,traffic4.bots?.length||0].join('|');if(signature===lastRenderSignature)return;lastRenderSignature=signature;
  const dir=S.job?.dir||1,front=S.pos*WORLD_PER_KM*dir;if(envCell===null||envCell!==Math.floor(front/180)||envSeason!==S.season||envDirection!==dir||envTarget!==S.job?.to||(sceneryActive4&&sceneryActive4.quality!==S.quality)){refreshScenery4(front,dir)}
  const solar=railSolar032(S.time,S.season,S.pos,dir),day=solar.day,sky=skyColor4(day,solar.twilight),view=cameraView3D(front,renderAspect);lastMatrix3D=view.matrix;wagonEyeZ052=front+view.eye[2];
- gl.useProgram(program3D);gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(loc3D.uMatrix,false,view.matrix);gl.uniform3fv(loc3D.uOrigin,[0,0,front]);gl.uniform3fv(loc3D.uSky,sky);gl.uniform3fv(loc3D.uEye,view.eye);gl.uniform3fv(loc3D.uLamp,playerHeadlightOrigin1212(front));if(loc3D.uLights)gl.uniform4fv(loc3D.uLights,dynamicLights12(front));gl.uniform1f(loc3D.uDay,day);gl.uniform4f(loc3D.uSun,...solar.vector,cloudCover4());gl.uniform1f(loc3D.uTwilight,solar.twilight);gl.uniform1f(loc3D.uFog,weatherFog());gl.uniform3fv(loc3D.uTranslate,[0,0,0]);gl.uniform2fv(loc3D.uRotation,[1,0]);drawSceneryStream4(front,dir);drawPlatformPeople334(front,dir);renderTrain3D(front);renderTraffic3D(front,dir);renderCrossings125(front,dir);renderTrainLights11(front);if(!sceneryChunkClose4(sceneryActive4,front,dir))renderAIRailGuarantee1212(front);renderDieselSmoke1212(front);renderWeatherParticles11(front);drawLivingSky334(view,sky,solar);
+ gl.useProgram(program3D);gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(loc3D.uMatrix,false,view.matrix);gl.uniform3fv(loc3D.uOrigin,[0,0,front]);gl.uniform3fv(loc3D.uSky,sky);gl.uniform3fv(loc3D.uEye,view.eye);gl.uniform3fv(loc3D.uLamp,playerHeadlightOrigin1212(front));if(loc3D.uLights)gl.uniform4fv(loc3D.uLights,dynamicLights12(front));gl.uniform1f(loc3D.uDay,day);gl.uniform4f(loc3D.uSun,...solar.vector,cloudCover4());gl.uniform1f(loc3D.uTwilight,solar.twilight);gl.uniform1f(loc3D.uFog,weatherFog());gl.uniform3fv(loc3D.uTranslate,[0,0,0]);gl.uniform2fv(loc3D.uRotation,[1,0]);drawSceneryStream4(front,dir);drawPlatformPeople334(front,dir);renderTrain3D(front);renderPlayerBoarding061(front);renderTraffic3D(front,dir);renderCrossings125(front,dir);renderTrainLights11(front);if(!sceneryChunkClose4(sceneryActive4,front,dir))renderAIRailGuarantee1212(front);renderDieselSmoke1212(front);renderWeatherParticles11(front);drawLivingSky334(view,sky,solar);
  updateWorldLabels3D(front,dir,view.matrix);$('cabOverlay').hidden=camera3D.mode!==2;
 }
 let labelTick=0;
@@ -2906,19 +3095,20 @@ function clearanceAxis034(w,l,yaw){
  const s=Math.abs(Math.sin(yaw)),c=Math.abs(Math.cos(yaw));
  return [(w*c+l*s)*.5,(w*s+l*c)*.5];
 }
-function clearancePlatform034(mesh,st,center,want,index,nominalWidth,nominalLength,slabTop,night){
+const paxSlabCache061=new Map();
+function makePaxSlab061(st,index,x,y,z,yaw,width,length,slabTop,halt=false){
+ return {stationId:st.id,index,x,y,z,yaw,cs:Math.cos(yaw),sn:Math.sin(yaw),width,length,slabTop,halt}
+}
+function clearancePlatformPlan061(st,center,want,index,nominalWidth,nominalLength,slabTop,noFallback=false){
  const dir=center<0?-1:1,ordered=clearanceRails034(center,dir,st).sort((a,b)=>a-b);
  let lower=-Infinity,upper=Infinity;
  for(const x of ordered){if(x<want)lower=x;else{upper=x;break}}
  const z=center+(st.id===0?4:0),y=trackHeight(z);
- // Use only the contiguous part of the passenger bay where both edges of the slab
- // and the animated passengers can clear the physical curved tracks.
  let x,width,length,yaw=trackYaw(z);
  if(Number.isFinite(lower)&&Number.isFinite(upper)&&upper-lower>=4.2){
-  for(const l of[nominalLength,Math.min(nominalLength,112),72,42,26]){
+  for(const l of [...new Set([nominalLength,Math.min(nominalLength,112),72,42,26])]){
    if(l>nominalLength)continue;
-   const r=clearanceRanges034(z,dir,l*.5+.35,st,Math.tan(yaw));
-   const mid=(lower+upper)*.5;
+   const r=clearanceRanges034(z,dir,l*.5+.35,st,Math.tan(yaw)),mid=(lower+upper)*.5;
    for(let i=0;i<r.length-1;i++){
     const a=r[i][1],b=r[i+1][0],w=Math.min(nominalWidth,b-a-.10);
     if(mid>=a-.25&&mid<=b+.25&&w>=.76){x=(a+b)*.5;width=w;length=l;break}
@@ -2926,18 +3116,69 @@ function clearancePlatform034(mesh,st,center,want,index,nominalWidth,nominalLeng
    if(length)break;
   }
  }
- // Where curves pinch every island platform, keep a safe side platform at this stop.
  if(!length){
-  if(st.id===0||index!==0)return;
-  yaw=0;width=nominalWidth;length=Math.min(nominalLength,76);x=clearancePlace034(ordered[0]-2.9,z,dir,width*.5,length*.5,st,-1);
+  if(noFallback||st.id===0||index!==0)return null;
+  yaw=0;width=nominalWidth;length=Math.min(nominalLength,76);x=clearancePlace034(ordered[0]-2.9,z,dir,width*.5,length*.5,st,-1)
  }
- mesh.transform(x,y,z,yaw);mesh.box(0,slabTop*.5,0,width,slabTop,length,'#999b91');
- const crowdFixtures=[];
- for(let dz=-Math.floor((length-8)/44)*22;dz<=length*.5-4;dz+=22)crowdFixtures.push([dz-.76,dz+.76]);
- stationPlatformPeople032(mesh,st.id,index,width,length,slabTop,S.quality,S.season===3,false,crowdFixtures);
- for(let dz=-Math.floor((length-8)/44)*22;dz<=length*.5-4;dz+=22){
-  mesh.transform(x+Math.sin(yaw)*dz,y,z+Math.cos(yaw)*dz,yaw);mesh.box(0,2.52,0,.09,5.04,.10,'#60706a');
-  mesh.box(0,5.01,0,Math.min(width*.92,1.56),.15,.42,night?'#fff8cf':'#eadb9f');
+ return makePaxSlab061(st,index,x,y,z,yaw,width,length,slabTop);
+}
+function makeHaltSlabs061(st,z){
+ const len=30+(st.id%4)*5,y=trackHeight(z),yaw=trackYaw(z),width=2.8;
+ const r=clearanceRanges034(z,z<0?-1:1,len*.5+.35,st,Math.tan(yaw));
+ const xL=Math.min(r[0][0]-.10-width*.5,trackX(z)+PLAYER_LANE4-3.54);
+ const xR=Math.max(r.at(-1)[1]+.10+width*.5,trackX(z)+OPPOSITE_LANE4+3.54);
+ return [xL,xR].map((x,i)=>makePaxSlab061(st,i,x,y,z,yaw,width,len,.62,true))
+}
+function paxSlabs061(st,dir){
+ const cacheKey=st.id+':'+dir,cached=paxSlabCache061.get(cacheKey);
+ if(cached)return cached;
+ const z=st.km*WORLD_PER_KM*dir;
+ if(st.op){const r=makeHaltSlabs061(st,z);paxSlabCache061.set(cacheKey,r);return r}
+ const rails=clearanceRails034(z,dir,st).sort((a,b)=>a-b),list=[],seen=new Set(),length=st.id===0?250:Math.min(126,stationYardLength4(st.id)*.92),top=st.id===0?.60:.56;
+ function add(i,index,short=false){
+  if(seen.has(i)||i<0||i>=rails.length-1)return;
+  const want=(rails[i]+rails[i+1])*.5,p=clearancePlatformPlan061(st,z,want,index,st.id===0?1.8:1.45,short?Math.min(length,92):length,top,short);
+  if(p){
+   // An original fallback outside the yard is not the same platform as this gap.
+   if(Math.abs(p.x-want)<2.05)seen.add(i);
+   if(!list.some(o=>Math.abs(o.x-p.x)<.65))list.push(p)
+  }
+ }
+ const original=st.id===0?[1,3,5,9,11,13]:Array.from({length:Math.floor(rails.length/2)},(_,i)=>i*2);
+ original.forEach((v,i)=>add(v,i));
+ const playerOuter=st.id===0?PERM2_PLAYER_MAIN4:PLAYER_LANE4,anchor=trackX(z);
+ for(let i=0;i<rails.length&&rails[i]<=anchor+playerOuter+.04;i++){
+  // The missing island nearest this physical road supplies access. No overlay across an active lane.
+  if(list.some(p=>Math.abs(p.x-rails[i])-p.width*.5<=2.63&&Math.abs(z-p.z)<p.length*.44))continue;
+  const gaps=[i-1,i].filter(k=>k>=0&&k<rails.length-1&&rails[k+1]-rails[k]<=8.0);
+  for(const k of gaps){
+   add(k,20+k,true);
+   if(list.some(p=>Math.abs(p.x-rails[i])-p.width*.5<=2.63&&Math.abs(z-p.z)<p.length*.44))break
+  }
+  if(i===0&&!list.some(p=>Math.abs(p.x-rails[0])-p.width*.5<=2.63)){
+   // If a thin island doesn't fit the curve, build a short outer-side deck, not one laid on the rails.
+   const yaw=trackYaw(z),width=1.36;
+   for(const l of[72,48,32,24]){
+    const r=clearanceRanges034(z,dir,l*.5+.4,st,Math.tan(yaw)),a=r[0][0],x=a-.08-width*.5;
+    if(Math.abs(x-rails[0])-width*.5>2.65||list.some(p=>Math.abs(p.x-x)<p.width*.5+width*.5+.2))continue;
+    list.push(makePaxSlab061(st,40,x,trackHeight(z),z,yaw,width,l,top));break
+   }
+  }
+ }
+ paxSlabCache061.set(cacheKey,list);return list
+}
+function drawPaxSlabs061(mesh,st,dir,night){
+ for(const p of paxSlabs061(st,dir)){
+  const {x,y,z,yaw,width,length,slabTop,index}=p;
+  mesh.transform(x,y,z,yaw);mesh.box(0,slabTop*.5,0,width,slabTop,length,'#999b91');
+  const crowdFixtures=[];
+  for(let dz=-Math.floor((length-8)/44)*22;dz<=length*.5-4;dz+=22)crowdFixtures.push([dz-.76,dz+.76]);
+  stationPlatformPeople032(mesh,st.id,index,width,length,slabTop,S.quality,S.season===3,false,crowdFixtures);
+  for(const [a,b] of crowdFixtures){
+   const dz=(a+b)*.5;
+   mesh.transform(x+p.sn*dz,y,z+p.cs*dz,yaw);mesh.box(0,2.52,0,.09,5.04,.10,'#60706a');
+   mesh.box(0,5.01,0,Math.min(width*.92,1.56),.15,.42,night?'#fff8cf':'#eadb9f')
+  }
  }
 }
 
@@ -2966,9 +3207,7 @@ function stationBuilding4(mesh,st,z,count){const m=stationMetaFor4(st.id),y=trac
   // Two clocks, synchronised to the player's device local time. Rebuilt every minute near Perm II.
   const realtime=new Date(),hrs=realtime.getHours()%12,mins=realtime.getMinutes(),secs=realtime.getSeconds(),ha=Math.PI/2-(hrs+mins/60)/12*Math.PI*2,ma=Math.PI/2-(mins+secs/60)/60*Math.PI*2;
   for(const face of[-1,1]){mesh.cylinder(face*8.63,8.05,0,1.18,.13,'#f1f0e8',24,'x');mesh.cylinder(face*8.64,8.05,0,1.30,.035,'#3d4547',24,'x');mesh.beam([face*8.70,8.05,0],[face*8.70,8.05+Math.sin(ha)*.62,Math.cos(ha)*.62],.045,'#303739');mesh.beam([face*8.71,8.05,0],[face*8.71,8.05+Math.sin(ma)*.94,Math.cos(ma)*.94],.03,'#303739')}
-  // Platform groups: three passenger platforms on each side of the island hall.
-  const rails=clearanceRails034(z,1,st).sort((a,b)=>a-b);
-  for(const [index,i] of [1,3,5,9,11,13].entries())clearancePlatform034(mesh,st,z,(rails[i]+rails[i+1])*.5,index,1.8,250,.60,permNight);
+  // Passenger slabs are emitted by the shared player-boarding geometry.
   // Two high pedestrian bridges/tunnel-head structures beyond the building footprint.
   for(const dz of[-126,132]){const span=260;mesh.transform(trackX(z+dz)+15,trackHeight(z+dz),z+dz,0);mesh.box(0,8.35,0,span,.48,4.2,'#78837f');mesh.box(0,9.18,0,span,.12,4.45,'#a7b0ab');for(const sx of[-82,16,105]){const zz=z+dz,yaw=trackYaw(zz),[hx,hz]=clearanceAxis034(2.8,3.8,yaw);mesh.transform(clearancePlace034(trackX(zz)+sx,zz,1,hx,hz,st,sx===16?0:Math.sign(sx)),trackHeight(zz),zz,yaw);mesh.box(0,4.15,0,2.8,8.3,3.8,'#737d79')}}
   // Depot / railway service district on the Gornozavod side.
@@ -3004,7 +3243,7 @@ buildEnvironment3D=function(front,dir){const mesh=environment3D.clear(),cell=Mat
  // Every listed line point: halts and full stations.
  for(const st of stops){const center=st.km*WORLD_PER_KM*dir;if(center<cell-back-180||center>cell+forward+180)continue;const y=trackHeight(center);if(st.op){continue}
   const count=stationTrackCount4(st.id),offsets=stationOffsetsFor4(st.id),half=stationYardLength4(st.id);for(const o of offsets.slice(2)){drawStationYardTrack4(mesh,center,o,st.id);drawTurnoutDetails4(mesh,center,o,st.id)}drawServiceSpurs039(mesh,st,center,dir);for(const o of offsets){if(st.id!==0||perm2LaneClear4(o))drawStationWire4(mesh,center,o,st.id)}for(const zz of[center-half+24,center+half-24])stationPortal4(mesh,zz,count,st.id,dir);stationBuilding4(mesh,st,center,count);
-  if(st.id!==0){const ordered=clearanceRails034(center,dir,st).sort((a,b)=>a-b);for(let pidx=0;pidx<ordered.length-1;pidx+=2)clearancePlatform034(mesh,st,center,(ordered[pidx]+ordered[pidx+1])*.5,pidx/2,1.45,Math.min(126,half*.92),.56,false)}
+  drawPaxSlabs061(mesh,st,dir,(S.time??780)<390||(S.time??780)>1080);
   const yardHalf=stationYardHalf4(st.id);for(const side of[-1,1])for(let zz=center-half+30;zz<center+half-25;zz+=18){const yaw=trackYaw(zz),[hx,hz]=clearanceAxis034(.07,17,yaw);mesh.transform(clearancePlace034(trackX(zz)+side*yardHalf,zz,dir,hx,hz,st,side),trackHeight(zz),zz,yaw);mesh.box(0,.75,0,.07,1.5,17,'#5c6d66')}
  }
  // Station towns / industry.
@@ -3047,7 +3286,7 @@ weather4=function(){if(!S.weather)return'clear';const seasonSets=[['clear','clou
 function grassClump11(mesh,x,z,seed){if(S.season===3)return;const y=terrainHeight(x,z),aut=S.season===2,col=aut?(rnd(seed)>.45?'#7b7444':'#667044'):(rnd(seed)>.5?'#5f824b':'#739255'),h=.32+rnd(seed+1)*.65;mesh.transform(x,y,z);for(let i=0;i<3;i++)mesh.cone((i-1)*.18,0,(rnd(seed+i*7)-.5)*.28,.18,h*(.82+i*.09),col,4)}
 function footbridge11(mesh,st,z,span,small=false){const y=trackHeight(z),style=st.id%4,h=small?7.88:8.2,w=small?2.4:3.4,col=['#727d77','#65746f','#7f786a','#6c7773'][style];mesh.transform(trackX(z),y,z,trackYaw(z));mesh.box(0,h,0,span,.38,w,col);if(style===1||style===3)mesh.box(0,h+.48,0,span,.14,w+.18,'#a9b2ad');for(const x of[-span*.46,span*.46]){const yaw=trackYaw(z),[hx,hz]=clearanceAxis034(2.7,3.5,yaw);mesh.transform(clearancePlace034(trackX(z)+x,z,z<0?-1:1,hx,hz,st,Math.sign(x)),y,z,yaw);mesh.box(0,h*.50,0,2.2,h,3.0,col);if(style===2)mesh.box(0,h*.88,0,2.7,.18,3.5,'#b7b5a6')}}
 function stationFloodlights11(mesh,st,z){const yard=st.op?12:stationYardHalf4(st.id),night=(S.time??780)<390||(S.time??780)>1080,style=st.id%3;for(const side of[-1,1])for(const dz of[-70,0,70]){const zz=z+dz,x=clearancePlace034(trackX(z)+side*(yard+7),zz,z<0?-1:1,1.2,.7,st,side),y=trackHeight(zz);mesh.transform(x,y,zz,trackYaw(zz));mesh.box(0,4.2,0,.12,8.4,.12,'#66746e');mesh.box(0,8.3,0,style===0?1.9:1.35,.16,.44,night?'#fff3bb':'#b9b9a7');if(night){mesh.box(-.42,8.08,.12,.36,.24,.30,'#fff8cf');mesh.box(.42,8.08,.12,.36,.24,.30,'#fff8cf');}}}
-function stationExtras11(mesh,st,z){const y=trackHeight(z),night=(S.time??780)<360||(S.time??780)>1110;if(st.op){const len=30+(st.id%4)*5,pxA=trackX(z)+PLAYER_LANE4-3.7,pxB=trackX(z)+OPPOSITE_LANE4+3.7;for(const px of[pxA,pxB]){mesh.transform(px,y,z,trackYaw(z));mesh.box(0,.31,0,2.8,.62,len,'#9e9f94');mesh.box(px===pxA?1.32:-1.32,.73,0,.12,.10,len,'#e0d7b8');const shelterZ=(st.id%2?5:-5),bridgeZ=(st.id%2?12:-12);stationPlatformPeople032(mesh,st.id,px===pxA?0:1,2.8,len,.62,S.quality,S.season===3,true,[[shelterZ-3.1,shelterZ+3.1],[bridgeZ-2.0,bridgeZ+2.0]]);mesh.box(0,2.15,shelterZ,2.5,.16,4.8,['#6c7a74','#7d7365','#687a7c','#77736b'][st.id%4]);mesh.box(0,1.25,shelterZ,2.1,2.5,.12,night?'#d9b677':'#577980');for(const end of[-1,1])mesh.box(end*1.04,1.39,shelterZ+.06,.12,1.65,.18,'#546665');mesh.box(0,1.04,shelterZ+.68,1.6,.12,.43,'#775f4c');mesh.box(0,.84,shelterZ+.68,.09,.35,.30,'#444e50')}footbridge11(mesh,st,z+(st.id%2?12:-12),18,true);stationFloodlights11(mesh,st,z);return}
+function stationExtras11(mesh,st,z){const y=trackHeight(z),night=(S.time??780)<360||(S.time??780)>1110;if(st.op){const slabs=paxSlabs061(st,z<0?-1:1),pxA=slabs[0].x;for(const q of slabs){const px=q.x,len=q.length;mesh.transform(px,q.y,q.z,q.yaw);mesh.box(0,q.slabTop*.5,0,q.width,q.slabTop,len,'#9e9f94');mesh.box(px===pxA?1.32:-1.32,.73,0,.12,.10,len,'#e0d7b8');const shelterZ=(st.id%2?5:-5),bridgeZ=(st.id%2?12:-12);stationPlatformPeople032(mesh,st.id,px===pxA?0:1,2.8,len,.62,S.quality,S.season===3,true,[[shelterZ-3.1,shelterZ+3.1],[bridgeZ-2.0,bridgeZ+2.0]]);mesh.box(0,2.15,shelterZ,2.5,.16,4.8,['#6c7a74','#7d7365','#687a7c','#77736b'][st.id%4]);mesh.box(0,1.25,shelterZ,2.1,2.5,.12,night?'#d9b677':'#577980');for(const end of[-1,1])mesh.box(end*1.04,1.39,shelterZ+.06,.12,1.65,.18,'#546665');mesh.box(0,1.04,shelterZ+.68,1.6,.12,.43,'#775f4c');mesh.box(0,.84,shelterZ+.68,.09,.35,.30,'#444e50')}footbridge11(mesh,st,z+(st.id%2?12:-12),18,true);stationFloodlights11(mesh,st,z);return}
  const yard=stationYardHalf4(st.id);if(st.id!==0)footbridge11(mesh,st,z+(st.id%2?26:-26),yard*2+18,false);stationFloodlights11(mesh,st,z);const kind=stationMetaFor4(st.id).kind,garages=kind==='sorting'||kind==='industrial'?5:kind==='city'||kind==='junction'?3:2;for(const side of[-1,1])for(let g=0;g<garages;g++){const xx=trackX(z)+side*(yard+26+g*10),zz=z-85+g*34+(side>0?12:0),yy=terrainHeight(xx,zz),col=['#77796f','#74695c','#65736c','#8b8372'][(st.id+g)%4];mesh.transform(xx,yy,zz);mesh.box(0,2.3,0,8,4.6,12,col);mesh.box(0,4.75,0,8.7,.30,12.7,'#434f4b');mesh.box(side<0?4.05:-4.05,2.0,0,.10,3.5,5.4,'#344846');if(night)mesh.box(side<0?4.12:-4.12,3.0,-4,.06,1.1,1.5,'#f1d488')}}
 function car11(mesh,x,z,seed,truck=false,hatch=false,yaw=0,roadY=null){const y=roadY??terrainHeight(x,z),col=['#6e7f86','#a75f4a','#d2c6a6','#476c5e','#808087'][Math.floor(rnd(seed)*5)];mesh.transform(x,y,z,yaw);if(truck){mesh.box(0,.75,0,2.5,1.5,5.8,col);mesh.box(0,1.9,1.2,2.4,2.3,3.0,'#b9b4a3');mesh.box(0,.48,-2.8,2.4,.65,1.0,'#4a514e')}else{mesh.box(0,.55,0,1.8,1.1,hatch?3.2:4.2,col);mesh.box(0,1.15,hatch?.1:.4,1.55,.75,hatch?1.65:2.0,'#729098');for(const sx of[-.78,.78])for(const zz of[-1.25,1.25])mesh.cylinder(sx,.32,zz,.30,.16,'#283330',7,'x')}}
 const crossings11=[6.6,17.2,31.5,47.8,61.2,78.4,92.8,116.4,139.5,159.2,181.8,204.1,224.6,248.7,272.8,295.6,320.2,344.4,365.5];
@@ -3690,7 +3929,8 @@ function stationPAUpdate032(active){
    })){botSignalAudio101.radioAt=t+2;return}
   }
  }
- if(pa&&near&&playPaxAnnouncement041(near))return;
+ // Keep the original natural-sounding station clips. The procedural numbered PA is disabled.
+ // A new voice can be enabled here only after verifying its timbre and cadence.
  if(!pa||!near||t<q.paNext||q.busy||recordedShots4.stationPA||recordedShots4.radio034)return;
  const named=q.lastStation!==near.id&&stationPAFiles034.has(near.id);
  const stopped=!named&&S.job&&traffic4.bots.find(b=>!b.done&&passengerJob033(b)&&b.routeState==='passenger_stop'&&b.from===near.id&&!q.seenStops.has(b.id+':'+b.from));
@@ -3924,7 +4164,7 @@ const colorCache={};${rgb.toString()}${mixColor.toString()}${Mesh3D.toString()}$
 const season3D=${JSON.stringify(season3D)},stops=${JSON.stringify(stops)},stationMeta4=${JSON.stringify(stationMeta4)},towns4=${JSON.stringify(towns4)},routeFeatures4=${JSON.stringify(routeFeatures4)},WORLD_PER_KM=${WORLD_PER_KM},STOP_ZONE=${STOP_ZONE},MAIN_TRACK_RIGHT=${MAIN_TRACK_RIGHT},TRACK_SPACING4=${TRACK_SPACING4},PLAYER_LANE4=${PLAYER_LANE4},OPPOSITE_LANE4=${OPPOSITE_LANE4},PERM2_PLAYER_MAIN4=${PERM2_PLAYER_MAIN4},PERM2_OPPOSITE_MAIN4=${PERM2_OPPOSITE_MAIN4},PERM2_EAST_LANES4=${JSON.stringify(PERM2_EAST_LANES4)},PERM2_WEST_LANES4=${JSON.stringify(PERM2_WEST_LANES4)},routeProfile4=${JSON.stringify(routeProfile4)},routeProfileTangents031=${JSON.stringify(routeProfileTangents031)};
 let S={},traffic4={junction:null},playerRoute11={stationId:-1,lane:null},envCell=null,envSeason=-1,envDirection=0,envTarget=null;const environment3D=new Mesh3D(1200000);
 ${routeElevationSample031.toString()}${routeElevationM4.toString()}${trackHeight.toString()}const routeAlignment4=${JSON.stringify(routeAlignment4)};${routeAlignmentSample4.toString()}${trackX.toString()}${trackYaw.toString()}${paintedTrackDistance034.toString()}${drawTrackMarker034.toString()}${drawRouteMarkers034.toString()}const stationYardKinds039=${JSON.stringify(stationYardKinds039)},stationYardRefs039=${JSON.stringify(stationYardRefs039)},stationYardCache039=new Map(),stationTerrainCache039=new Map();${yardProfile039.toString()}${throatProfile039.toString()}${fanLevel039.toString()}const extraServiceSpurs054=${JSON.stringify(extraServiceSpurs054)};${serviceSpurs039.toString()}${spurOffset039.toString()}${railFinish152.toString()}${railCrossSection152.toString()}${trackTie152.toString()}${trackBed152.toString()}${drawMainRail152.toString()}${drawServiceSpurs039.toString()}${stationTerrainBands039.toString()}${yardTerrainGrid039.toString()}${terrainPoint040.toString()}${terrainNearColor040.toString()}${terrainFarColor040.toString()}${terrainTile040.toString()}${terrainFineEdge040.toString()}${terrainOuterTicks040.toString()}${drawTerrainWindow040.toString()}const stationTurnoutCache034=new Map();${stationTurnoutPlan034.toString()}${stationTurnoutEase034.toString()}${stationBlendOffset4.toString()}${stationTurnoutShared034.toString()}${stationYaw034.toString()}${perm2MainLaneAtZ4.toString()}${playerRouteLane11.toString()}${playerTrackX4.toString()}${oppositeTrackX4.toString()}const PERM2_KEEP_OUT_MIN4=${PERM2_KEEP_OUT_MIN4},PERM2_KEEP_OUT_MAX4=${PERM2_KEEP_OUT_MAX4};${perm2LaneClear4.toString()}${physicalPlayerMainX1213.toString()}const mainTrackXForLane4=${mainTrackXForLane4.toString()};${mainTrackYawForLane4.toString()}${playerTrackYaw4.toString()}${terrainHeight.toString()}
-${routeZone4.toString()}${stationMetaFor4.toString()}const baseTree4=${baseTree4.toString()};const tree3D=${tree3D.toString()};${bush3D.toString()}${roadsideHouse4.toString()}${buildingFoot040.toString()}${townBuilding4.toString()}${stationGreenery032.toString()}${stationTrackCount4.toString()}${stationYardLength4.toString()}${stationYardHalf4.toString()}${stationOffsets4.toString()}${stationOffsetsFor4.toString()}${drawStationYardTrack4.toString()}${drawTurnoutDetails4.toString()}${platformLayout041.toString()}${stationPlatformPeople032.toString()}${clearanceRails034.toString()}${clearanceRanges034.toString()}${clearancePlace034.toString()}${clearanceAxis034.toString()}${clearancePlatform034.toString()}${stationBuilding4.toString()}${stationPortal4.toString()}${drawStationWire4.toString()}
+${routeZone4.toString()}${stationMetaFor4.toString()}const baseTree4=${baseTree4.toString()};const tree3D=${tree3D.toString()};${bush3D.toString()}${roadsideHouse4.toString()}${buildingFoot040.toString()}${townBuilding4.toString()}${stationGreenery032.toString()}${stationTrackCount4.toString()}${stationYardLength4.toString()}${stationYardHalf4.toString()}${stationOffsets4.toString()}${stationOffsetsFor4.toString()}${drawStationYardTrack4.toString()}${drawTurnoutDetails4.toString()}${platformLayout041.toString()}${stationPlatformPeople032.toString()}${clearanceRails034.toString()}${clearanceRanges034.toString()}${clearancePlace034.toString()}${clearanceAxis034.toString()}const paxSlabCache061=new Map();${makePaxSlab061.toString()}${clearancePlatformPlan061.toString()}${makeHaltSlabs061.toString()}${paxSlabs061.toString()}${drawPaxSlabs061.toString()}${stationBuilding4.toString()}${stationPortal4.toString()}${drawStationWire4.toString()}
 ${grassClump11.toString()}${footbridge11.toString()};const stationFloodlights11=${stationFloodlights11.toString()};${stationExtras11.toString()}${car11.toString()}${crossingGround122.toString()}${crossingFlatPoint122.toString()}${crossingProfile122.toString()}${crossingDeckY122.toString()}${crossingRoadPoint122.toString()}${crossingRibbon122.toString()}${nearCrossingRoad122.toString()}const crossings11=${JSON.stringify(crossings11)};${crossing11.toString()}${drawWaysideDetails152.toString()}const baseBuildEnvironment10=${baseBuildEnvironment10.toString()};const buildEnvironment3D=${buildEnvironment3D.toString()};
 onmessage=function(e){const q=e.data;S=q.state;buildEnvironment3D(q.front,q.dir);const data=q.packed?packScenery4(environment3D):environment3D.data.slice(0,environment3D.count);postMessage({data,packed:!!q.packed,cell:envCell,season:envSeason,dir:envDirection,target:envTarget,quality:S.quality,platforms:environment3D.platforms334||[]},[data.buffer])};`}
 function startSceneryWorker4(){
@@ -3962,7 +4202,7 @@ function refreshScenery4(front,dir){
 }
 
 let renderFaultCount4=0;const drawCore4=draw;draw=function(){try{return drawCore4()}catch(e){renderFaultCount4++;console.error('[PERM-VL render]',e);lastRenderSignature='';try{GL=null;contextBroken=false;if(init3D())return drawCore4()}catch(_e){}contextBroken=true;$('renderError').hidden=true;updateFallbackScene4();if(renderFaultCount4<3)setTimeout(()=>{if(contextBroken){try{GL=null;contextBroken=false;if(init3D()){drawCore4();return}}catch(_e){}contextBroken=true;updateFallbackScene4()}},400);return null}};
-function advanceFrame(dt){dt=Math.min(Math.max(0,dt),.25);if(isFrozen()){accumulator=0;return}accumulator+=dt;const STEP=1/120;while(accumulator+1e-10>=STEP){update(STEP);accumulator-=STEP}stepCrossings122(dt);saveTimer+=dt;if(saveTimer>=5){saveTimer=0;save()}}
+function advanceFrame(dt){dt=Math.min(Math.max(0,dt),.25);if(isFrozen()){accumulator=0;return}accumulator+=dt;const STEP=1/120;while(accumulator+1e-10>=STEP){update(STEP);accumulator-=STEP}stepCrossings122(dt);if(paxSaveDirty061){paxSaveDirty061=false;save()}saveTimer+=dt;if(saveTimer>=5){saveTimer=0;save()}}
 function loop(t){if(modalKind==='mainmenu'||(!S.job&&garageVisit4&&(modalKind==='garage'||modalKind==='workshop'||modalKind==='depot'))){last=t;requestAnimationFrame(loop);return}const dt=last?Math.min(.25,(t-last)/1000):0;last=t;advanceFrame(dt);audioUpdate(dt,isFrozen());draw();uiTimer+=dt;if(uiTimer>=.1){updateUI();uiTimer=0}requestAnimationFrame(loop)}
 $('menuBtn').onclick=()=>{S.paused=true;save();mainMenu4()};$('depotBtn').onclick=()=>depot();$('unloadBtn').onclick=unload;$('endTrip035').onclick=confirmTripEnd035;$('helpBtn').onclick=help;$('mapBtn').onclick=()=>routeMap();$('miniMapBtn').onclick=()=>routeMap();$('settingsBtn').onclick=settings;$('hornBtn').onclick=horn;
 $('pauseBtn').onclick=()=>{S.paused=!S.paused;startAudio();save();updateUI()};$('autoBtn').onclick=()=>{if(S.mode!=='running')return;startAudio();S.auto=!S.auto;toast(S.auto?'Автоведение включено. Автоматика управляет тягой и тормозом.':'Ручное управление. Положение тяги и тормоза сохранено — автоматика больше не вмешивается.');syncControls();save();updateUI()};
@@ -4712,7 +4952,17 @@ paxScheduleBtn038.id='paxSchedule038';paxScheduleBtn038.type='button';paxSchedul
 paxScheduleBtn038.textContent='Расписание';paxScheduleBtn038.hidden=true;paxScheduleBtn038.onclick=passengerSchedule038;
 $('arrivalLine').insertAdjacentElement('afterend',paxScheduleBtn038);
 const paxUIBase038=updateUI;
-updateUI=function(){paxUIBase038();passengerHUD038()};
+const paxCountEl061=document.createElement('small');paxCountEl061.id='paxCount061';paxCountEl061.className='jobline';paxCountEl061.hidden=true;
+$('arrivalLine').insertAdjacentElement('afterend',paxCountEl061);
+updateUI=function(){
+ paxUIBase038();passengerHUD038();
+ const active=S.passengerAlight>0?S.job?.boarding061:null;
+ paxCountEl061.hidden=!active;
+ if(!active)return;
+ const d=paxTxnCounts061(active),total=paxTotals038(S.job),label='Вышло '+d.off+' · Вошло '+d.on+' · В салоне '+total.onboard;
+ if(paxCountEl061.textContent!==label)paxCountEl061.textContent=label;
+ for(const id of ['throttle','powerPlus','powerMinus','reverseBtn'])$(id).disabled=true;
+};
 // Fictional fixed commuter patterns; existing route and interlocking remain authoritative.
 const COMMUTER_LINES040=[[0,24],[24,45],[45,51],[51,68]];
 const COMMUTER_CLOCK_SCALE040=1.8,COMMUTER_RING040=96;
