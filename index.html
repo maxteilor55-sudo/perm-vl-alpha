@@ -264,16 +264,42 @@ html.telegram-miniapp body{overscroll-behavior:none}
 .radio-caption034{position:fixed;z-index:28;top:calc(var(--perm-ui-top,env(safe-area-inset-top,0px)) + 164px);left:12px;right:12px;width:max-content;max-width:min(410px,calc(100% - 24px));font-size:11px;line-height:1.45;color:#e2eced;background:#0b141aee;border-left:3px solid #efc479;padding:6px 9px;border-radius:4px;pointer-events:none}
 .radio-caption034 b{color:#efc479;letter-spacing:.08em}
 main.shell .controls3d .job-actions #endTrip035{background:#232b2e;border-color:#788588;color:#eee9db;font-weight:600;white-space:normal;line-height:1.15}
+
+.beta-route-profile{margin:12px 0 5px;padding:8px 10px 6px;border:1px solid #6c85865e;border-radius:8px;background:#1a282b}
+.beta-route-profile svg{display:block;width:100%;height:auto;max-height:135px}
+.beta-route-profile>div{display:flex;justify-content:space-between;gap:12px;color:#c4d2c8}
+.perm-cover__id .perm-mark{letter-spacing:.03em}
+
+.beta-report-text{display:block;width:100%;margin:7px 0 12px;padding:12px;border:1px solid #728787;border-radius:8px;background:#172427;color:#e5ebe1;font:13px/1.5 system-ui;resize:vertical;touch-action:pan-y}
+#cabRadioToggle{white-space:nowrap;min-inline-size:3.3rem}
+#cabRadioToggle[aria-expanded=true]{border-color:#bde382;color:#dbf8bc;background:#253c31}
+#cabRadioToggle[data-playing=true]::before{content:'●';color:#bde382;margin-inline-end:.28em;font-size:.57em}
+.cab-radio-panel{position:absolute;z-index:16;inset:auto max(10px,env(safe-area-inset-right)) 72px auto;width:min(315px,calc(100% - 20px));max-height:calc(100% - 100px);overflow:auto;padding:13px;border:1px solid #61746a;border-radius:12px;background:#111e23f5;color:#edf2e4;box-shadow:0 12px 30px #0008;font-size:12px;display:grid;gap:7px;overscroll-behavior:contain}
+.cab-radio-panel[hidden]{display:none}
+.cab-radio-title{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.cab-radio-title span,.cab-radio-title strong{display:block}.cab-radio-title span{font-size:9px;letter-spacing:.13em;color:#a6c484}.cab-radio-title strong{font-size:17px}
+.cab-radio-panel select,.cab-radio-panel button{font:inherit;color:inherit;background:#25353a;border:1px solid #62736b;border-radius:7px;min-height:44px}.cab-radio-panel select{width:100%;padding:5px 9px}.cab-radio-panel #cabRadioClose{font-size:20px;line-height:1;width:36px;padding:0}
+.cab-radio-actions{display:grid;grid-template-columns:1.5fr 1fr;gap:6px}.cab-radio-actions #cabRadioPlay{background:#304336;border-color:#78906c}.cab-radio-volume{display:grid;grid-template-columns:auto minmax(40px,1fr) 3ch;align-items:center;gap:6px}.cab-radio-volume input{min-width:0;width:100%;accent-color:#cbe69a}
+#cabRadioStatus{min-height:1.25em;color:#b9d1c5}#cabRadioStatus[data-error=true]{color:#ffb6a2}.cab-radio-links{display:flex;flex-wrap:wrap;gap:5px 12px}.cab-radio-panel a{color:#d8ebab;padding:4px 0}.cab-radio-panel small{color:#aabcb1;font-size:10px;line-height:1.35}
+@media (max-width:380px){#cabRadioToggle{min-inline-size:0;padding-inline:5px}}
 </style><link rel="stylesheet" href="assets/menu-alpha02.css"><link rel="stylesheet" href="assets/telegram-safe-021.css"><link rel="stylesheet" href="assets/cockpit-alpha03.css"><script src="https://telegram.org/js/telegram-web-app.js?63" defer></script></head><body><style>main.shell .controls3d .job-actions #endTrip035{background:#232b2e;border-color:#788588;color:#eee9db;font-weight:600;white-space:normal;line-height:1.15}</style><header><div class="brand">PERM–<b>VL</b> <span style="color:#a3c5bf">3D</span><div class="eyebrow">Уральская смена</div></div><div class="topbuttons"><button id="menuBtn" aria-label="Главное меню">☰</button><button id="trafficBtn" aria-label="Диспетчер">ДЦ</button><button id="mapBtn">Карта</button><button id="settingsBtn" aria-label="Настройки">Настройки</button><button id="helpBtn" aria-label="Управление">?</button><button id="fullscreenBtn">⛶</button></div></header>
 <main class="shell"><section class="stats"><div class="stat"><div class="eyebrow">На линии</div><strong id="location">Пермь II</strong></div><div class="stat"><div class="eyebrow">Касса</div><strong id="money">5 000 ₽</strong></div><div class="stat"><div class="eyebrow">Уральское время</div><strong id="clock">06:20</strong></div></section><span id="trainStat"></span>
-<section class="world"><canvas id="world" width="960" height="540" aria-label="Трёхмерный поезд, железная дорога и уральский пейзаж"></canvas><div id="fallbackScene" class="fallback-scene" hidden><div class="fb-sky"></div><div class="fb-clouds"></div><div class="fb-hills"></div><div class="fb-ground"></div><div class="fb-station"></div><div class="fb-catenary"></div><div class="fb-wire"></div><div class="fb-tracks"></div><div class="fb-ties"></div><div class="fb-loco"></div><div class="fb-cars"></div><div class="fb-snow"></div><div id="fallbackNote" class="fallback-note" hidden></div></div><div id="clouds3d" class="clouds3d"></div><div id="snow3d" class="snow3d" hidden></div><div id="cabOverlay" class="cab-overlay" hidden><div class="cab-windshield4"></div><div class="cab-dashboard4"><div class="cab-gauge4"><span id="cabSpeed4">0</span><small>КМ/Ч</small></div><div class="cab-gauge4"><span id="cabAmp4">0</span><small>ПОЗИЦИЯ</small></div><div class="cab-panel4"><div><span id="cabSignalLamp4" class="cab-signal4"></span><b id="cabSignalText4">ЗЕЛЁНЫЙ</b></div><div>Тормоз: <b id="cabBrake4">0%</b></div><div>До сигнала: <b id="cabSignalDist4">—</b></div><div>Уклон: <b id="cabGrade4">0.0‰</b></div><div>Напряжение: <b id="cabVolt4">3.0 кВ</b></div><div>ТМ: <b id="cabPipe12">5.0 бар</b></div><div>Ток: <b id="cabCurrent12">0 А</b></div><div>Масса: <b id="cabMass12">— т</b></div><div>Маршрут: <b id="cabRoute12">главный</b></div></div></div></div><div id="label3d0" class="world-label" hidden></div><div id="label3d1" class="world-label" hidden></div><div id="label3d2" class="world-label" hidden></div><div id="label3d3" class="world-label" hidden></div><div id="sceneLabel" class="scene-label"></div><div id="weatherLabel" class="scene-label scene-right"></div><div class="signal-hud" id="signalHUD"><i id="signalLamp"></i><div><b id="signalAspect">Путь свободен</b><small id="signalDistance">Следующий сигнал</small></div></div><div id="routeOrder12" class="route-order12" hidden></div><div id="rain3d" class="rain3d" hidden></div><div id="cinematicFx" class="cinematic-fx"></div><div class="build-badge-ea">PERM VL ALPHA</div><div class="route-telemetry4"><span class="route-chip4">ПРОФИЛЬ <b id="routeGradeChip4">0.0‰</b></span><span class="route-chip4">ОГРАНИЧЕНИЕ <b id="routeLimitChip4">80</b></span><span class="route-chip4">СЛЕД. СТАНЦИЯ <b id="routeNextChip4">—</b></span></div><button id="collapseControls" class="collapse-controls" aria-label="Свернуть или развернуть управление">⌄</button><div class="speed-hud"><div class="speed"><strong id="speed">0</strong><span>км/ч<br>лимит <b id="limit">80</b></span></div><div class="meter"><div id="speedMeter"></div></div><small id="modeLabel">РУЧНОЕ УПРАВЛЕНИЕ</small></div><div class="camera-controls"><button id="cameraBtn">Камера: Обзор</button><button id="zoomOut3D" aria-label="Отдалить камеру">−</button><button id="zoomIn3D" aria-label="Приблизить камеру">+</button></div><div id="pauseBadge" class="pausebadge" hidden>ПАУЗА</div><div id="renderError" class="render-error" hidden></div></section>
+<section class="world"><canvas id="world" width="960" height="540" aria-label="Трёхмерный поезд, железная дорога и уральский пейзаж"></canvas><div id="fallbackScene" class="fallback-scene" hidden><div class="fb-sky"></div><div class="fb-clouds"></div><div class="fb-hills"></div><div class="fb-ground"></div><div class="fb-station"></div><div class="fb-catenary"></div><div class="fb-wire"></div><div class="fb-tracks"></div><div class="fb-ties"></div><div class="fb-loco"></div><div class="fb-cars"></div><div class="fb-snow"></div><div id="fallbackNote" class="fallback-note" hidden></div></div><div id="clouds3d" class="clouds3d"></div><div id="snow3d" class="snow3d" hidden></div><div id="cabOverlay" class="cab-overlay" hidden><div class="cab-windshield4"></div><div class="cab-dashboard4"><div class="cab-gauge4"><span id="cabSpeed4">0</span><small>КМ/Ч</small></div><div class="cab-gauge4"><span id="cabAmp4">0</span><small>ПОЗИЦИЯ</small></div><div class="cab-panel4"><div><span id="cabSignalLamp4" class="cab-signal4"></span><b id="cabSignalText4">ЗЕЛЁНЫЙ</b></div><div>Тормоз: <b id="cabBrake4">0%</b></div><div>До сигнала: <b id="cabSignalDist4">—</b></div><div>Уклон: <b id="cabGrade4">0.0‰</b></div><div>Напряжение: <b id="cabVolt4">3.0 кВ</b></div><div>ТМ: <b id="cabPipe12">5.0 бар</b></div><div>Ток: <b id="cabCurrent12">0 А</b></div><div>Масса: <b id="cabMass12">— т</b></div><div>Маршрут: <b id="cabRoute12">главный</b></div></div></div></div><div id="label3d0" class="world-label" hidden></div><div id="label3d1" class="world-label" hidden></div><div id="label3d2" class="world-label" hidden></div><div id="label3d3" class="world-label" hidden></div><div id="sceneLabel" class="scene-label"></div><div id="weatherLabel" class="scene-label scene-right"></div><div class="signal-hud" id="signalHUD"><i id="signalLamp"></i><div><b id="signalAspect">Путь свободен</b><small id="signalDistance">Следующий сигнал</small></div></div><div id="routeOrder12" class="route-order12" hidden></div><div id="rain3d" class="rain3d" hidden></div><div id="cinematicFx" class="cinematic-fx"></div><div class="build-badge-ea">PERM VL ALPHA</div><div class="route-telemetry4"><span class="route-chip4">ПРОФИЛЬ <b id="routeGradeChip4">0.0‰</b></span><span class="route-chip4">ОГРАНИЧЕНИЕ <b id="routeLimitChip4">80</b></span><span class="route-chip4">СЛЕД. СТАНЦИЯ <b id="routeNextChip4">—</b></span></div><button id="collapseControls" class="collapse-controls" aria-label="Свернуть или развернуть управление">⌄</button><div class="speed-hud"><div class="speed"><strong id="speed">0</strong><span>км/ч<br>лимит <b id="limit">80</b></span></div><div class="meter"><div id="speedMeter"></div></div><small id="modeLabel">РУЧНОЕ УПРАВЛЕНИЕ</small></div><div class="camera-controls"><button id="cameraBtn">Камера: Обзор</button><button id="cabRadioToggle" type="button" aria-expanded="false" aria-controls="cabRadioPanel">Радио</button><button id="zoomOut3D" aria-label="Отдалить камеру">−</button><button id="zoomIn3D" aria-label="Приблизить камеру">+</button></div><section id="cabRadioPanel" class="cab-radio-panel" aria-label="Радио в кабине" hidden>
+ <div class="cab-radio-title"><div><span>ПРИЁМНИК · LIVE</span><strong>Радио в кабине</strong></div><button id="cabRadioClose" type="button" aria-label="Закрыть радио">×</button></div>
+ <label for="cabRadioStation">Станция</label><select id="cabRadioStation"></select>
+ <div id="cabRadioStatus" role="status" aria-live="polite">Приёмник выключен</div>
+ <div class="cab-radio-actions"><button id="cabRadioPlay" type="button">▶ Включить</button><button id="cabRadioMute" type="button" aria-pressed="false">Звук вкл.</button></div>
+ <label class="cab-radio-volume" for="cabRadioVolume">Громкость <input id="cabRadioVolume" type="range" min="0" max="100" step="1" value="28"><output id="cabRadioVolumeLabel" for="cabRadioVolume">28%</output></label>
+ <div class="cab-radio-links"><a id="cabRadioSource" target="_blank" rel="noopener noreferrer">Сайт станции ↗</a><a href="https://www.energyfm.ru/live" target="_blank" rel="noopener noreferrer">ENERGY · внешний эфир ↗</a></div>
+ <small>Диспетчер и объявления звучат первыми. Интернет-эфир идёт напрямую от станции; доступность зависит от сети.</small>
+</section>
+<div id="pauseBadge" class="pausebadge" hidden>ПАУЗА</div><div id="renderError" class="render-error" hidden></div></section>
 <div class="dispatch"><i class="lamp"></i><span id="dispatch">Получите задание в депо.</span></div><div class="progress"><div id="progress"></div></div><button id="miniMapBtn" class="routebar"><span id="routeStart">ПЕРМЬ II</span><span id="routeDistance">Карта маршрута ↗</span><span id="routeEnd">ЕКАТЕРИНБУРГ</span></button>
 <section class="controls3d" aria-label="Пульт машиниста"><div class="drive-actions"><button id="pauseBtn">Ⅱ Пауза</button><button id="autoBtn" aria-label="Автоведение" aria-pressed="false">Авто: выкл</button><button id="hornBtn">Гудок</button><button id="reverseBtn">Реверс</button><button id="emergencyBtn" class="danger" aria-label="Экстренное торможение" title="Экстренное торможение">Экстр. стоп</button></div><div class="levers"><div class="lever"><label for="throttle">Тяга <b id="throttleValue">0 / 8</b></label><div class="lever-row"><button id="powerMinus" aria-label="Уменьшить тягу">−</button><input id="throttle" type="range" min="0" max="8" value="0"><button id="powerPlus" aria-label="Добавить тягу">+</button></div></div><div class="lever"><label for="brake">Тормоз <b id="brakeValue">0%</b></label><div class="lever-row"><button id="brakeMinus" aria-label="Отпустить тормоз">−</button><input id="brake" type="range" min="0" max="100" value="0"><button id="brakePlus" aria-label="Затормозить">+</button></div></div></div><div class="status3d"><span id="physics">ТМ 5.0 бар</span><span id="reverserLabel">ВПЕРЁД</span><button id="coastBtn">Тяга 0</button></div><div class="contract3d"><div><small id="jobNumber"></small><div class="route-name" id="destination">Первый рейс</div><div class="jobline" id="cargoLine">Выберите груз в депо</div><div class="jobline" id="arrivalLine"></div></div><div class="job-actions"><button id="depotBtn" class="primary">Депо</button><button id="unloadBtn" class="primary" hidden>Сдать груз</button><button id="endTrip035" class="end-trip035" hidden>Прервать рейс</button></div></div></section></main><div id="overlay" class="overlay" hidden><div id="modal" class="modal" role="dialog" aria-modal="true" aria-label="Меню игры"></div></div><div id="toast" class="toast" hidden></div><div id="railRadio034" class="radio-caption034" role="status" aria-live="polite" hidden></div>
 <script>
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='alpha-0.3.5';
+const PERM_VL_ALPHA_BUILD='beta-1';
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
  const mobileHost=/^(android|android_x|ios)$/i.test(tg.platform||'');
@@ -363,6 +389,115 @@ let S={pos:0,station:0,money:5000,completed:0,logs:[],speed:0,throttle:0,brake:0
 const MOBILE_4=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||Math.min(screen.width||0,screen.height||0)<800;
 const LOW_END_4=MOBILE_4&&(((navigator.hardwareConcurrency||4)<=6)||((navigator.deviceMemory||4)<=6));
 const finite=(x,d=0)=>Number.isFinite(x)?x:d;
+// Beta passenger timetable. Offsets are measured in actual running time, independent of decorative day/night speed.
+const PAX_MAX_DWELL038=14;
+const passengerPlans038=new WeakMap();
+function passengerPlan038(j){
+ if(!passengerJob033(j))return [];
+ if(passengerPlans038.has(j))return passengerPlans038.get(j);
+ const start=stops[j.from],finish=stops[j.to];if(!start||!finish)return [];
+ const from=start.km,to=finish.km,dir=j.dir,km=Math.abs(to-from);
+ const possible=stops.filter(st=>!st.op&&(st.km-from)*dir>0&&(to-st.km)*dir>0).sort((a,b)=>(a.km-b.km)*dir);
+ const picks=[];let last=start;
+ for(let i=0;i<possible.length;i++){
+  const st=possible[i],dist=Math.abs(st.km-last.km),left=Math.abs(to-st.km),meta=stationMetaFor4(st.id);
+  if(left>=4&&(dist>=18||(dist>=8&&meta.tracks>=7))){picks.push(st);last=st}
+ }
+ if(!picks.length&&km>=8&&possible.length){
+  const best=possible.reduce((a,b)=>Math.abs(a.km-(from+to)/2)<Math.abs(b.km-(from+to)/2)?a:b);
+  if(Math.abs(best.km-from)>2&&Math.abs(best.km-to)>2)picks.push(best);
+ }
+ let seconds=0,lastKm=from;
+ const plan=[...picks,finish].map((st,i)=>{
+  const leg=Math.abs(st.km-lastKm);lastKm=st.km;
+  seconds+=Math.ceil(leg/(leg<9?54:69)/TRAVEL_RATE*3600+19);
+  const target=seconds;if(i<picks.length)seconds+=11;
+  return {id:st.id,target,terminal:st.id===j.to};
+ });
+ passengerPlans038.set(j,plan);return plan;
+}
+function passengerStopsNormal038(j,values){
+ return Array.isArray(values)?[...new Set(values.filter(id=>Number.isInteger(id)&&stops[id]&&!stops[id].op&&
+   (stops[id].km-stops[j.from].km)*j.dir>0&&id!==j.to&&(stops[j.to].km-stops[id].km)*j.dir>0))]:[];
+}
+function restorePassengerPlan038(n,j){
+ if(!passengerJob033(n.job))return;
+ const k=n.job;
+ const platformEdge=(n.loco==='ВЛ23'?23:39)+(k.count-1)*13.8/2+26;
+ const behind=stops.filter(st=>(n.pos-st.km)*k.dir>Math.max(.12,platformEdge*ROUTE_SCALE/1000)).map(st=>st.id);
+ const skip=[...(Array.isArray(j.passengerSkipped)?j.passengerSkipped:[]),...behind];
+ k.passengerSkipped=passengerStopsNormal038(k,skip).filter(id=>!k.passengerStops.includes(id));
+ const validTimes=j.passengerTimes&&typeof j.passengerTimes==='object'?j.passengerTimes:{};
+ k.passengerTimes=Object.fromEntries(k.passengerStops.map(id=>[id,clamp(finite(validTimes[id],0),0,n.elapsed)]));
+ if(n.passengerStopId!==k.to&&(!passengerStopsNormal038(k,[n.passengerStopId]).length||k.passengerStops.includes(n.passengerStopId)||k.passengerSkipped.includes(n.passengerStopId))){
+   n.passengerStopId=-1;n.passengerAlight=0;
+ }
+}
+function nextPassengerStop038(j=S.job){
+ return passengerPlan038(j).find(slot=>!j.passengerStops?.includes(slot.id)&&!j.passengerSkipped?.includes(slot.id))||null;
+}
+function paxDelta038(j,id,onboard){
+ if(id===j.to)return {off:onboard,on:0};
+ const cap=j.count*54,seed=((j.from+11)*19+(j.to+7)*7+(id+3)*17)%83;
+ const off=Math.min(onboard,Math.max(onboard?1:0,Math.round(onboard*(.08+seed/900))));
+ const on=Math.min(cap-onboard+off,Math.max(1,Math.round(cap*(.05+(83-seed)/900))));
+ return {off,on};
+}
+function paxTotals038(j){
+ const initial=passengers033(j.count,j.demand);
+ let onboard=initial,total=initial;
+ for(const id of j.passengerStops||[]){
+  const d=paxDelta038(j,id,onboard);onboard+=d.on-d.off;total+=d.on;
+ }
+ return {onboard,total,capacity:j.count*54};
+}
+function paxDwell038(j,id){
+ if(id===j.to)return PASS_ALIGHT033;
+ const d=paxDelta038(j,id,paxTotals038(j).onboard);
+ return Math.max(8,Math.min(PAX_MAX_DWELL038,7+Math.ceil((d.off+d.on)/28)));
+}
+function paxDurationLabel038(seconds){
+ seconds=Math.max(0,Math.round(seconds));return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+}
+function markPassedPassenger038(previous){
+ if(!passengerJob033(S.job)||previous===S.pos||S.passengerAlight>0)return;
+ const j=S.job,old=(previous-stops[j.from].km)*j.dir,now=(S.pos-stops[j.from].km)*j.dir;
+ if(now<old)return;
+ let dirty=false;
+ for(const slot of passengerPlan038(j)){
+  if(slot.terminal||j.passengerStops?.includes(slot.id)||j.passengerSkipped?.includes(slot.id))continue;
+  const st=stops[slot.id],delta=(S.pos-st.km)*j.dir;
+  // Same actual platform eligibility as the doors; a late manual stop is still permitted.
+  if(delta>.12&&!passengerPlatform036(st)){(j.passengerSkipped??=[]).push(slot.id);dirty=true}
+ }
+ if(dirty)save();
+}
+function passengerSchedule038(){
+ const j=S.job;if(!passengerJob033(j))return;
+ const next=nextPassengerStop038(j),totals=paxTotals038(j);
+ const rows=passengerPlan038(j).map(p=>{
+  const id=p.id,served=j.passengerStops?.includes(id),skipped=j.passengerSkipped?.includes(id),
+   status=served?(j.passengerTimes?.[id]?'Обслужена · '+paxDurationLabel038(j.passengerTimes[id]):'Обслужена'):skipped?'Пропущена':next?.id===id?'Следующая':p.terminal?'Конечная':'По плану';
+  return `<div><span>${esc(stops[id].name)}<br><small>${status}</small></span><b>+${paxDurationLabel038(p.target)}</b></div>`;
+ }).join('');
+ const canSkip=next&&!next.terminal&&!S.passengerAlight;
+ openModal('passenger-schedule',`<button id="paxScheduleClose038" class="modalclose">Назад</button><div class="eyebrow">ПАССАЖИРСКИЙ РЕЙС</div><h2>Расписание</h2><p>${esc(stops[j.from].name)} → ${esc(stops[j.to].name)}<br>В поезде: ${totals.onboard} / ${totals.capacity} · время в пути ${paxDurationLabel038(S.elapsed)}</p><p class="notice">План от отправления, мин:сек. Автоведение обслуживает промежуточные остановки по плану. В ручном режиме можно проехать остановку. Посадка и высадка начинаются после открытия дверей.</p><div class="ledger">${rows}</div>${canSkip?'<button id="paxSkip038" class="wide">Пропустить ближайшую остановку</button>':''}`);
+ $('paxScheduleClose038').onclick=closeModal;
+ const skip=$('paxSkip038');if(skip)skip.onclick=()=>{
+  const current=nextPassengerStop038();if(S.job!==j||!current||current.id!==next.id||current.terminal||S.passengerAlight)return;
+  (j.passengerSkipped??=[]).push(current.id);save();passengerSchedule038();
+ };
+}
+function passengerHUD038(){
+ const b=$('paxSchedule038');if(!b)return;
+ const j=S.job;b.hidden=!passengerJob033(j);
+ if(b.hidden)return;
+ const next=nextPassengerStop038(j);if(!next)return;
+ const t=passengerPlan038(j).find(slot=>slot.id===next.id);
+ const text=`Следующая: ${stops[next.id].name} · ${Math.abs(stops[next.id].km-S.pos).toFixed(1)} км · план +${paxDurationLabel038(t.target)}`;
+ const line=$('arrivalLine');if(line.textContent!==text)line.textContent=text;
+}
+
 function restore(data){if(!data||typeof data!=='object')return false;
  let n={...S};n.station=Number.isInteger(data.station)&&stops[data.station]?data.station:0;
  ['completed','energy','elapsed','jobDistance','visualTime'].forEach(k=>n[k]=clamp(finite(data[k],n[k]),0,1e9));
@@ -375,7 +510,7 @@ function restore(data){if(!data||typeof data!=='object')return false;
  n.job={from:j.from,to:j.to,count:j.count,cargo:j.cargo,pay:clamp(j.pay,1,1e7),km:Math.abs(stops[j.to].km-stops[j.from].km),dir:Math.sign(stops[j.to].km-stops[j.from].km),demand:clamp(finite(j.demand,1),.5,2)};if(freightJob035(n.job)){
  const q=j.reception035, lane=Number.isFinite(q?.lane)?q.lane:null;
  n.job.reception035={requested:q?.requested===true,lane,entered:q?.requested===true&&lane!==null&&q?.entered===true,legacy:!q||q.legacy===true};
- }if(Number.isInteger(j.route036?.stationId)&&stops[j.route036.stationId]&&!stops[j.route036.stationId].op&&Number.isFinite(j.route036.lane))n.job.route036={stationId:j.route036.stationId,lane:j.route036.lane};n.mode=data.mode==='turnaround'?'turnaround':data.mode==='coupling'?'coupling':'running';n.couple=clamp(finite(data.couple),0,passengerBoardTime033(n.job));n.passengerAlight=passengerJob033(n.job)?clamp(finite(data.passengerAlight),0,PASS_ALIGHT033):0;n.passengerStopId=Number.isInteger(data.passengerStopId)&&stops[data.passengerStopId]?data.passengerStopId:-1;n.job.passengerStops=passengerJob033(n.job)&&Array.isArray(j.passengerStops)?[...new Set(j.passengerStops.filter(id=>Number.isInteger(id)&&stops[id]&&!stops[id].op&&id!==j.from&&id!==j.to&&(stops[id].km-stops[j.from].km)*n.job.dir>0&&(stops[j.to].km-stops[id].km)*n.job.dir>0))]:[];if(n.passengerStopId<0)n.passengerAlight=0;if(n.mode==='turnaround'&&!n.turnaroundFromDir)n.turnaroundFromDir=-n.job.dir;if(n.mode==='turnaround'&&!n.turnaroundToDir)n.turnaroundToDir=n.job.dir;n.speed=clamp(finite(data.speed),0,100);n.throttle=clamp(Math.round(finite(data.throttle)),0,8);n.brake=clamp(finite(data.brake),0,100);n.air=clamp(finite(data.air),0,100);n.integrity=clamp(finite(data.integrity,100),0,100);n.reverse=data.reverse===-1?-1:1;n.auto=!!data.auto;n.paused=true;
+ }if(Number.isInteger(j.route036?.stationId)&&stops[j.route036.stationId]&&!stops[j.route036.stationId].op&&Number.isFinite(j.route036.lane))n.job.route036={stationId:j.route036.stationId,lane:j.route036.lane};n.mode=data.mode==='turnaround'?'turnaround':data.mode==='coupling'?'coupling':'running';n.couple=clamp(finite(data.couple),0,passengerBoardTime033(n.job));n.passengerAlight=passengerJob033(n.job)?clamp(finite(data.passengerAlight),0,PAX_MAX_DWELL038):0;n.passengerStopId=Number.isInteger(data.passengerStopId)&&stops[data.passengerStopId]?data.passengerStopId:-1;n.job.passengerStops=passengerJob033(n.job)&&Array.isArray(j.passengerStops)?[...new Set(j.passengerStops.filter(id=>Number.isInteger(id)&&stops[id]&&!stops[id].op&&id!==j.from&&id!==j.to&&(stops[id].km-stops[j.from].km)*n.job.dir>0&&(stops[j.to].km-stops[id].km)*n.job.dir>0))]:[];if(n.passengerStopId<0)n.passengerAlight=0;restorePassengerPlan038(n,j);if(n.mode==='turnaround'&&!n.turnaroundFromDir)n.turnaroundFromDir=-n.job.dir;if(n.mode==='turnaround'&&!n.turnaroundToDir)n.turnaroundToDir=n.job.dir;n.speed=clamp(finite(data.speed),0,100);n.throttle=clamp(Math.round(finite(data.throttle)),0,8);n.brake=clamp(finite(data.brake),0,100);n.air=clamp(finite(data.air),0,100);n.integrity=clamp(finite(data.integrity,100),0,100);n.reverse=data.reverse===-1?-1:1;n.auto=!!data.auto;n.paused=true;
  }else{n.pos=stops[n.station].km;n.speed=0;n.throttle=0;n.brake=0;n.air=0;n.reverse=1;n.auto=false;n.paused=false;}n.careerStarted=data.careerStarted===true;n.liveries={};
  for(const loco of Object.keys(specs)){
   const name=data.liveries?.[loco];if(typeof name==='string'&&name!=='factory'&&Object.hasOwn(locomotivePaint032,name))n.liveries[loco]=name;
@@ -451,8 +586,8 @@ function contractLedger4(j,energyUsed,integrity=100){
 }
 function contractQuote(){return quote(+$('destSelect').value,+$('cargoSelect').value,+$('countSelect').value)}
 function depot(preselect){if(S.job){toast('Сначала завершите текущий рейс');return}const destinations=stops.filter(s=>!s.op&&s.id!==S.station).sort((a,b)=>Math.abs(a.km-S.pos)-Math.abs(b.km-S.pos));const def=Number.isInteger(preselect)&&destinations.some(x=>x.id===preselect)?preselect:S.station===0?5:destinations[0].id;
- openModal('depot',`<div class="eyebrow">Депо ${esc(stops[S.station].name)} · Смена ${S.completed+1} · PERM VL ALPHA</div><h1>Смена на полной линии.</h1><p class="lead">Выберите грузовой или пассажирский рейс и оцените прибыль. Бережное вождение уменьшает расходы, хорошая репутация повышает тариф.</p><div class="tags"><span class="tag">КАССА ${fmt(S.money)} ₽</span><span class="tag">РЕПУТАЦИЯ ${S.reputation.toFixed(0)} / 100</span><span class="tag">СОСТОЯНИЕ ${S.condition.toFixed(0)}%</span></div><div class="depot-grid"><div class="choice"><h3>01 / Локомотив и состав</h3><label for="locoSelect">Локомотив</label><select id="locoSelect"><option>ВЛ10</option><option>ВЛ8</option><option>ВЛ23</option><option>2ТЭ10В</option><option>2ТЭ116</option><option ${!S.vl11?'disabled':''}>ВЛ11</option></select><label for="cargoSelect">Тип рейса / груз</label><select id="cargoSelect">${cargoTypes.map((x,i)=>`<option value="${i}">${x.name}</option>`).join('')}</select><label for="countSelect">Вагоны</label><select id="countSelect"><option value="4">4 вагона · лёгкий состав</option><option value="6">6 вагонов · стандарт</option><option value="8">8 вагонов · тяжёлый состав</option><option value="16">16 вагонов · длинный грузовой</option><option value="32">32 вагона · полный тяжёлый состав</option></select><div class="contractdesc" id="cargoDescription"></div></div><div class="choice"><h3>02 / Перевозочный договор</h3><label for="destSelect">Куда доставить?</label><select id="destSelect">${destinations.map(s=>`<option value="${s.id}" ${s.id===def?'selected':''}>${s.name} · ${Math.abs(s.km-S.pos).toFixed(1)} км</option>`).join('')}</select><div class="tags" id="contractTags"></div><div class="eyebrow">Оценка прибыли без премии</div><div class="reward" id="contractReward"></div><div id="quoteLines" class="ledger"></div><button id="acceptBtn" class="primary wide">Принять рейс →</button><button id="previewMap" class="wide">Посмотреть путь на карте</button></div></div><p class="notice">Проведите пальцем по сцене, чтобы повернуть камеру. Пермь II → Кунгур теперь занимает примерно 19–22 минуты реального времени при нормальном ходе; короткие рейсы заметно быстрее, а станции разнесены сильнее. После сцепки отпустите тормоз и добавьте тягу. Деньги за аренду, энергию и обслуживание списываются из выручки после доставки.</p><div class="row"><button id="depotClose">На дорогу</button><button id="depotHelp">Управление</button><button id="workshopBtn">Мастерская и локомотивы</button></div>`);
- $('locoSelect').value=S.loco;['cargoSelect','countSelect','destSelect'].forEach(id=>$(id).onchange=contractPreview);$('locoSelect').onchange=()=>{S.loco=$('locoSelect').value;save();contractPreview()};$('acceptBtn').onclick=acceptJob;$('previewMap').onclick=()=>routeMap(+$('destSelect').value);$('depotClose').onclick=closeModal;$('depotHelp').onclick=help;$('workshopBtn').onclick=workshop;contractPreview();
+ openModal('depot',`<div class="eyebrow">Депо ${esc(stops[S.station].name)} · Смена ${S.completed+1} · PERM VL BETA 1</div><h1>Смена на полной линии.</h1><p class="lead">Выберите грузовой или пассажирский рейс и оцените прибыль. Бережное вождение уменьшает расходы, хорошая репутация повышает тариф.</p><div class="tags"><span class="tag">КАССА ${fmt(S.money)} ₽</span><span class="tag">РЕПУТАЦИЯ ${S.reputation.toFixed(0)} / 100</span><span class="tag">СОСТОЯНИЕ ${S.condition.toFixed(0)}%</span></div><div class="depot-grid"><div class="choice"><h3>01 / Локомотив и состав</h3><label for="locoSelect">Локомотив</label><select id="locoSelect"><option>ВЛ10</option><option>ВЛ8</option><option>ВЛ23</option><option>2ТЭ10В</option><option>2ТЭ116</option><option ${!S.vl11?'disabled':''}>ВЛ11</option></select><label for="cargoSelect">Тип рейса / груз</label><select id="cargoSelect">${cargoTypes.map((x,i)=>`<option value="${i}">${x.name}</option>`).join('')}</select><label for="countSelect">Вагоны</label><select id="countSelect"><option value="4">4 вагона · лёгкий состав</option><option value="6">6 вагонов · стандарт</option><option value="8">8 вагонов · тяжёлый состав</option><option value="16">16 вагонов · длинный грузовой</option><option value="32">32 вагона · полный тяжёлый состав</option></select><div class="contractdesc" id="cargoDescription"></div></div><div class="choice"><h3>02 / Перевозочный договор</h3><label for="destSelect">Куда доставить?</label><select id="destSelect">${destinations.map(s=>`<option value="${s.id}" ${s.id===def?'selected':''}>${s.name} · ${Math.abs(s.km-S.pos).toFixed(1)} км</option>`).join('')}</select><div class="tags" id="contractTags"></div><div class="eyebrow">Оценка прибыли без премии</div><div class="reward" id="contractReward"></div><div id="quoteLines" class="ledger"></div><button id="acceptBtn" class="primary wide">Принять рейс →</button><button id="previewMap" class="wide">Посмотреть путь на карте</button><button id="betaBriefDepot" class="wide" type="button">Профиль пути и памятка</button></div></div><p class="notice">Проведите пальцем по сцене, чтобы повернуть камеру. Пермь II → Кунгур теперь занимает примерно 19–22 минуты реального времени при нормальном ходе; короткие рейсы заметно быстрее, а станции разнесены сильнее. После сцепки отпустите тормоз и добавьте тягу. Деньги за аренду, энергию и обслуживание списываются из выручки после доставки.</p><div class="row"><button id="depotClose">На дорогу</button><button id="depotHelp">Управление</button><button id="workshopBtn">Мастерская и локомотивы</button></div>`);
+ $('locoSelect').value=S.loco;['cargoSelect','countSelect','destSelect'].forEach(id=>$(id).onchange=contractPreview);$('locoSelect').onchange=()=>{S.loco=$('locoSelect').value;save();contractPreview()};$('acceptBtn').onclick=acceptJob;$('previewMap').onclick=()=>routeMap(+$('destSelect').value);$('betaBriefDepot').onclick=()=>betaDispatchBrief(false);$('depotClose').onclick=closeModal;$('depotHelp').onclick=help;$('workshopBtn').onclick=workshop;contractPreview();
 }
 function contractPreview(){const j=contractQuote(),costs=contractLedger4(j,estimatedEnergy(j)),pressure=passengerJob033(j)?0:deliveryPressure4(j.to,j.cargo);const passenger=passengerJob033(j);for(const option of $('countSelect').options)option.disabled=passenger&&+option.value>8;if(passenger&&+$('countSelect').value!==j.count)$('countSelect').value=String(j.count);$('cargoDescription').textContent=S.loco+' · '+specs[S.loco].power+' кВт · '+(S.loco==='ВЛ23'?'одна секция':isDiesel4(S.loco)?'двухсекционный тепловоз':'две секции')+'. '+cargoTypes[j.cargo].desc;$('contractTags').innerHTML=`<span class="tag">${j.km.toFixed(1)} КМ</span><span class="tag">${specs[S.loco].mass+j.count*cargoTypes[j.cargo].mass} Т</span><span class="tag">${passenger?passengers033(j.count,j.demand)+' ПАССАЖИРОВ':'СПРОС ×'+j.demand.toFixed(2)}</span>`;$('contractReward').textContent='~ '+fmt(costs.base)+' ₽';$('quoteLines').innerHTML=`<div><span>Выручка по договору</span><b>${fmt(j.pay)} ₽</b></div><div><span>Аренда вагонов</span><b>−${fmt(costs.wagons)} ₽</b></div><div><span>Обслуживание</span><b>−${fmt(costs.service)} ₽</b></div><div><span>Энергия · оценка</span><b>~ −${fmt(costs.energy)} ₽</b></div><div><span>${passenger?'Премия за комфорт':'Премия за сохранность'}</span><b>до +${fmt(costs.bonus)} ₽</b></div>${pressure?'<div><span>Недавние поставки этого груза</span><b>−'+Math.round(pressure*100)+'% к спросу</b></div>':''}`}
 const TURNAROUND_DURATION4=11.5;
@@ -482,7 +617,7 @@ function settlement(){return contractLedger4(S.job,S.energy,S.integrity)}
 function passengerPlatform036(st){
  const j=S.job;
  if(!passengerJob033(j)||!st||st.op||st.id===j.from||
-    (st.km-stops[j.from].km)*j.dir<=0||(stops[j.to].km-st.km)*j.dir<0||j.passengerStops?.includes(st.id))return false;
+    (st.km-stops[j.from].km)*j.dir<=0||(stops[j.to].km-st.km)*j.dir<0||j.passengerStops?.includes(st.id)||j.passengerSkipped?.includes(st.id))return false;
  // The reference is the front coupler; passenger cars stand behind it.
  // Keep the original marker accessible in old saves, and also accept a consist alongside the platform.
  const offset=(S.pos-st.km)*j.dir*WORLD_PER_KM,
@@ -491,20 +626,28 @@ function passengerPlatform036(st){
 }
 function passengerHere036(){const near=segmentInfo().near;return passengerPlatform036(near)?near:null}
 function unload(){if(!S.job||S.mode!=='running')return;
+ if(freightJob035(S.job)&&isFrozen())return;
  if(freightJob035(S.job)&&!freightReceptionReady035()){const q=freightReceptionState035(S.job);if(!q.requested)freightRequest035();else toast(q.entered?'Остановитесь на назначенном пути приёма':'Въезд не подтверждён: следуйте по разрешающему входному');return}
 const j=S.job,passenger=passengerJob033(j);
  if(passenger){
   if(isFrozen()){toast('Снимите паузу, чтобы открыть двери');return}
   const st=passengerHere036();
   if(!st||S.speed>.15){toast('Остановитесь у платформы на станции своего рейса');return}
-  if(!S.passengerAlight){S.passengerStopId=st.id;S.passengerAlight=.001;S.auto=false;setControls(0,100);save();updateUI();toast('Двери открыты. Подождите, пока пассажиры выйдут.');return}
-  if(S.passengerStopId!==st.id||S.passengerAlight<PASS_ALIGHT033)return;
+  if(!S.passengerAlight){S.passengerStopId=st.id;S.passengerAlight=.001;setControls(0,100);save();updateUI();toast(st.id===j.to?'Конечная. Идёт высадка пассажиров.':'Двери открыты. Сначала высадка, затем посадка.');return}
+  if(S.passengerStopId!==st.id||S.passengerAlight<paxDwell038(j,st.id))return;
   S.passengerAlight=0;S.passengerStopId=-1;
   if(st.id!==j.to){
-   (j.passengerStops??=[]).push(st.id);setControls(0,100);save();updateUI();chime();toast(st.name+' · высадка завершена, двери закрыты. Можно продолжать рейс.');return
+   const d=paxDelta038(j,st.id,paxTotals038(j).onboard);
+   (j.passengerStops??=[]).push(st.id);(j.passengerTimes??={})[st.id]=Math.round(S.elapsed);
+   setControls(0,100);save();updateUI();chime();toast(st.name+' · вышло '+d.off+' · село '+d.on+'. Двери закрыты.');return
   }
  }else if(distance()>STOP_ZONE||S.speed>.15){toast('Полностью остановитесь в зелёной зоне выгрузки');return}
- S.passengerAlight=0;const bill=settlement();S.money+=bill.earned;S.completed++;S.reputation=clamp(S.reputation+(S.integrity>=98?3:S.integrity>=90?1:-4),0,100);if(typeof envCell!=='undefined')envCell=null;S.station=j.to;S.pos=stops[j.to].km;S.speed=0;S.air=0;S.lastArrivalDir=j.dir;S.turnaround=0;S.turnaroundFromDir=j.dir;S.turnaroundToDir=0;S.job=null;S.mode='depot';S.auto=false;S.tractionPower=0;S.tractionForce=0;setControls(0,0);S.logs.unshift({from:stops[j.from].name,to:stops[j.to].name,cargo:cargoTypes[j.cargo].name,earned:bill.earned});S.logs=S.logs.slice(0,20);save();chime();openModal('result',`<div class="eyebrow">Рейс ${S.completed} · ${passenger?'Перевозка завершена':'Накладная закрыта'}</div><h1>${passenger?'Пассажиры прибыли.':'Груз на месте.'}</h1><p>${stops[j.from].name} → <b>${stops[j.to].name}</b><br>${j.count} ваг. · ${passenger?passengers033(j.count,j.demand)+' пасс.':cargoTypes[j.cargo].name} · ${j.km.toFixed(1)} км</p><div class="bigresult">${bill.earned>=0?'+':'−'}${fmt(Math.abs(bill.earned))} ₽</div><div class="ledger"><div><span>Выручка</span><b>${fmt(j.pay)} ₽</b></div><div><span>Премия · ${passenger?'комфорт':'груз'} ${S.integrity.toFixed(1)}%</span><b>+${fmt(bill.bonus)} ₽</b></div><div><span>${passenger?'Возвраты за некомфортный рейс':'Повреждение груза'}</span><b>−${fmt(bill.damage)} ₽</b></div><div><span>Энергия · ${S.energy.toFixed(1)} кВт·ч</span><b>−${fmt(bill.energy)} ₽</b></div><div><span>Аренда вагонов</span><b>−${fmt(bill.wagons)} ₽</b></div><div><span>Обслуживание рейса</span><b>−${fmt(bill.service)} ₽</b></div></div><p>Репутация ${S.reputation.toFixed(0)} / 100 · Состояние ${S.condition.toFixed(0)}%. Ремонт и улучшения доступны в мастерской.</p><p class="notice">После выгрузки можно взять новый рейс в любом направлении. Новый состав будет подан к локомотиву обычной сцепкой.</p><button id="nextJob" class="primary wide">Следующий рейс →</button><button id="resultClose" class="wide">Остаться на станции</button>`);$('nextJob').onclick=()=>depot();$('resultClose').onclick=stationGarage4;}
+ S.passengerAlight=0;const bill=settlement();
+ if(passenger){
+  const planned=passengerPlan038(j).filter(slot=>!slot.terminal),served=planned.filter(slot=>j.passengerStops?.includes(slot.id)).length;
+  bill.paxBonus=planned.length?Math.round(j.pay*.06*served/planned.length):0;bill.earned+=bill.paxBonus;
+ }
+ S.money+=bill.earned;S.completed++;S.reputation=clamp(S.reputation+(S.integrity>=98?3:S.integrity>=90?1:-4),0,100);if(typeof envCell!=='undefined')envCell=null;S.station=j.to;S.pos=stops[j.to].km;S.speed=0;S.air=0;S.lastArrivalDir=j.dir;S.turnaround=0;S.turnaroundFromDir=j.dir;S.turnaroundToDir=0;S.job=null;S.mode='depot';S.auto=false;S.tractionPower=0;S.tractionForce=0;setControls(0,0);S.logs.unshift({from:stops[j.from].name,to:stops[j.to].name,cargo:cargoTypes[j.cargo].name,earned:bill.earned});S.logs=S.logs.slice(0,20);save();chime();openModal('result',`<div class="eyebrow">Рейс ${S.completed} · ${passenger?'Перевозка завершена':'Накладная закрыта'}</div><h1>${passenger?'Пассажиры прибыли.':'Груз на месте.'}</h1><p>${stops[j.from].name} → <b>${stops[j.to].name}</b><br>${j.count} ваг. · ${passenger?paxTotals038(j).total+' пассажиров за рейс':cargoTypes[j.cargo].name} · ${j.km.toFixed(1)} км</p><div class="bigresult">${bill.earned>=0?'+':'−'}${fmt(Math.abs(bill.earned))} ₽</div><div class="ledger"><div><span>Выручка</span><b>${fmt(j.pay)} ₽</b></div>${bill.paxBonus?'<div><span>Премия за остановки</span><b>+'+fmt(bill.paxBonus)+' ₽</b></div>':''}<div><span>Премия · ${passenger?'комфорт':'груз'} ${S.integrity.toFixed(1)}%</span><b>+${fmt(bill.bonus)} ₽</b></div><div><span>${passenger?'Возвраты за некомфортный рейс':'Повреждение груза'}</span><b>−${fmt(bill.damage)} ₽</b></div><div><span>Энергия · ${S.energy.toFixed(1)} кВт·ч</span><b>−${fmt(bill.energy)} ₽</b></div><div><span>Аренда вагонов</span><b>−${fmt(bill.wagons)} ₽</b></div><div><span>Обслуживание рейса</span><b>−${fmt(bill.service)} ₽</b></div></div><p>Репутация ${S.reputation.toFixed(0)} / 100 · Состояние ${S.condition.toFixed(0)}%. Ремонт и улучшения доступны в мастерской.</p><p class="notice">После выгрузки можно взять новый рейс в любом направлении. Новый состав будет подан к локомотиву обычной сцепкой.</p><button id="nextJob" class="primary wide">Следующий рейс →</button><button id="resultClose" class="wide">Остаться на станции</button>`);$('nextJob').onclick=()=>depot();$('resultClose').onclick=stationGarage4;}
 function upgradePrice(type){return type==='vl11'?38000:type==='repair'?Math.ceil((100-S.condition)*130):Math.round((type==='motor'?9000:7000)*Math.pow(2.2,S.upgrades[type]))}
 function buy(type){if(S.job)return;if(!['motor','brakes','vl11','repair'].includes(type))return;if((type==='vl11'&&S.vl11)||(['motor','brakes'].includes(type)&&S.upgrades[type]>=2))return;const cost=upgradePrice(type);if(S.money<cost){toast('Недостаточно средств');return}S.money-=cost;if(type==='vl11')S.vl11=true;else if(type==='repair')S.condition=100;else S.upgrades[type]++;save();workshop();toast('Готово. Изменения сохранены.')}
 function workshop(){if(S.job){toast('Мастерская доступна после сдачи груза');return}const cards=[['motor','Тяговый комплект','Два комплекта на выбор по мере прокачки. Каждый уровень добавляет 10% к тяге и уменьшает расход энергии на 8%.'],['brakes','Тормозная система','Каждый уровень: +12% тормозного усилия. Два уровня.'],['vl11','Электровоз ВЛ11','Второй локомотив: больше тяги и мощности. Зелёная ливрея с жёлтым поясом.'],['repair','Ремонт локомотива','Восстанавливает состояние до 100%. Износ постепенно снижает доступную тягу.']];openModal('workshop',`<button id="workshopClose" class="modalclose">В депо</button><div class="eyebrow">Мастерская · общий парк</div><h2>Вложите прибыль в следующую смену.</h2><div class="tags"><span class="tag">${fmt(S.money)} ₽</span><span class="tag">СОСТОЯНИЕ ${S.condition.toFixed(1)}%</span></div><div class="choice" style="margin-top:12px"><h3>Локомотив и окраска</h3><div class="settingsgrid"><div><label for="workshopLoco032">Из доступного парка</label><select id="workshopLoco032">${Object.keys(specs).map(loco=>`<option value="${esc(loco)}" ${loco==='ВЛ11'&&!S.vl11?'disabled':''} ${loco===S.loco?'selected':''}>${esc(loco)} · ${fmt(specs[loco].power)} кВт${loco==='ВЛ11'&&!S.vl11?' · закрыт':''}</option>`).join('')}</select></div><div><label for="workshopPaint032">Ливрея</label><select id="workshopPaint032">${Object.entries(locomotivePaint032).map(([id,p])=>`<option value="${id}" ${locomotivePaintKey032()===id?'selected':''}>${p.label}</option>`).join('')}</select></div></div><div class="subline">Окраска бесплатна, сохраняется отдельно для каждой машины.</div></div><div class="depot-grid">${cards.map(([type,title,desc])=>{const max=type==='vl11'?S.vl11:type==='repair'?S.condition>=99.999:S.upgrades[type]>=2,cost=upgradePrice(type);return`<div class="choice"><h3>${title}</h3><p>${desc}</p><div class="subline">${type==='motor'||type==='brakes'?'Уровень '+S.upgrades[type]+' / 2':''}</div><button class="wide ${!max&&S.money>=cost?'primary':''}" data-buy="${type}" ${max||S.money<cost?'disabled':''}>${max?'Готово':fmt(cost)+' ₽'}</button></div>`}).join('')}</div><p class="notice">Все тарифы и улучшения — игровые. Рейсы не требуют аванса: даже при пустой кассе можно заработать на ремонт.</p>`);$('workshopClose').onclick=garageReturn4;$('modal').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(b.dataset.buy));
@@ -522,6 +665,49 @@ function routeMap(preview){save();mapPreview=Number.isInteger(preview)?preview:n
 }
 function mapList(){let query=$('stationSearch').value.toLocaleLowerCase('ru');$('stationList').innerHTML=stops.filter(s=>s.name.toLocaleLowerCase('ru').includes(query)).map(s=>`<button class="stop ${S.job?.to===s.id?'target':''}" data-list-stop="${s.id}"><span>${s.op?'○':'●'} ${s.name}</span><small>${s.km.toFixed(1)} км</small></button>`).join('')||'<p>Нет совпадений</p>';$('stationList').querySelectorAll('button').forEach(b=>b.onclick=()=>mapSelect(+b.dataset.listStop))}
 function mapSelect(id){const st=stops[id];$('mapDetail').innerHTML=`<div><strong>${st.name}</strong><div class="subline">${st.op?'Остановочный пункт':'Станция'} · ${st.km.toFixed(1)} км от Перми · ${Math.abs(st.km-S.pos).toFixed(1)} км от поезда</div></div>${!S.job&&!st.op&&st.id!==S.station?'<button id="mapTakeJob" class="primary">Выбрать рейс сюда</button>':''}`;if($('mapTakeJob'))$('mapTakeJob').onclick=()=>depot(id)}
+
+function betaDutyTarget(){
+ const from=stops[S.station],eligible=stops.filter(st=>!st.op&&st.id!==from.id);
+ if(from.id===0)return stops.find(st=>st.name==='Ферма')||eligible[0];
+ return eligible.slice().sort((a,b)=>{
+  const score=s=>Math.abs(Math.abs(s.km-from.km)-17)+(Math.abs(s.km-from.km)<6?8:0);
+  return score(a)-score(b)||a.id-b.id
+ })[0];
+}
+function betaProfile(from,to){
+ const d=to.km-from.km,lo=Math.min(from.km,to.km),hi=Math.max(from.km,to.km),n=Math.max(16,Math.min(96,Math.ceil(Math.abs(d)/2))),m=[];
+ let climb=0,fall=0;
+ for(let i=0;i<=n;i++){
+  const h=routeElevationM4(from.km+d*i/n);
+  if(i){const change=h-m[i-1];if(change>0)climb+=change;else fall-=change}
+  m.push(h);
+ }
+ const min=Math.min(...m),max=Math.max(...m),span=Math.max(12,max-min);
+ const point=(h,i)=>`${(12+456*i/n).toFixed(1)},${(78-58*(h-min)/span).toFixed(1)}`;
+ const line=m.map(point).join(' '),roads=crossings11.filter(k=>k>lo&&k<hi);
+ const linePoints=`12,92 ${line} 468,92`;
+ const others=stops.filter(st=>!st.op&&st.km>lo&&st.km<hi);
+ return {climb,fall,min,max,roads,others,distance:Math.abs(d),svg:`<svg viewBox="0 0 480 96" role="img" aria-label="График высоты пути"><path d="M12 32H468 M12 56H468 M12 80H468" fill="none" stroke="#698686" stroke-opacity=".35" stroke-width="1"/><polygon points="${linePoints}" fill="#b9c9ad" fill-opacity=".09"/><polyline points="${line}" stroke="#c3d6af" fill="none" stroke-width="2.5" stroke-linejoin="round"/>${roads.map(k=>{const x=(12+456*(k-from.km)/d).toFixed(1);return `<path d="M${x} 82v10" stroke="#f2bc77" stroke-width="2"/>`}).join('')}</svg>`};
+}
+function betaDispatchBrief(home){
+ const job=S.job,previous=modalKind==='depot'?{to:+$('destSelect').value,cargo:+$('cargoSelect').value,count:+$('countSelect').value,loco:$('locoSelect').value}:null;
+ const from=stops[job?.from??S.station],to=job?stops[job.to]:previous?stops[previous.to]:betaDutyTarget(),p=betaProfile(from,to);
+ const coords=`${Math.round(p.min)}–${Math.round(p.max)} м`;
+ const duty=!job&&!previous;
+ const caption=duty?'Короткий грузовой рейс, чтобы освоить пульт, сигналы и приёмку.':job?'Активный рейс · параметры состава не меняются.':'Параметры выбранного рейса · расчёт по игровому профилю.';
+ openModal('beta-brief',`<button id="betaBriefBack" class="modalclose">Назад</button><div class="eyebrow">${duty?'Дежурная смена / Beta 1':'Профиль маршрута / Beta 1'}</div><h2>${esc(from.name)} → ${esc(to.name)}</h2><p class="lead">${caption}</p><div class="tags"><span class="tag">${p.distance.toFixed(1)} КМ</span><span class="tag">${esc(coords)}</span><span class="tag">НАБОР +${Math.round(p.climb)} М</span><span class="tag">СПУСК −${Math.round(p.fall)} М</span></div><div class="beta-route-profile">${p.svg}<div><small>${esc(from.name)}</small><small>${esc(to.name)}</small></div></div><p class="subline">Жёлтые метки: переезды (${p.roads.length}). Промежуточных станций: ${p.others.length}. Высоты приблизительные.</p><div class="choice"><h3>Перед отправлением</h3><p>${job&&passengerJob033(job)?'Следи за остановками по маршруту и открывай двери только у платформы.':'На подходе снизь скорость, запроси путь приёма и дождись разрешающего входного. Сдай груз после остановки на назначенном пути.'}</p></div>${job?'<button id="betaBriefRun" type="button" class="primary wide">Вернуться к рейсу</button>':duty?'<button id="betaBriefTake" type="button" class="primary wide">К оформлению рейса →</button>':'<button id="betaBriefDepotBack" type="button" class="primary wide">Вернуться к выбору рейса</button>'}`);
+ const restoreDepot=()=>{
+  depot(previous.to);
+  $('locoSelect').value=previous.loco;$('cargoSelect').value=String(previous.cargo);$('countSelect').value=String(previous.count);contractPreview();
+ };
+ $('betaBriefBack').onclick=home?mainMenu4:restoreDepot;
+ if(job)$('betaBriefRun').onclick=continueFromMenu4;
+ else if(duty)$('betaBriefTake').onclick=()=>{
+  openFromMainMenu4(()=>depot(to.id));$('cargoSelect').value='0';$('countSelect').value='4';contractPreview();
+ };
+ else $('betaBriefDepotBack').onclick=restoreDepot;
+}
+
 function fullRouteDepot4(){if(S.job){toast('Сначала завершите текущий рейс');closeModal();return}const target=S.pos<190.15?68:0;depot(target)}
 let menuReturn4=false;
 function openFromMainMenu4(action){menuReturn4=true;action()}
@@ -539,9 +725,9 @@ function mainMenu4(){
  const saved=hasJob?esc(stops[S.job.from].name)+' → '+esc(stops[S.job.to].name)+' · '+esc(S.loco):hasCareer?'Депо · '+esc(stops[S.station].name):'Сохранённой смены пока нет';
  openModal('mainmenu',`<section class="perm-cover" aria-labelledby="permMenuTitle">
   <picture class="perm-cover__art" aria-hidden="true"><source media="(max-width:680px)" srcset="assets/perm-winter-mobile.webp"><img src="assets/perm-winter.webp" alt="" fetchpriority="high" decoding="async" width="1600" height="1066"></picture>
-  <div class="perm-cover__top perm-mono"><span class="perm-cover__id"><strong class="perm-mark">VL</strong> PERM VL / ALPHA</span><span class="perm-cover__signal">Пермь II · зима</span></div>
+  <div class="perm-cover__top perm-mono"><span class="perm-cover__id"><strong class="perm-mark">VL</strong> PERM VL / BETA 1</span><span class="perm-cover__signal">Пермь II · зима</span></div>
   <div class="perm-cover__main">
-   <div class="perm-kicker perm-mono">Грузовая линия / 01</div>
+   <div class="perm-kicker perm-mono">Уральская магистраль / 01</div>
    <h1 id="permMenuTitle">Уральская<br><em>смена</em></h1>
    <p class="perm-subtitle">Пермь II — Екатеринбург. Урал за стеклом кабины.</p>
    <nav class="perm-actions" aria-label="Главное меню">
@@ -549,14 +735,14 @@ function mainMenu4(){
     <button id="menuNew" type="button" class="${hasCareer?'':'perm-action--hot'}"><span class="perm-action-no" aria-hidden="true">02</span><span><strong>Новая игра</strong><small>Выбрать станцию, локомотив и время</small></span><span class="perm-action-arrow" aria-hidden="true">＋</span></button>
    </nav>
    <nav class="perm-links" aria-label="Дополнительно">
-    <button id="menuFullRoute" ${hasJob?'disabled':''}>Сквозной рейс</button><button id="menuMap">Карта</button><button id="menuSettings">Настройки</button><button id="menuHelp">Управление</button>
+    <button id="betaBriefHome" type="button">${hasJob?'Памятка рейса':'Дежурная смена'}</button><button id="menuFullRoute" ${hasJob?'disabled':''}>Сквозной рейс</button><button id="menuMap">Карта</button><button id="menuSettings">Настройки</button><button id="menuHelp">Управление</button>
    </nav>
   </div>
-  <div class="perm-cover__foot perm-mono"><span><b>380,3 км</b> · Уральская магистраль</span><span>${saveOk?(hasCareer?'Прогресс сохранён · ':''):'Только до закрытия · '}${PERM_VL_ALPHA_BUILD}</span></div>
+  <div class="perm-cover__foot perm-mono"><span><b>380,3 км</b> · Уральская магистраль</span><span>${saveOk?(hasCareer?'Прогресс сохранён · ':''):'Только до закрытия · '}Beta 1</span></div>
  </section>`);
  $('modal').className='modal perm-home__dialog';$('overlay').classList.add('perm-home');
  $('menuContinue').onclick=continueFromMenu4;$('menuNew').onclick=newGameSetup4;
- $('menuFullRoute').onclick=()=>openFromMainMenu4(fullRouteDepot4);
+ $('menuFullRoute').onclick=()=>openFromMainMenu4(fullRouteDepot4);$('betaBriefHome').onclick=()=>betaDispatchBrief(true);
  $('menuMap').onclick=()=>openFromMainMenu4(routeMap);$('menuSettings').onclick=()=>openFromMainMenu4(settings);
  $('menuHelp').onclick=()=>openFromMainMenu4(help);lastRenderSignature='';
 }
@@ -579,7 +765,23 @@ function startNewGame4(){
  toast('Новая смена начата. Выберите локомотив, груз и станцию назначения.');
 }
 function confirmNewGame4(){newGameSetup4()}
-function settings(){openModal('settings',`<button id="closeSettings" class="modalclose">Закрыть</button><div class="eyebrow">Уральская смена</div><h2>Атмосфера и сохранения</h2><div class="settingsgrid"><div><label for="seasonSelect">Сезон</label><select id="seasonSelect">${seasons.map((x,i)=>`<option value="${i}" ${S.season===i?'selected':''}>${x}</option>`).join('')}</select></div><div><label for="timeSelect">Время суток</label><select id="timeSelect"><option value="380">Рассвет · по сезону</option><option value="780">День · 13:00</option><option value="1110">Закат · по сезону</option><option value="1380">Ночь · 23:00</option></select></div><button id="seasonAutoBtn">Смена сезонов: ${S.seasonAuto?'вкл':'выкл'}</button><button id="weatherBtn">Осадки: ${S.weather?'вкл':'выкл'}</button><button id="soundBtn">Звуки: ${S.audio?'вкл':'выкл'}</button><button id="musicBtn">Музыка: ${S.music?'вкл':'выкл'}</button></div><p class="notice">Активный рейс сохраняется автоматически, если браузер разрешает локальное хранилище. При запуске через content:// прогресс может храниться только до закрытия вкладки — для надёжности используйте экспорт/импорт.</p><div class="row"><button id="exportSave">Экспорт прогресса</button><button id="importSave">Импорт прогресса</button><button id="saveNow">Сохранить сейчас</button></div><input type="file" id="saveFile" accept=".json,application/json" hidden><p class="subline">День и ночь: около 13 минут на сутки. Сезоны: каждые 8 минут движения. Экономика и сохранения работают офлайн.</p><h3>Журнал · ${S.completed} рейсов</h3>${S.logs.length?S.logs.map(l=>`<div class="logitem">${esc(l.from)} → ${esc(l.to)}<br><span class="subline">${esc(l.cargo)} · ${l.earned>=0?'+':''}${fmt(l.earned)} ₽</span></div>`).join(''):'<p>Первый груз ещё впереди.</p>'}`);$('closeSettings').onclick=closeModal;$('timeSelect').value=String([380,780,1110,1380].reduce((a,b)=>Math.abs(S.time-visualTimePreset032(a,S.season,S.pos))<Math.abs(S.time-visualTimePreset032(b,S.season,S.pos))?a:b));$('seasonSelect').onchange=e=>{S.season=+e.target.value;S.seasonTimer=0;save()};$('timeSelect').onchange=e=>{S.time=visualTimePreset032(+e.target.value,S.season,S.pos);envCell=null;lastRenderSignature='';save()};['seasonAuto','weather','audio','music'].forEach((key,i)=>{let id=['seasonAutoBtn','weatherBtn','soundBtn','musicBtn'][i];$(id).onclick=()=>{S[key]=!S[key];startAudio();$(id).textContent=['Смена сезонов','Осадки','Звуки','Музыка'][i]+': '+(S[key]?'вкл':'выкл');save()}});$('saveNow').onclick=()=>{if(save())toast('Прогресс сохранён')};$('exportSave').onclick=()=>{const blob=new Blob([JSON.stringify({...S,version:2},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Perm-VL-3D-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};$('importSave').onclick=()=>$('saveFile').click();$('saveFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>150000)throw Error();const data=JSON.parse(await file.text());if(data.version!==2||!Number.isInteger(data.station)||!stops[data.station]||!Number.isFinite(data.money))throw Error();pendingImport=data;openModal('import',`<h2>Загрузить сохранение?</h2><p>${fmt(data.money)} ₽ · ${Number(data.completed)||0} рейсов. Текущий прогресс будет заменён.</p><div class="row"><button id="confirmImport" class="primary">Загрузить</button><button id="cancelImport">Отмена</button></div>`);$('confirmImport').onclick=()=>{restore(pendingImport);pendingImport=null;save();closeModal();toast('Прогресс загружен. Нажмите «Продолжить», если рейс на паузе.')};$('cancelImport').onclick=()=>{pendingImport=null;settings()}}catch(err){toast('Не удалось прочитать сохранение Perm-VL Valley')}}}
+function settings(){openModal('settings',`<button id="closeSettings" class="modalclose">Закрыть</button><div class="eyebrow">Уральская смена</div><h2>Атмосфера и сохранения</h2><div class="settingsgrid"><div><label for="seasonSelect">Сезон</label><select id="seasonSelect">${seasons.map((x,i)=>`<option value="${i}" ${S.season===i?'selected':''}>${x}</option>`).join('')}</select></div><div><label for="timeSelect">Время суток</label><select id="timeSelect"><option value="380">Рассвет · по сезону</option><option value="780">День · 13:00</option><option value="1110">Закат · по сезону</option><option value="1380">Ночь · 23:00</option></select></div><button id="seasonAutoBtn">Смена сезонов: ${S.seasonAuto?'вкл':'выкл'}</button><button id="weatherBtn">Осадки: ${S.weather?'вкл':'выкл'}</button><button id="soundBtn">Звуки: ${S.audio?'вкл':'выкл'}</button><button id="musicBtn">Музыка: ${S.music?'вкл':'выкл'}</button></div><p class="notice">Активный рейс сохраняется автоматически, если браузер разрешает локальное хранилище. При запуске через content:// прогресс может храниться только до закрытия вкладки — для надёжности используйте экспорт/импорт.</p><div class="row"><button id="betaReport" type="button">Скопировать данные об ошибке</button><button id="exportSave">Экспорт прогресса</button><button id="importSave">Импорт прогресса</button><button id="saveNow">Сохранить сейчас</button></div><input type="file" id="saveFile" accept=".json,application/json" hidden><p class="subline">День и ночь: около 13 минут на сутки. Сезоны: каждые 8 минут движения. Экономика и сохранения работают офлайн.</p><h3>Журнал · ${S.completed} рейсов</h3>${S.logs.length?S.logs.map(l=>`<div class="logitem">${esc(l.from)} → ${esc(l.to)}<br><span class="subline">${esc(l.cargo)} · ${l.earned>=0?'+':''}${fmt(l.earned)} ₽</span></div>`).join(''):'<p>Первый груз ещё впереди.</p>'}`);$('closeSettings').onclick=closeModal;$('timeSelect').value=String([380,780,1110,1380].reduce((a,b)=>Math.abs(S.time-visualTimePreset032(a,S.season,S.pos))<Math.abs(S.time-visualTimePreset032(b,S.season,S.pos))?a:b));$('seasonSelect').onchange=e=>{S.season=+e.target.value;S.seasonTimer=0;save()};$('timeSelect').onchange=e=>{S.time=visualTimePreset032(+e.target.value,S.season,S.pos);envCell=null;lastRenderSignature='';save()};['seasonAuto','weather','audio','music'].forEach((key,i)=>{let id=['seasonAutoBtn','weatherBtn','soundBtn','musicBtn'][i];$(id).onclick=()=>{S[key]=!S[key];startAudio();$(id).textContent=['Смена сезонов','Осадки','Звуки','Музыка'][i]+': '+(S[key]?'вкл':'выкл');save()}});$('saveNow').onclick=()=>{if(save())toast('Прогресс сохранён')};$('betaReport').onclick=betaReportPanel;$('exportSave').onclick=()=>{const blob=new Blob([JSON.stringify({...S,version:2},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Perm-VL-3D-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};$('importSave').onclick=()=>$('saveFile').click();$('saveFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>150000)throw Error();const data=JSON.parse(await file.text());if(data.version!==2||!Number.isInteger(data.station)||!stops[data.station]||!Number.isFinite(data.money))throw Error();pendingImport=data;openModal('import',`<h2>Загрузить сохранение?</h2><p>${fmt(data.money)} ₽ · ${Number(data.completed)||0} рейсов. Текущий прогресс будет заменён.</p><div class="row"><button id="confirmImport" class="primary">Загрузить</button><button id="cancelImport">Отмена</button></div>`);$('confirmImport').onclick=()=>{restore(pendingImport);pendingImport=null;save();closeModal();toast('Прогресс загружен. Нажмите «Продолжить», если рейс на паузе.')};$('cancelImport').onclick=()=>{pendingImport=null;settings()}}catch(err){toast('Не удалось прочитать сохранение Perm-VL Valley')}}}
+function betaReportPanel(){
+ const j=S.job, near=segmentInfo().near, sig=j?nextSignal4():null, core=[
+  'Perm VL / Beta 1','Сборка: '+PERM_VL_ALPHA_BUILD,'Режим: '+(S.mode==='running'?(S.auto?'автоведение':'ручной')+' · '+(j&&passengerJob033(j)?'пассажирский':'грузовой'):S.mode),
+  'Станция рядом: '+near.name+' · км '+S.pos.toFixed(3),'Скорость: '+S.speed.toFixed(1)+' км/ч',
+  j?'Рейс: '+stops[j.from].name+' → '+stops[j.to].name+' · '+S.loco+' · '+j.count+' ваг.':'Рейса нет',
+  sig?'Сигнал: '+({red:'красный',yellow:'жёлтый',green:'зелёный'}[sig.aspect]||'—')+' · '+Math.round(sig.distance)+' м':'Сигнал: —',
+  'Графика: '+S.quality+' · '+(window.Telegram?.WebApp?.platform==='android'?'Telegram Android':MOBILE_4?'мобильный экран':'компьютер')
+ ].join('\n');
+ openModal('beta-report',`<button id="betaReportBack" class="modalclose">Назад</button><div class="eyebrow">Beta 1 · обратная связь</div><h2>Что случилось?</h2><p>Скопируй этот снимок состояния и добавь пару слов о том, что увидел. Игра ничего не отправляет сама. В тексте нет имени, аккаунта, денег или сохранения.</p><label for="betaReportText">Данные об ошибке</label><textarea id="betaReportText" class="beta-report-text" rows="8" readonly></textarea><button id="betaReportCopy" class="primary wide">Скопировать</button>`);
+ const box=$('betaReportText');box.value=core;
+ $('betaReportBack').onclick=settings;
+ $('betaReportCopy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(box.value);toast('Скопировано. Теперь это можно вставить в сообщение.')}
+  catch{box.focus();box.select();box.setSelectionRange(0,box.value.length);toast('Текст выделен. Выбери «Копировать».')}
+ };
+}
 let pendingImport=null;
 
 // Web Audio: original restrained ambient arpeggio, electric motors and rail joints.
@@ -618,7 +820,7 @@ function audioUpdate(dt,frozen){
  }
 }
 
-function autopilot(){const remaining=distance(),targetDir=Math.sign(stops[S.job.to].km-S.pos)||S.job.dir;
+function autopilot(){const next=nextPassengerStop038(),goal=stops[next?.id??S.job.to],remaining=Math.abs(goal.km-S.pos),targetDir=Math.sign(goal.km-S.pos)||S.job.dir;
  if(S.speed<.1&&targetDir!==netDir())S.reverse=targetDir*S.job.dir;
  if(remaining<.09){S.throttle=0;S.brake=Math.max(S.brake,78);return}
  const stoppingSpeed=Math.sqrt(Math.max(0,remaining-.055)*2*brakingDecel()*3600/TRAVEL_RATE)*.81;
@@ -635,7 +837,11 @@ function update(dt){if(isFrozen())return;updateTraffic(dt);S.visualTime+=dt;if(S
  if(S.mode!=='running'||!S.job)return;
  if(passengerJob033(S.job)&&S.passengerAlight>0){
   if(!passengerPlatform036(stops[S.passengerStopId])||S.speed>.15||S.throttle>0){S.passengerAlight=0;S.passengerStopId=-1;save();toast('Двери закрыты. Высадка прервана.')}
-  else{S.passengerAlight+=dt;S.speed=0;if(S.passengerAlight>=PASS_ALIGHT033)unload();return}
+  else{S.passengerAlight+=dt;S.speed=0;S.elapsed+=dt;if(S.passengerAlight>=paxDwell038(S.job,S.passengerStopId))unload();return}
+ }
+ if(passengerJob033(S.job)&&S.auto&&S.speed<=.15){
+  const next=nextPassengerStop038(),here=passengerHere036();
+  if(next&&!next.terminal&&here?.id===next.id&&Math.abs(here.km-S.pos)<.11){unload();return}
  }
  S.elapsed+=dt;if(S.speed>.5){S.seasonTimer+=dt;if(S.seasonAuto&&S.seasonTimer>=480){S.seasonTimer-=480;S.season=(S.season+1)%4;toast('На Урале '+seasons[S.season].toLowerCase())}}
  S.limit=Math.min(routeSpeedLimit4(S.pos),distance()<2?40:120);updatePlayerRoute11();if(S.auto)autopilot();trafficProtection(dt);const brakeTau=S.brake>S.air?1.55:2.85;S.air=lerp(S.air,S.brake,1-Math.exp(-dt/brakeTau));
@@ -658,6 +864,7 @@ function update(dt){if(isFrozen())return;updateTraffic(dt);S.visualTime+=dt;if(S
  }
 
  if((S.pos===0&&netDir()<0)||(S.pos===380.3&&netDir()>0)){S.speed=0;S.throttle=0;S.brake=100}
+ markPassedPassenger038(previous);
  const moved=Math.abs(S.pos-previous);S.jobDistance+=moved;S.condition=clamp(S.condition-moved*.016,20,100);
  // Tariff uses game kWh; energy cannot be charged with traction interlocked.
  S.energy+=tractionEnergy4(S.tractionPower,S.tractionForce,dt,S.upgrades.motor);
@@ -675,22 +882,22 @@ function updateUI(){const j=S.job,{near,last:passed,next}=segmentInfo(),rem=dist
  $('sceneLabel').innerHTML=esc(label.toUpperCase())+`<span>${S.mode==='depot'?'Депо · '+S.loco+' · состояние '+S.condition.toFixed(0)+'%':S.mode==='turnaround'?'Перецепка локомотива · маневровый обгон состава…':S.mode==='coupling'?'Подача и сцепка состава…':`${S.pos.toFixed(1)} км · ${netDir()>0?'на восток':'на запад'} · до пункта ${Math.abs(next.km-S.pos).toFixed(1)} км`}</span>`;
  const tod=S.time<300||S.time>1260?'НОЧЬ':S.time<480?'РАССВЕТ':S.time<1050?'ДЕНЬ':'ЗАКАТ';$('weatherLabel').innerHTML=seasons[S.season].toUpperCase()+' · '+tod+`<span>${S.season===3?'Сцепление снижено · снег':S.season===2?'Золотой лес · Уральские горы':'Сосны, реки и Уральские горы'}</span>`;
  let dispatch;if(j){$('jobNumber').textContent='№ '+String(S.completed+1).padStart(4,'0');$('destination').textContent='→ '+stops[j.to].name;$('cargoLine').textContent=`${cargoTypes[j.cargo].name} · ${j.count} ваг. · договор ${fmt(j.pay)} ₽`;$('arrivalLine').textContent=`Осталось ${rem.toFixed(2)} км · ${passengerJob033(j)?'комфорт':'сохранность'} ${S.integrity.toFixed(0)}%`;$('routeStart').textContent=stops[j.from].name;$('routeEnd').textContent=stops[j.to].name;
- const progress=clamp((S.pos-stops[j.from].km)*j.dir/j.km,0,1);$('routeDistance').textContent=`${(progress*j.km).toFixed(1)} / ${j.km.toFixed(1)} км`;$('progress').style.width=progress*100+'%';$('depotBtn').hidden=true;$('unloadBtn').hidden=false;$('unloadBtn').textContent=passengerJob033(j)?S.passengerAlight>0?'Высадка · '+Math.max(0,Math.ceil(PASS_ALIGHT033-S.passengerAlight))+' с':'Высадить пассажиров':'Сдать груз';const pax=passengerJob033(j),platform=pax&&passengerHere036();
+ const progress=clamp((S.pos-stops[j.from].km)*j.dir/j.km,0,1);$('routeDistance').textContent=`${(progress*j.km).toFixed(1)} / ${j.km.toFixed(1)} км`;$('progress').style.width=progress*100+'%';$('depotBtn').hidden=true;$('unloadBtn').hidden=false;$('unloadBtn').textContent=passengerJob033(j)?S.passengerAlight>0?(S.passengerAlight<3||S.passengerStopId===j.to?'Высадка · ':'Посадка · ')+Math.max(0,Math.ceil(paxDwell038(j,S.passengerStopId)-S.passengerAlight))+' с':'Открыть двери':'Сдать груз';const pax=passengerJob033(j),platform=pax&&passengerHere036();
  $('unloadBtn').disabled=pax?(S.mode!=='running'||S.speed>.15||!platform||S.passengerAlight>0||isFrozen()):!(rem<=STOP_ZONE&&S.speed<=.15&&S.mode==='running');
  if(pax)$('unloadBtn').title=platform?'Откройте двери после полной остановки':'Остановка у платформы станции по маршруту';else $('unloadBtn').removeAttribute('title');
  dispatch=`Путь свободен. Тормозной путь при полном тормозе ~ ${stopDistance().toFixed(2)} км.`;
  if(S.mode==='turnaround'){const t=S.turnaround/TURNAROUND_DURATION4;dispatch=t<.16?'Вагоны закреплены. Локомотив отцепляется от прежнего конца состава.':t<.31?'Локомотив выходит на соседний станционный путь.':t<.72?'Маневровый обгон: локомотив проходит вдоль состава к противоположному концу.':t<.88?'Локомотив возвращается на путь перед составом.':'Подход к вагонам и контрольная сцепка. После неё будет использована другая кабина.';}
  else if(S.mode==='coupling')dispatch=passengerJob033(j)?'Посадка пассажиров. Отправление через '+Math.max(0,Math.ceil(PASS_BOARD033-S.couple))+' с.':'Маневровая бригада подаёт вагоны. Сцепка…';
- else if(pax&&S.passengerAlight>0)dispatch='Двери открыты · высадка пассажиров.';
- else if(pax&&platform&&S.speed<=.15)dispatch=platform.name+' · можно высадить пассажиров.';
- else if(!pax&&rem<=STOP_ZONE&&S.speed<=.15)dispatch='Прибыли на '+stops[j.to].name+'. Нажмите «Сдать груз».';
+ else if(pax&&S.passengerAlight>0)dispatch='Двери открыты · '+(S.passengerAlight<3||S.passengerStopId===j.to?'высадка':'посадка')+' пассажиров.';
+ else if(pax&&platform&&S.speed<=.15)dispatch=platform.name+' · можно открыть двери.';
+ else if(!pax&&rem<=STOP_ZONE&&S.speed<=.15)dispatch='Прибыли на '+stops[j.to].name+'. Для сдачи нужен назначенный путь приёма.';
  else if(Math.sign(stops[j.to].km-S.pos)!==netDir())dispatch='Проехали цель. Полностью остановитесь, переключите реверс и вернитесь.';
  else if(S.speed>S.limit+5)dispatch='Превышение скорости! Уберите тягу и примените тормоз.';
  else if(rem<stopDistance()+.7&&S.speed>8)dispatch='Подход к '+stops[j.to].name+'. Уберите тягу, начинайте торможение.';
  else if(S.throttle>0&&S.air>5)dispatch='Тяга заблокирована тормозом. Отпустите тормоз и дождитесь отпуска.';
  else if(S.slip)dispatch='Боксование на снегу. До 20 км/ч держите не выше 5-й позиции.';
  else if(S.speed<.3&&S.throttle===0)dispatch='Состав готов. Тормоз на ноль, контроллер вверх: W или «+».';
- }else{$('jobNumber').textContent='ДЕПО';$('destination').textContent='Новый грузовой рейс';$('cargoLine').textContent='Выберите груз, направление и состав.';$('arrivalLine').textContent=`Рейсов ${S.completed} · репутация ${S.reputation.toFixed(0)} · состояние ${S.condition.toFixed(0)}%`;$('depotBtn').hidden=false;$('unloadBtn').hidden=true;dispatch='Депо '+stops[S.station].name+'. Готовы к следующему рейсу.';$('progress').style.width='0%';$('routeStart').textContent='ПЕРМЬ II';$('routeEnd').textContent='ЕКАТЕРИНБУРГ';$('routeDistance').textContent='380,3 км · открыть карту ↗'}
+ }else{$('jobNumber').textContent='ДЕПО';$('destination').textContent='Новый рейс';$('cargoLine').textContent='Выберите грузовой или пассажирский рейс.';$('arrivalLine').textContent=`Рейсов ${S.completed} · репутация ${S.reputation.toFixed(0)} · состояние ${S.condition.toFixed(0)}%`;$('depotBtn').hidden=false;$('unloadBtn').hidden=true;dispatch='Депо '+stops[S.station].name+'. Готовы к следующему рейсу.';$('progress').style.width='0%';$('routeStart').textContent='ПЕРМЬ II';$('routeEnd').textContent='ЕКАТЕРИНБУРГ';$('routeDistance').textContent='380,3 км · открыть карту ↗'}
  if(S.paused)dispatch='Рейс на паузе. Нажмите «Продолжить».';$('dispatch').textContent=dispatch;syncControls();
  $('endTrip035').hidden=!stopForTripEnd035();
  const disabled=S.mode!=='running';for(const id of ['throttle','brake','powerPlus','powerMinus','brakePlus','brakeMinus','coastBtn','reverseBtn','emergencyBtn','autoBtn'])$(id).disabled=disabled;
@@ -904,7 +1111,7 @@ function wagon3D(mesh,center,index,local=false,tail=false){const cargo=cargoType
  if(tail){for(const side of[-1,1]){mesh.cylinder(side*.96,1.62,-6.50,.16,.08,'#ff3429',10,'z');mesh.box(side*.96,1.62,-6.57,.28,.28,.06,'#d82720')}}
 }
 function buildTrain3D(front){const mesh=train3D.clear();if(S.job){const slide=S.mode==='coupling'?Math.pow(1-clamp(S.couple/3.2,0,1),2)*40:0;for(let i=S.job.count-1;i>=0;i--)wagon3D(mesh,front-(S.loco==='ВЛ23'?23:39)-i*13.8-slide,i)}if(S.loco!=='ВЛ23')loco3D(mesh,front-24,false);loco3D(mesh,front-8,true);mesh.transform(0,0,0)}
-function init3D(){try{livingSky334=null;platformFigureBuffer334=null;platformFigureMesh334=null;platformFigureFrame334=null;platformFigureSet334=null;GL=c.getContext('webgl',{alpha:false,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:false});if(!GL)throw Error('WebGL недоступен');const gl=GL,compile=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s};program3D=gl.createProgram();gl.attachShader(program3D,compile(gl.VERTEX_SHADER,vertexShader3D));gl.attachShader(program3D,compile(gl.FRAGMENT_SHADER,fragmentShader3D));gl.linkProgram(program3D);if(!gl.getProgramParameter(program3D,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program3D));gl.useProgram(program3D);resetSceneryStream4();loc3D.uColorScale=gl.getUniformLocation(program3D,'uColorScale');gl.uniform1f(loc3D.uColorScale,1);for(const n of['aPosition','aNormal','aColor'])loc3D[n]=gl.getAttribLocation(program3D,n);for(const n of['uTranslate','uRotation','uMatrix','uOrigin','uSky','uEye','uLamp','uDay','uFog'])loc3D[n]=gl.getUniformLocation(program3D,n);loc3D.uLights=gl.getUniformLocation(program3D,'uLights[0]');loc3D.uSun=gl.getUniformLocation(program3D,'uSun');loc3D.uTwilight=gl.getUniformLocation(program3D,'uTwilight');envBuffer=gl.createBuffer();trainBuffer=gl.createBuffer();gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);modelCache3D.clear();lastRenderSignature='';envCell=null;contextBroken=false;$('renderError').hidden=true;return true}catch(e){contextBroken=true;$('renderError').hidden=false;$('renderError').textContent='3D-контекст не запустился. Симуляция не заблокирована: попробуйте качество «низкое», затем перезапустите страницу в Chrome.';console.error(e);return false}}
+function init3D(){try{livingSky334=null;platformFigureBuffer334=null;platformFigureMesh334=null;platformFigureFrame334=null;platformFigureSet334=null;GL=c.getContext('webgl',{alpha:false,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:false});if(!GL)throw Error('WebGL недоступен');const gl=GL,compile=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s};program3D=gl.createProgram();gl.attachShader(program3D,compile(gl.VERTEX_SHADER,vertexShader3D));gl.attachShader(program3D,compile(gl.FRAGMENT_SHADER,fragmentShader3D));gl.linkProgram(program3D);if(!gl.getProgramParameter(program3D,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program3D));gl.useProgram(program3D);resetSceneryStream4();loc3D.uColorScale=gl.getUniformLocation(program3D,'uColorScale');gl.uniform1f(loc3D.uColorScale,1);for(const n of['aPosition','aNormal','aColor'])loc3D[n]=gl.getAttribLocation(program3D,n);for(const n of['uTranslate','uRotation','uMatrix','uOrigin','uSky','uEye','uLamp','uDay','uFog'])loc3D[n]=gl.getUniformLocation(program3D,n);loc3D.uLights=gl.getUniformLocation(program3D,'uLights[0]');loc3D.uSun=gl.getUniformLocation(program3D,'uSun');loc3D.uTwilight=gl.getUniformLocation(program3D,'uTwilight');envBuffer=gl.createBuffer();trainBuffer=gl.createBuffer();signalBuffer037=null;gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);modelCache3D.clear();lastRenderSignature='';envCell=null;contextBroken=false;$('renderError').hidden=true;return true}catch(e){contextBroken=true;$('renderError').hidden=false;$('renderError').textContent='3D-контекст не запустился. Симуляция не заблокирована: попробуйте качество «низкое», затем перезапустите страницу в Chrome.';console.error(e);return false}}
 function cameraView3D(front,aspect){if(menuPreviewActive4){const y=trackHeight(0);const target=[trackX(5)+38,y+5.4,8],eye=[trackX(-70)-62,y+16.5,-88];return{eye,target,matrix:multiply(perspective(Math.PI/3.25,aspect,.08,5200),lookAt(eye,target))}}const len=(S.loco==='ВЛ23'?16:32)+(S.job?S.job.count*13.8:0),locoCenter=front-(S.loco==='ВЛ23'?8:16),center=front-(len*.45),centerY=trackHeight(center),frontY=trackHeight(front);let target=[playerTrackX4(center),centerY+2.65,center-front],eye;
  if(camera3D.mode===0){const locoY=trackHeight(locoCenter);target=[playerTrackX4(locoCenter),locoY+2.8,locoCenter-front];const radius=clamp(78/Math.min(1.35,Math.max(.62,aspect)),58,112)*camera3D.zoom;eye=[target[0]+Math.cos(camera3D.azimuth)*radius*Math.cos(camera3D.elevation),target[1]+Math.sin(camera3D.elevation)*radius,target[2]+Math.sin(camera3D.azimuth)*radius*Math.cos(camera3D.elevation)]}
  else if(camera3D.mode===1){const z=front-52*camera3D.zoom;eye=[playerTrackX4(z)+17*camera3D.zoom,trackHeight(z)+7.0+3.5*camera3D.zoom,-52*camera3D.zoom];target[0]=playerTrackX4(front+30);target[1]=trackHeight(front+30)+3.0;target[2]=30}
@@ -1025,11 +1232,24 @@ function draw(){if(menuPreview4&&!menuPreviewActive4){const snap={pos:S.pos,stat
  const dir=S.job?.dir||1,front=S.pos*WORLD_PER_KM*dir;if(envCell===null||envCell!==Math.floor(front/180)||envSeason!==S.season||envDirection!==dir||envTarget!==S.job?.to||(sceneryActive4&&sceneryActive4.quality!==S.quality)){refreshScenery4(front,dir)}
  const solar=railSolar032(S.time,S.season,S.pos,dir),day=solar.day,sky=skyColor4(day,solar.twilight),view=cameraView3D(front,renderAspect);lastMatrix3D=view.matrix;
  gl.useProgram(program3D);gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(loc3D.uMatrix,false,view.matrix);gl.uniform3fv(loc3D.uOrigin,[0,0,front]);gl.uniform3fv(loc3D.uSky,sky);gl.uniform3fv(loc3D.uEye,view.eye);gl.uniform3fv(loc3D.uLamp,playerHeadlightOrigin1212(front));if(loc3D.uLights)gl.uniform4fv(loc3D.uLights,dynamicLights12(front));gl.uniform1f(loc3D.uDay,day);gl.uniform4f(loc3D.uSun,...solar.vector,cloudCover4());gl.uniform1f(loc3D.uTwilight,solar.twilight);gl.uniform1f(loc3D.uFog,weatherFog());gl.uniform3fv(loc3D.uTranslate,[0,0,0]);gl.uniform2fv(loc3D.uRotation,[1,0]);drawSceneryStream4(front,dir);drawPlatformPeople334(front,dir);renderTrain3D(front);renderTraffic3D(front,dir);renderCrossings125(front,dir);renderTrainLights11(front);if(!sceneryChunkClose4(sceneryActive4,front,dir))renderAIRailGuarantee1212(front);renderDieselSmoke1212(front);renderWeatherParticles11(front);drawLivingSky334(view,sky,solar);
- updateWorldLabels3D(front,dir,view.matrix);$('cabOverlay').hidden=camera3D.mode!==2;drawWeather3D(day);
+ updateWorldLabels3D(front,dir,view.matrix);$('cabOverlay').hidden=camera3D.mode!==2;
 }
 let labelTick=0;
-function updateWorldLabels3D(front,dir,matrix){const candidates=stops.filter(st=>Math.abs(st.km*WORLD_PER_KM*dir-front)<450).sort((a,b)=>Math.abs(a.km*WORLD_PER_KM*dir-front)-Math.abs(b.km*WORLD_PER_KM*dir-front)).slice(0,4);for(let i=0;i<4;i++){const node=$('label3d'+i),st=candidates[i];if(!st){node.hidden=true;continue}const z=st.km*WORLD_PER_KM*dir,p=project([trackX(z)+12,trackHeight(z)+7,z-front],matrix);node.hidden=p.w<=0||p.z>1||p.x<-1.05||p.x>1.05||p.y<-1||p.y>1;if(!node.hidden){node.style.left=((p.x+1)*50)+'%';node.style.top=((1-p.y)*50)+'%';node.textContent=(S.job?.to===st.id?'⚑ ':'')+st.name;node.classList.toggle('goal',S.job?.to===st.id)}}}
-function drawWeather3D(day){$('snow3d').hidden=!(S.weather&&S.season===3);$('snow3d').style.opacity=String(.3+day*.4);$('snow3d').style.backgroundPosition=`${S.visualTime*9}px ${S.visualTime*35}px`}
+function updateWorldLabels3D(front,dir,matrix){
+ const candidates=stops.filter(st=>Math.abs(st.km*WORLD_PER_KM*dir-front)<450).sort((a,b)=>Math.abs(a.km*WORLD_PER_KM*dir-front)-Math.abs(b.km*WORLD_PER_KM*dir-front)).slice(0,4);
+ for(let i=0;i<4;i++){
+  const node=$('label3d'+i),st=candidates[i];
+  if(!st){if(!node.hidden)node.hidden=true;continue}
+  const z=st.km*WORLD_PER_KM*dir,p=project([trackX(z)+12,trackHeight(z)+7,z-front],matrix),hidden=p.w<=0||p.z>1||p.x<-1.05||p.x>1.05||p.y<-1||p.y>1;
+  if(node.hidden!==hidden)node.hidden=hidden;
+  if(hidden)continue;
+  const left=Number(((p.x+1)*50).toFixed(2))+'%',top=Number(((1-p.y)*50).toFixed(2))+'%',goal=S.job?.to===st.id,title=(goal?'⚑ ':'')+st.name;
+  if(node.style.left!==left)node.style.left=left;
+  if(node.style.top!==top)node.style.top=top;
+  if(node.textContent!==title)node.textContent=title;
+  if(node.classList.contains('goal')!==goal)node.classList.toggle('goal',goal)
+ }
+}
 function weatherStyleClass4(){const w=weather4();if(w==='rain')return'rainy';if(w==='snow')return'snowy';return'clear'}
 function useFallbackCamera4(){return !!contextBroken}
 function updateFallbackScene4(){const node=$('fallbackScene');if(!node)return;const active=useFallbackCamera4();node.hidden=!active;if(!active)return;const modeClass=camera3D.mode===2?'cab':camera3D.mode===1?'follow':camera3D.mode===3?'side':'overview';node.className='fallback-scene '+modeClass+' '+weatherStyleClass4()+(S.season===3?' snowy':'');const sig=nextSignal4(), note=$('fallbackNote');const next=segmentInfo().next.name;const profiles={0:['#7e9dac','#c6d9dd'],1:['#6e93aa','#c9dce0'],2:['#7c8f9a','#d4d8d2'],3:['#8fa6b3','#dfe7ea']};const sky=profiles[S.season]||profiles[1];node.style.setProperty('--fb-sky1',sky[0]);node.style.setProperty('--fb-sky2',sky[1]); note.hidden=false; note.innerHTML=`<b>${cameraNames[camera3D.mode]}</b>${stops[S.station]?.name||'Линия'} → ${next} · ${sig.aspect==='red'?'СТОЙ':sig.aspect==='yellow'?'ВНИМАНИЕ':'РАЗРЕШЕНО'}`; $('renderError').hidden=true }
@@ -1229,14 +1449,14 @@ function trafficProtection(dt){
  for(const b of traffic4.bots){if(Math.abs(laneAt4(b,b.z)-playerRouteLane11(b.z))>1.8)continue;const range=botRange4(b),front=playerFront4();let gap=S.reverse>0?range[0]-front:front-range[1];if(gap>=0&&gap<stopping+24){S.throttle=0;S.brake=Math.max(S.brake,92);protection4=true;if(gap<16)S.brake=100}}
 }
 function renderTraffic3D(front,dir){if(!GL)return;const oldJob=S.job,oldLoco=S.loco;try{for(const bot of traffic4.bots){if(Math.abs(bot.z-front)>AI_VIEW4)continue;S.job={cargo:bot.cargo,count:bot.count};S.loco=bot.loco;for(let i=0;i<bot.count;i++)instanceBot4(model3D('wagon',i),bot,bot.z-bot.dir*((bot.loco==='ВЛ23'?23:39)+i*13.8));if(bot.loco!=='ВЛ23')instanceBot4(model3D('back',0,true),bot,bot.z-bot.dir*24);instanceBot4(model3D('front',0,true),bot,bot.z-bot.dir*8)}}finally{S.job=oldJob;S.loco=oldLoco}
- const mesh=signalMesh4.clear(),routeDir=S.job?.dir||1;
+ const signals=signalPlanNext037;signals.length=0;const routeDir=S.job?.dir||1;
 
  for(let z=Math.floor((front-850-180)/BLOCK4)*BLOCK4+180;z<front+2250;z+=BLOCK4){
   if(nearStationSignal4(z))continue;
   const laneMain=playerRouteLane11(z),laneOpp=signalPathLane031('opposing',z),reverse=playerWorldDir4()<0;
-  signalModel4(mesh,z,signalAtLane4(z,1,laneMain,reverse?0:'player'),laneMain,1);
-  signalModel4(mesh,z,signalAtLane4(z,-1,laneOpp),laneOpp,-1);
-  if(reverse)signalModel4(mesh,z,signalAtLane4(z,-1,laneMain,'player'),laneMain,-1);
+  planRailSignal037(signals,z,signalAtLane4(z,1,laneMain,reverse?0:'player'),laneMain,1);
+  planRailSignal037(signals,z,signalAtLane4(z,-1,laneOpp),laneOpp,-1);
+  if(reverse)planRailSignal037(signals,z,signalAtLane4(z,-1,laneMain,'player'),laneMain,-1);
  }
 
  for(const st of stops){
@@ -1248,11 +1468,11 @@ function renderTraffic3D(front,dir){if(!GL)return;const oldJob=S.job,oldLoco=S.l
    for(const kind of ['entry','exit']){
     const sig=stationSignalDescriptor031(st,facing,kind,route);
     const forPlayer=route==='player'&&(sig.z-front)*facing>=-.15;
-    signalModel4(mesh,sig.z,stationSignalAspect031(sig,forPlayer),sig.lateral,facing);
+    planRailSignal037(signals,sig.z,stationSignalAspect031(sig,forPlayer),sig.lateral,facing);
     // Keep the main exit present when the player was admitted to a distinct siding.
     if(kind==='exit'&&route==='player'){
      const main=stationSignalDescriptor031(st,facing,kind,'main');
-     if(Math.abs(main.lateral-sig.lateral)>2)signalModel4(mesh,main.z,stationSignalAspect031(main),main.lateral,facing);
+     if(Math.abs(main.lateral-sig.lateral)>2)planRailSignal037(signals,main.z,stationSignalAspect031(main),main.lateral,facing);
     }
    }
   }
@@ -1262,13 +1482,35 @@ function renderTraffic3D(front,dir){if(!GL)return;const oldJob=S.job,oldLoco=S.l
     const bot=traffic4.bots.find(b=>!b.done&&Math.abs(laneAt4(b,b.z)-lane)<1.2&&Math.abs(b.z-center)<stationYardLength4(st.id)+20);
     const local=stationBlendOffset4(z,center,lane,st.id),mainExit=stationSignalDescriptor031(st,side,'exit','player');
     if(Math.abs(mainExit.z-z)<9&&Math.abs(mainExit.lateral-local)<1.4)continue;
-    shuntSignalModel4(mesh,z,local,side,!!bot&&botAuthorizedAtThroat4(bot,st.id,side));
+    planShuntSignal037(signals,z,local,side,!!bot&&botAuthorizedAtThroat4(bot,st.id,side));
    }
   }
  }
- mesh.transform(0,0,0);upload3D(trainBuffer,mesh);GL.uniform3fv(loc3D.uTranslate,[0,0,0]);GL.uniform2fv(loc3D.uRotation,[1,0]);renderMesh3D(trainBuffer,mesh)
+
+ renderSignalBatch037(signals,routeDir);
 }
 const signalMesh4=new Mesh3D(190000);
+let signalGl037=null,signalBuffer037=null,signalDir037=0,signalPlanCurrent037=[],signalPlanNext037=[];
+function planRailSignal037(plan,z,aspect,lane,direction){plan.push(0,z,lane,direction,aspect)}
+function planShuntSignal037(plan,z,lane,direction,open){plan.push(1,z,lane,direction,open)}
+function renderSignalBatch037(plan,routeDir){
+ const gl=GL,mesh=signalMesh4;
+ // Context restore yields the same WebGL object; explicitly invalidate in init3D too.
+ if(signalGl037!==gl||!signalBuffer037){signalGl037=gl;signalBuffer037=gl.createBuffer();signalPlanCurrent037.length=0}
+ const current=signalPlanCurrent037;
+ if(signalDir037!==routeDir||current.length!==plan.length||!plan.every((v,i)=>v===current[i])){
+  signalDir037=routeDir;
+  mesh.clear();
+  for(let i=0;i<plan.length;i+=5){
+   const z=plan[i+1],lane=plan[i+2],dir=plan[i+3],aspect=plan[i+4];
+   if(plan[i])shuntSignalModel4(mesh,z,lane,dir,aspect);else signalModel4(mesh,z,aspect,lane,dir)
+  }
+  upload3D(signalBuffer037,mesh);signalPlanCurrent037=plan;signalPlanNext037=current;
+ }
+ if(!plan.length)return;
+ gl.uniform3fv(loc3D.uTranslate,[0,0,0]);gl.uniform2fv(loc3D.uRotation,[1,0]);
+ renderMesh3D(signalBuffer037,mesh)
+}
 function routeYawForBot4(bot,z){const d=1.8,x0=trackX(z-d)+laneAt4(bot,z-d),x1=trackX(z+d)+laneAt4(bot,z+d);return Math.atan2(x1-x0,d*2)+(bot.dir<0?Math.PI:0)}
 function instanceBot4(model,bot,z){const yaw=routeYawForBot4(bot,z),lane=laneAt4(bot,z);GL.uniform3fv(loc3D.uTranslate,[trackX(z)+lane,trackHeight(z),z]);GL.uniform2fv(loc3D.uRotation,[Math.cos(yaw),Math.sin(yaw)]);renderMesh3D(model.buffer,model.mesh)}
 function signalSideOffset4(direction){return direction>0?-2.62:2.62}
@@ -1312,8 +1554,6 @@ function visualTimePreset032(preset,season,km){
 function skyColor4(day,twilight=0){const night=[.035,.065,.085],cold=mixColor(night,season3D[S.season].sky,.13+.87*day),base=mixColor(cold,[.73,.46,.31],twilight*.30),w=weather4();return w==='clear'?base:mixColor(base,[.42*day+.09,.49*day+.10,.50*day+.12],w==='clouds'?.45:.74)}
 function cloudCover4(){return({clear:.10,clouds:.68,rain:.91,fog:.96,snow:.80})[weather4()]??.20}
 function weatherFog(){return({clear:2850,clouds:2000,rain:1080,fog:490,snow:980})[weather4()]}
-const baseWeather4=drawWeather3D;
-drawWeather3D=function(day){const w=weather4(),snow=$('snow3d'),rain=$('rain3d'),clouds=$('clouds3d');snow.hidden=w!=='snow';rain.hidden=w!=='rain';snow.style.opacity=String(.4+day*.3);snow.style.backgroundPosition=`${S.visualTime*9}px ${S.visualTime*35}px`;rain.style.backgroundPosition=`${S.visualTime*-48}px ${S.visualTime*490}px`;rain.style.opacity=String(.18+day*.22);const op={clear:.10,clouds:.58,rain:.82,fog:.42,snow:.66}[w]||.2;clouds.style.opacity=String(op);clouds.style.backgroundPosition=`${S.visualTime*2.2}px ${-S.visualTime*.22}px,${S.visualTime*1.4}px 18px,${S.visualTime*.8}px 4px,${S.visualTime*1.9}px 12px`;clouds.style.filter=`blur(${w==='fog'?5:2}px) brightness(${.62+day*.62})`};
 const baseEnvironment4=buildEnvironment3D;
 const stationMeta4={
 0:{tracks:16,town:1.00,kind:'terminal',style:0},2:{tracks:6,town:.45,kind:'suburban',style:1},5:{tracks:5,town:.34,kind:'freight',style:2},9:{tracks:6,town:.31,kind:'freight',style:3},11:{tracks:5,town:.25,kind:'rural',style:1},14:{tracks:7,town:.43,kind:'junction',style:2},19:{tracks:5,town:.28,kind:'rural',style:0},21:{tracks:5,town:.28,kind:'rural',style:3},24:{tracks:10,town:.88,kind:'city',style:1},28:{tracks:6,town:.38,kind:'junction',style:2},32:{tracks:5,town:.28,kind:'rural',style:0},36:{tracks:4,town:.20,kind:'mountain',style:3},37:{tracks:5,town:.30,kind:'mountain',style:1},41:{tracks:7,town:.46,kind:'junction',style:2},43:{tracks:5,town:.30,kind:'mountain',style:0},45:{tracks:8,town:.58,kind:'city',style:3},47:{tracks:5,town:.31,kind:'mountain',style:2},49:{tracks:5,town:.28,kind:'mountain',style:1},51:{tracks:7,town:.48,kind:'junction',style:0},52:{tracks:6,town:.43,kind:'junction',style:2},53:{tracks:5,town:.30,kind:'industrial',style:3},55:{tracks:7,town:.56,kind:'industrial',style:1},56:{tracks:6,town:.62,kind:'industrial',style:2},57:{tracks:10,town:.95,kind:'city',style:0},61:{tracks:5,town:.36,kind:'suburban',style:3},63:{tracks:5,town:.42,kind:'suburban',style:2},65:{tracks:16,town:1.00,kind:'sorting',style:1},68:{tracks:12,town:1.00,kind:'terminal',style:0}};
@@ -1957,9 +2197,6 @@ function renderCrossings125(front,dir){
 // 3D precipitation and night sky. Screen droplets are kept only as a subtle cab-window layer.
 const weatherMesh11=new Mesh3D(140000);let weatherBuffer11=null,weatherTick11=-1;
 function renderWeatherParticles11(front){if(!GL)return;const w=weather4(),night=(S.time<330||S.time>1170);if(w!=='rain'&&w!=='snow'&&!night)return;if(!weatherBuffer11)weatherBuffer11=GL.createBuffer();const tick=w+':'+night+':'+Math.floor(S.visualTime*(S.quality==='low'?8:12)),rebuild=tick!==weatherTick11;if(rebuild){weatherTick11=tick;const mesh=weatherMesh11.clear(),baseX=playerTrackX4(front);if(night){for(let i=0;i<(S.quality==='low'?45:95);i++){const zz=front-650+rnd(i*17)*1300,xx=baseX-620+rnd(i*31)*1240,yy=trackHeight(zz)+95+rnd(i*43)*260;mesh.transform(xx,yy,zz);mesh.box(0,0,0,.18,.18,.18,rnd(i*53)>.65?'#fff3bd':'#d7e7e8')}}if(w==='rain'){for(let i=0;i<(S.quality==='low'?70:150);i++){const zz=front-95+rnd(i*71)*190,xx=baseX-70+rnd(i*89)*140,ground=terrainHeight(xx,zz),phase=(rnd(i*97)*24-S.visualTime*18)%24,yy=ground+3+((phase+24)%24);const gust=.21+Math.sin(S.visualTime*.55+i*.19)*.13,length=1.55+rnd(i*61)*1.28;mesh.beam([xx,yy,zz],[xx+gust,yy-length,zz+.37],.019+rnd(i*19)*.009,'#b8d9e4')}}else if(w==='snow'){for(let i=0;i<(S.quality==='low'?55:120);i++){const zz=front-95+rnd(i*73)*190,xx=baseX-70+rnd(i*91)*140,ground=terrainHeight(xx,zz),phase=(rnd(i*101)*20-S.visualTime*3.2)%20,yy=ground+2+((phase+20)%20),s=.05+rnd(i*37)*.07;mesh.transform(xx+Math.sin(S.visualTime*.64+i*.37)*(1.3+s*3),yy,zz+Math.cos(S.visualTime*.49+i*.73)*1.4);mesh.box(0,0,0,s,s,s,i%4?'#eef6f3':'#cadce7')}}upload3D(weatherBuffer11,mesh)}GL.uniform3fv(loc3D.uTranslate,[0,0,0]);GL.uniform2fv(loc3D.uRotation,[1,0]);renderMesh3D(weatherBuffer11,weatherMesh11)}
-const oldDrawWeather11=drawWeather3D;
-drawWeather3D=function(day){oldDrawWeather11(day);const snow=$('snow3d'),rain=$('rain3d');snow.hidden=true;rain.hidden=true;};
-
 // Dynamic front headlights + rear marker lights for AI and player trains at night. 0.12.6 adds rear markers to the player consist too.
 const lightMesh11=new Mesh3D(100000);let lightBuffer11=null;
 function locoLength125(loco){return loco==='ВЛ23'?14.2:loco==='ВЛ8'?14.9:loco==='ВЛ11'?15.7:15.3}
@@ -2348,7 +2585,7 @@ $('powerPlus').onclick=()=>action(()=>S.throttle=clamp(S.throttle+1,0,8));$('pow
 $('fullscreenBtn').setAttribute('aria-label','Полный экран');
 $('fullscreenBtn').onclick=async()=>{try{const tg=window.Telegram?.WebApp;if(/^(android|android_x|ios)$/i.test(tg?.platform||'')&&typeof tg.requestFullscreen==='function'){if(tg.isFullscreen)tg.exitFullscreen?.();else tg.requestFullscreen();return}if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){toast('Полный экран недоступен в этом браузере')}};
 // Hotkeys remain available after touching a slider. Keep typing in menus native.
-document.addEventListener('keydown',e=>{if(e.code==='Escape'){if(modalKind==='mainmenu'){if(S.job)continueFromMenu4()}else if(modalKind==='newgame_setup')mainMenu4();else if(modalKind)closeModal();else mainMenu4();return}if(modalKind){if(e.key==='Tab'){const nodes=[...$('modal').querySelectorAll('button:not([disabled]),select,input:not([hidden]),[tabindex="0"]')],first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}return}const actions={KeyW:'powerPlus',KeyS:'powerMinus',ArrowUp:'brakePlus',ArrowDown:'brakeMinus',KeyC:'coastBtn',Space:'emergencyBtn',KeyR:'reverseBtn',KeyH:'hornBtn',KeyP:'pauseBtn',KeyM:'mapBtn',Enter:'unloadBtn'};if(actions[e.code]){e.preventDefault();if(e.repeat&&['KeyR','KeyP','KeyM','KeyH','Enter'].includes(e.code))return;$(actions[e.code]).click()}});
+document.addEventListener('keydown',e=>{if(e.code==='Escape'){if(modalKind==='beta-report'){settings();return}if(modalKind==='beta-brief'){$('betaBriefBack')?.click();return}if(modalKind==='mainmenu'){if(S.job)continueFromMenu4()}else if(modalKind==='newgame_setup')mainMenu4();else if(modalKind)closeModal();else mainMenu4();return}if(modalKind){if(e.key==='Tab'){const nodes=[...$('modal').querySelectorAll('button:not([disabled]),select,input:not([hidden]),[tabindex="0"]')],first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}return}const actions={KeyW:'powerPlus',KeyS:'powerMinus',ArrowUp:'brakePlus',ArrowDown:'brakeMinus',KeyC:'coastBtn',Space:'emergencyBtn',KeyR:'reverseBtn',KeyH:'hornBtn',KeyP:'pauseBtn',KeyM:'mapBtn',Enter:'unloadBtn'};if(actions[e.code]){e.preventDefault();if(e.repeat&&['KeyR','KeyP','KeyM','KeyH','Enter'].includes(e.code))return;$(actions[e.code]).click()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S.job)S.paused=true;save();if(ac)ac.suspend().catch(()=>{})}else{last=0;if(ac)ac.resume().catch(()=>{})}updateUI()});window.addEventListener('pagehide',save);$('overlay').addEventListener('click',e=>{if(e.target===$('overlay'))closeModal()});
 
 
@@ -2460,7 +2697,8 @@ function collisionBot14(){
  }
  return null;
 }
-function crashGame14(bot){if(collisionGameOver14)return;collisionGameOver14=true;S.speed=0;S.throttle=0;S.brake=100;S.air=100;S.auto=false;S.mode='crashed';setControls(0,100);const st=stops.reduce((a,b)=>Math.abs(a.km-S.pos)<Math.abs(b.km-S.pos)?a:b),full=stops.filter(x=>!x.op).sort((a,b)=>Math.abs(a.km-S.pos)-Math.abs(b.km-S.pos))[0]||st;S.station=full.id;S.job=null;openModal('collision',`<div class="eyebrow">АВАРИЯ · движение остановлено</div><h1>Столкновение поездов.</h1><p>Ваш состав столкнулся с поездом <b>№ ${esc(bot.serviceNo||bot.id)}</b>. Рейс завершён аварийно. Поезда больше не проходят друг сквозь друга.</p><div class="tags"><span class="tag">${esc(st.name)}</span><span class="tag">${bot.count} ваг.</span><span class="tag">${esc(cargoTypes[bot.cargo]?.name||'грузовой')}</span></div><button id="crashRestart14" class="primary wide">Начать новую смену на ближайшей станции</button><button id="crashMenu14" class="wide">В главное меню</button>`);$('crashRestart14').onclick=()=>{const full=stops.filter(x=>!x.op).sort((a,b)=>Math.abs(a.km-S.pos)-Math.abs(b.km-S.pos))[0]||st;S.station=full.id;S.pos=full.km;S.job=null;S.mode='depot';S.lastArrivalDir=0;S.reverse=1;S.locoFacing=1;S.speed=0;S.air=0;S.paused=false;collisionGameOver14=false;traffic4.key='';closeModal();save();depot()};$('crashMenu14').onclick=()=>{S.job=null;S.mode='depot';S.speed=0;S.auto=false;collisionGameOver14=false;closeModal();mainMenu4()}}
+function crashGame14(bot){if(collisionGameOver14)return;collisionGameOver14=true;S.speed=0;S.throttle=0;S.brake=100;S.air=100;S.auto=false;S.mode='crashed';setControls(0,100);const st=stops.reduce((a,b)=>Math.abs(a.km-S.pos)<Math.abs(b.km-S.pos)?a:b),full=stops.filter(x=>!x.op).sort((a,b)=>Math.abs(a.km-S.pos)-Math.abs(b.km-S.pos))[0]||st;S.station=full.id;S.job=null;openModal('collision',`<div class="eyebrow">АВАРИЯ · движение остановлено</div><h1>Столкновение поездов.</h1><p>Ваш состав столкнулся с поездом <b>№ ${esc(bot.serviceNo||bot.id)}</b>. Рейс завершён аварийно. Поезда больше не проходят друг сквозь друга.</p><div class="tags"><span class="tag">${esc(st.name)}</span><span class="tag">${bot.count} ваг.</span><span class="tag">${esc(cargoTypes[bot.cargo]?.name||'грузовой')}</span></div><button id="crashRestart14" class="primary wide">Начать новую смену на ближайшей станции</button><button id="crashMenu14" class="wide">В главное меню</button>`);const recover=()=>{S.station=full.id;S.pos=full.km;S.lastStop=full.id;S.job=null;S.mode='depot';S.lastArrivalDir=0;S.reverse=1;S.locoFacing=1;S.speed=0;S.air=0;S.auto=false;S.paused=false;collisionGameOver14=false;envCell=null;envTarget=null;lastRenderSignature='';setControls(0,0);resetTraffic4();save();};$('crashRestart14').onclick=()=>{recover();closeModal();depot()};$('crashMenu14').onclick=()=>{recover();closeModal();mainMenu4()}}
+
 const updateBase14=update;
 update=function(dt){updateBase14(dt);const hit=collisionBot14();if(hit)crashGame14(hit)};
 
@@ -2658,7 +2896,7 @@ function renderAIRailGuarantee1212(front){if(!GL)return;if(!aiRailBuffer1212)aiR
 
 // Diesel exhaust is dynamic and follows both player and AI locomotive sections.
 const dieselSmokeMesh1212=new Mesh3D(180000);let dieselSmokeBuffer1212=null;
-function smokePuffs1212(mesh,origin,seed,intensity=1){for(let i=0;i<5;i++){const phase=(S.visualTime*1.25+i*.72+seed*.13)%4.4,t=phase/4.4,r=.22+t*.92,yy=origin[1]+.45+t*4.3,xx=origin[0]+Math.sin(seed+i*1.7+t*5)*(.18+t*.65),zz=origin[2]-t*(1.2+S.speed*.025);mesh.transform(xx,yy,zz);mesh.cone(0,0,0,r*.72,r*1.18,i<2?'#2c3230':'#4a504d',7)}}
+function smokePuffs1212(mesh,origin,seed,intensity=1){for(let i=0;i<5;i++){const raw=S.visualTime*1.25+i*.72+seed*.13,phase=((raw%4.4)+4.4)%4.4,t=phase/4.4,r=.22+t*.92,yy=origin[1]+.45+t*4.3,xx=origin[0]+Math.sin(seed+i*1.7+t*5)*(.18+t*.65),zz=origin[2]-t*(1.2+S.speed*.025);mesh.transform(xx,yy,zz);mesh.cone(0,0,0,r*.72,r*1.18,i<2?'#2c3230':'#4a504d',7)}}
 function renderDieselSmoke1212(front){if(!GL)return;if(!dieselSmokeBuffer1212)dieselSmokeBuffer1212=GL.createBuffer();const mesh=dieselSmokeMesh1212.clear();if(S.job&&isDiesel4(S.loco)){for(const c of[front-8,front-24]){const o=playerLocalPoint126(c,0,5.18,0,S.locoFacing||1);smokePuffs1212(mesh,o,c*.001,Math.max(.35,S.throttle/8))}}for(const b of traffic4.bots){if(b.done||!isDiesel4(b.loco)||Math.abs(b.z-front)>1200)continue;for(const c of[b.z-b.dir*8,b.z-b.dir*24]){const o=botLocalPoint125(b,c,0,5.18,0);smokePuffs1212(mesh,o,b.id+c*.001,Math.max(.35,b.speed/18))}}upload3D(dieselSmokeBuffer1212,mesh);GL.uniform3fv(loc3D.uTranslate,[0,0,0]);GL.uniform2fv(loc3D.uRotation,[1,0]);renderMesh3D(dieselSmokeBuffer1212,mesh)}
 
 function relocateStrict1212(bot){if(relocateSpawn1211(bot)&&botConsistOnPhysicalRail1212(bot)&&!overlapPlayer1211(bot,42)&&!anyBotOverlap1211(bot,20))return true;return false}
@@ -2750,7 +2988,7 @@ function stationGarage4(){
   <div class="garage-top"><div><div class="eyebrow">СТАНЦИЯ · ${esc(st.name)}</div><h1 id="garageTitle">Свой бокс</h1></div><b class="garage-cash">${fmt(S.money)} ₽</b></div>
   <div class="garage-status"><span>Состояние локомотива</span><strong>${condition.toFixed(1)}%</strong></div>
   <div class="garage-meter" aria-hidden="true"><i style="width:${condition.toFixed(2)}%"></i></div>
-  <p>Локомотив в боксе. Обслужите его или оформите следующий грузовой рейс.</p>
+  <p>Локомотив в боксе. Обслужите его или оформите следующий рейс.</p>
   <div class="garage-actions"><button class="primary" id="garageContract">Новый рейс <span aria-hidden="true">→</span></button><button id="garageWorkshop">Мастерская и локомотивы</button><button id="garageMenu">Главное меню</button></div>
  </div></section>`);
  $('modal').classList.add('garage-modal');
@@ -2982,6 +3220,7 @@ function freightReceptionHUD035(){
  else if(!q.requested){btn.textContent='Запросить путь приёма';btn.disabled=false}
  else if(q.lane===null)btn.textContent='Ожидайте свободный путь';
  else btn.textContent='Путь '+routeTrackNumber11(st,q.lane)+' · по сигналу';
+ if(isFrozen())btn.disabled=true;
  if(route&&q.requested&&q.lane===null){route.hidden=false;route.innerHTML='ДСП '+esc(st.name)+'<br><b>Ожидание у входного</b><br>Свободных путей приёма нет'}
 }
 const routeUpdateReception035=updatePlayerRoute11;
@@ -3071,6 +3310,12 @@ function bodyContacts037(a,b){
  return true;
 }
 
+const paxScheduleBtn038=document.createElement('button');
+paxScheduleBtn038.id='paxSchedule038';paxScheduleBtn038.type='button';paxScheduleBtn038.className='job-action';
+paxScheduleBtn038.textContent='Расписание';paxScheduleBtn038.hidden=true;paxScheduleBtn038.onclick=passengerSchedule038;
+$('arrivalLine').insertAdjacentElement('afterend',paxScheduleBtn038);
+const paxUIBase038=updateUI;
+updateUI=function(){paxUIBase038();passengerHUD038()};
 const eaSelfTestErrors4=[...earlyAccessSelfTest4(),...routeAudit127(),...spawnAudit129(),...spawnAudit1211(),...audit1212(),...railStabilityAudit1213()];
 setupUpgrade4();S.paused=!!S.job;mainMenu4();requestAnimationFrame(loop);
 
@@ -3100,5 +3345,71 @@ function manualControlAudit1214(){
  }finally{S.auto=beforeAuto;S.throttle=beforeT;S.brake=beforeB;S.job=beforeJob;syncControls()}
 }
 setTimeout(()=>{try{manualControlAudit1214()}catch(e){console.warn('[PERM-VL 0.12.14 audit]',e)}},250);
+
+// Streams explicitly provided for apps by https://radiokp.ru/about.
+// HTTPS URL variants below come from the broadcaster's own https://radiokp.ru/player.
+const cabBroadcastStations=[
+ {id:'perm',name:'Радио КП · Пермь',source:'https://radiokp.ru/perm',stream:'https://kpradio.hostingradio.ru:8000/perm.radiokp64.mp3?utm_source=radiokp.ru'},
+ {id:'russia',name:'Радио КП · Россия',source:'https://radiokp.ru/player',stream:'https://kpradio.hostingradio.ru:8000/russia.radiokp64.mp3'},
+ // Music streams published for general media players at https://angelsradio.ru/openinplayer.
+ {id:'angels',name:'Радио Ангелов · музыка',source:'https://angelsradio.ru/stream',stream:'https://myradio24.org/angels_low.aac'},
+ {id:'storm',name:'Штормовые Ветра · рок',source:'https://angelsradio.ru/openinplayer',stream:'https://myradio24.org/stormwinds'}
+];
+const cabBroadcastKey='perm-vl.cab-radio.preferences';
+const cabBroadcast={player:null,station:cabBroadcastStations[0],volume:28,muted:false,state:'off',timer:0,watch:0};
+function cabBroadcastPrefs(){
+ try{localStorage.setItem(cabBroadcastKey,JSON.stringify({station:cabBroadcast.station.id,volume:cabBroadcast.volume}));}catch(_){}
+}
+function cabBroadcastDisplay(status,message){
+ cabBroadcast.state=status;
+ const label=$('cabRadioStatus'),ready=status==='starting'||status==='on';
+ label.textContent=message;
+ label.dataset.error=String(status==='error');$('cabRadioPlay').textContent=ready?'■ Выключить':'▶ Включить';
+ $('cabRadioToggle').dataset.playing=String(status==='on');
+}
+function cabBroadcastStop(state='off',message='Приёмник выключен'){
+ const q=cabBroadcast,p=q.player;q.player=null;
+ clearTimeout(q.timer);clearInterval(q.watch);q.timer=q.watch=0;
+ if(p){p.pause();p.removeAttribute('src');p.load()}
+ cabBroadcastDisplay(state,message)
+}
+function cabBroadcastPriority(){
+ const q=cabBroadcast,p=q.player;if(!p)return;
+ const priority=Boolean(recordedShots4.radio034||recordedShots4.stationPA);
+ const mute=q.muted||priority,volume=q.volume/100;
+ if(p.muted!==mute)p.muted=mute;
+ if(p.volume!==volume)p.volume=volume;
+}
+function cabBroadcastStart(){
+ const q=cabBroadcast,p=new Audio();
+ p.preload='none';q.player=p;
+ const error=()=>{if(q.player!==p)return;cabBroadcastStop('error','Не удалось поймать эфир. Повторите попытку или откройте сайт станции.')};
+ p.addEventListener('error',error);p.addEventListener('ended',error);
+ p.addEventListener('playing',()=>{if(q.player!==p)return;clearTimeout(q.timer);cabBroadcastDisplay('on','Прямой эфир · '+q.station.name)});
+ p.addEventListener('waiting',()=>{if(q.player!==p)return;clearTimeout(q.timer);q.timer=setTimeout(error,16000);cabBroadcastDisplay('starting','Буферизация прямого эфира…')});
+ p.src=q.station.stream;
+ cabBroadcastDisplay('starting','Подключаюсь к эфиру…');cabBroadcastPriority();
+ q.watch=setInterval(cabBroadcastPriority,80);q.timer=setTimeout(error,16000);
+ const play=p.play();if(play?.catch)play.catch(error)
+}
+function initCabBroadcast(){
+ const q=cabBroadcast,select=$('cabRadioStation'),volume=$('cabRadioVolume'),mute=$('cabRadioMute'),source=$('cabRadioSource'),panel=$('cabRadioPanel'),toggle=$('cabRadioToggle');
+ try{const saved=JSON.parse(localStorage.getItem(cabBroadcastKey)||'{}');
+  q.station=cabBroadcastStations.find(st=>st.id===saved.station)||q.station;
+  if(Number.isFinite(saved.volume))q.volume=clamp(saved.volume,0,100);
+ }catch(_){}
+ select.replaceChildren(...cabBroadcastStations.map(st=>new Option(st.name,st.id)));
+ select.value=q.station.id;source.href=q.station.source;volume.value=q.volume;$('cabRadioVolumeLabel').textContent=q.volume+'%';
+ function show(open){panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));if(open)select.focus();else if(!toggle.hidden)toggle.focus()}
+ toggle.addEventListener('click',()=>show(panel.hidden));$('cabRadioClose').addEventListener('click',()=>show(false));
+ panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();show(false)}});
+ select.addEventListener('change',()=>{cabBroadcastStop();q.station=cabBroadcastStations.find(st=>st.id===select.value)||cabBroadcastStations[0];source.href=q.station.source;cabBroadcastPrefs()});
+ volume.addEventListener('input',()=>{q.volume=Number(volume.value);$('cabRadioVolumeLabel').textContent=q.volume+'%';cabBroadcastPriority();cabBroadcastPrefs()});
+ mute.addEventListener('click',()=>{q.muted=!q.muted;mute.setAttribute('aria-pressed',String(q.muted));mute.textContent=q.muted?'Звук выкл.':'Звук вкл.';cabBroadcastPriority()});
+ $('cabRadioPlay').addEventListener('click',()=>{if(q.player)cabBroadcastStop();else cabBroadcastStart()});
+ window.addEventListener('pagehide',()=>cabBroadcastStop());
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&q.player)cabBroadcastStop('off','Приёмник остановлен при сворачивании игры')});
+}
+initCabBroadcast();
 
 </script></body></html>

@@ -1,21 +1,30 @@
-# Perm VL Alpha
+# Perm VL · Beta 1
 
-Browser railway simulator: Perm II — Yekaterinburg.
+Browser railway simulator: Perm II — Yekaterinburg. The production GitHub Pages site is also the entry point of the «Альфа Пермь» Telegram Mini App.
 
-## GitHub Pages
+## Beta 1
 
-Publish the repository root with GitHub Pages. `index.html` is the game entry point.
+- Passenger timetable, next stop in the cockpit, intermediate boarding and alighting. Autodrive serves scheduled intermediate stops; the player can skip individual stops. Route and door progress survive reloads.
+- Short duty briefing with an approximate elevation profile, crossings, intermediate stations and a ready-to-review freight contract.
+- Route saves from previous versions stay in the same browser storage key. New Game explicitly asks before replacing an existing shift.
+- A local-only diagnostic snapshot is available under Settings. It neither shares nor exports the save.
+- In-cab radio uses publisher streams, with no autoplay or streaming proxy. Dispatch and station announcements take priority. See [broadcaster sources](radio-sources.md).
+- Unchanged signals reuse render geometry. Signal state changes still draw immediately.
 
-## Updating
+Multiplayer is not part of this release.
 
-Replace `index.html` with the new build and change `build` in `version.json` to a new value (for example `alpha-0.2`). Commit both files. The public URL stays the same.
+## Testing locally
 
-## Current public build
+Serve the repository root over HTTP, e.g. `python3 -m http.server 8463`, and set `PERM_URL=http://127.0.0.1:8463/`. With Playwright and its Chromium installed, run:
 
-Perm VL Alpha `alpha-0.2`, based on internal build `0.12.14`.
+```sh
+node tests/beta-brief-smoke.cjs
+node tests/beta-polish-smoke.cjs
+node tests/cab-radio-smoke.cjs
+node tests/passenger-schedule-smoke.cjs
+node tests/abort-trip-smoke.cjs
+node tests/freight-reception-smoke.cjs
+node tests/contact-smoke.cjs index.html
+```
 
-The same GitHub Pages URL serves the Telegram Mini App. Saves stay in the existing browser storage key. New Game explicitly asks before replacing an existing shift.
-
-## Menu smoke test
-
-Serve this directory over HTTP (e.g. `python3 -m http.server 8413`). With Playwright and its Chromium installed, run `node tests/menu-smoke.cjs`. Set `PERM_URL` to check a different URL. The test mocks the Telegram SDK and uses a separate storage context.
+The mobile tests use separate browser sessions, not the live Telegram save. The terrain is an approximation using map-derived route data and elevations; it is not an operating railway map.

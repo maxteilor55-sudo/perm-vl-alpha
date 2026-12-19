@@ -2,9 +2,9 @@ const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 (async()=>{
  const lambda=process.env.PERM_CHROMIUM_MODULE?(await import(process.env.PERM_CHROMIUM_MODULE)).default:null;
+ for(const offline of [false,true]){
  const b=await chromium.launch(lambda?{executablePath:await lambda.executablePath(),args:[...lambda.args,'--enable-unsafe-swiftshader']}:{args:['--enable-unsafe-swiftshader']});
  try{
- for(const offline of [false,true]){
  const p=await b.newPage({viewport:{width:393,height:873},isMobile:true,hasTouch:true,deviceScaleFactor:1});
  await p.route('https://telegram.org/**',r=>r.fulfill({contentType:'application/javascript',body:'window.Telegram={WebApp:{ready(){},expand(){},disableVerticalSwipes(){},setHeaderColor(){},setBackgroundColor(){},setBottomBarColor(){}}}'}));
  if(offline)await p.route('**/assets/audio/*.mp3',r=>r.fulfill({status:404}));
@@ -35,7 +35,6 @@ const {chromium}=require('playwright');
  assert.equal(state.brake,true);assert.equal(state.brakeFallback,offline);assert.equal(state.stopped,true);
  assert.deepEqual(errs,[]);
  console.log(offline?'HTTP 404 fallback':'official MP3 recordings',state);
- await p.close();
- }
  }finally{await b.close()}
+ }
 })().catch(e=>{console.error(e);process.exit(1)});
