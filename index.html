@@ -459,7 +459,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-2.0.4';
+const PERM_VL_ALPHA_BUILD='beta-2.0.5';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -534,6 +534,15 @@ cargoTypes.push(
 const passengerCargoId033=cargoTypes.length;
 cargoTypes.push({name:'Пассажирский рейс',short:'ПАССАЖИРЫ',mass:54,color:'#a22c33',type:'passenger',rate:1,desc:'Пассажирские вагоны на 54 места. Везите людей до станции назначения и тормозите плавно.'});
 const passengerJob033=j=>j?.cargo===passengerCargoId033;
+const longExpress205=j=>passengerJob033(j)&&j.count===16&&j.passengerAll044!==true;
+// Physically checked at both departure and arrival; derived from the in-game geometry.
+const expressRoads205={1:[0,24,45,57,65,68],'-1':[0,24,45,57,65,68]};
+function expressStation205(id,dir){return expressRoads205[dir]?.includes(id)??false}
+function expressAllowed205(from,to){
+ const d=Math.sign(stops[to]?.km-stops[from]?.km);
+ return d!==0&&expressStation205(from,d)&&expressStation205(to,d);
+}
+const boardingLanes205=j=>longExpress205(j)?16:4;
 const passengers033=(count,demand)=>Math.max(1,Math.floor(count*54*Math.min(.94,Math.max(.35,demand*.66))));
 const freightJob035=j=>!!j&&!passengerJob033(j);
 const PASS_BOARD033=7,PASS_ALIGHT033=5;
@@ -702,7 +711,7 @@ function paxVisitPlan061(j,id,doors,seed=undefined){
  const s=seed===undefined?paxVisitSeed069(j,id):seed>>>0;
  const small=!!stops[id]?.op,off=id===j.to?n.onboard:Math.min(n.onboard,Math.max(0,Math.round(d.off*(.57+paxRng061(s,354)*.91))));
  const enter=id===j.to?0:Math.min(n.capacity-n.onboard+off,Math.max(0,Math.round(d.on*(.50+paxRng061(s,702)*(small?1.38:1.55)))));
- return {id,seed:s,off,on:enter,doors:clamp(Math.floor(doors),1,4),done:0};
+ return {id,seed:s,off,on:enter,doors:clamp(Math.floor(doors),1,boardingLanes205(j)),done:0};
 }
 function paxTxnCounts061(tx){
  let on=0,off=0;const ev=paxTxnEvents061(tx).events;
@@ -762,7 +771,7 @@ function paxOptionalList063(j){
 }
 function paxStopKind063(j,st){
  if(passengerJob033(j)&&st?.id===j.from)return 'origin';
- if(!paxOnRoute063(j,st))return '';
+ if(!paxOnRoute063(j,st)||longExpress205(j)&&!expressStation205(st.id,j.dir))return '';
  const next=nextPassengerStop038(j),local=localPax044(j),already=paxVisitOrder063(j).includes(st.id);
  if(st.id===j.to)return local&&next?.id!==st.id?'':'terminal';
  if(local&&next?.id===st.id)return already?'confirmation':'scheduled';
@@ -783,6 +792,7 @@ function restoreOptionalPax063(n,old){
 function paxStopMessage063(j,st,platform){
  if(passengerJob033(j)&&st?.id===j.from)return platform?'Начальная станция · двери можно открыть без повторной посадки.':'Совместите двери вагона с платформой.';
  if(!st||!paxOnRoute063(j,st))return 'Вне пассажирского маршрута. Двери закрыты.';
+ if(longExpress205(j)&&!expressStation205(st.id,j.dir))return 'Платформа короткая для 16 вагонов. Станция проходная.';
  if(st.id===j.to&&localPax044(j)&&nextPassengerStop038(j)?.id!==st.id)
   return 'Сначала обслужите пропущенную обязательную остановку.';
  if(!paxStopKind063(j,st))return 'Пассажиры здесь уже обслужены.';
@@ -830,7 +840,7 @@ function restorePaxVisits061(n,old){
  const source=old.boarding061;
  if(!n.passengerAlight||!source||source.id!==n.passengerStopId||!Number.isInteger(source.seed))return;
  const off=source.off,on=source.on,doors=source.doors;
- if(!Number.isInteger(off)||off<0||off>onboard||!Number.isInteger(on)||on<0||on>j.count*54-onboard+off||!Number.isInteger(doors)||doors<1||doors>4)return;
+ if(!Number.isInteger(off)||off<0||off>onboard||!Number.isInteger(on)||on<0||on>j.count*54-onboard+off||!Number.isInteger(doors)||doors<1||doors>boardingLanes205(j))return;
  const savedKind=source.visitKind063;
  j.boarding061={id:source.id,seed:source.seed>>>0,off,on,doors,done:0,
   visitKind063:source.id===j.to?'terminal':['optional','scheduled','confirmation','origin'].includes(savedKind)?savedKind:
@@ -950,7 +960,7 @@ function passengerPlan038(j){
  if(passengerPlans038.has(j))return passengerPlans038.get(j);
  const start=stops[j.from],finish=stops[j.to];if(!start||!finish)return [];
  const from=start.km,to=finish.km,dir=j.dir,km=Math.abs(to-from);
- const local=localPax044(j),possible=stops.filter(st=>(local||!st.op)&&(st.km-from)*dir>0&&(to-st.km)*dir>0).sort((a,b)=>(a.km-b.km)*dir);
+ const local=localPax044(j),possible=stops.filter(st=>(local||!st.op)&&(!longExpress205(j)||expressStation205(st.id,dir))&&(st.km-from)*dir>0&&(to-st.km)*dir>0).sort((a,b)=>(a.km-b.km)*dir);
  const picks=local?possible.slice():[];let last=start;
  for(let i=0;!local&&i<possible.length;i++){
   const st=possible[i],dist=Math.abs(st.km-last.km),left=Math.abs(to-st.km),meta=stationMetaFor4(st.id);
@@ -970,7 +980,7 @@ function passengerPlan038(j){
  passengerPlans038.set(j,plan);return plan;
 }
 function passengerStopsNormal038(j,values){
- return Array.isArray(values)?[...new Set(values.filter(id=>Number.isInteger(id)&&stops[id]&&(localPax044(j)||!stops[id].op)&&
+ return Array.isArray(values)?[...new Set(values.filter(id=>Number.isInteger(id)&&stops[id]&&(localPax044(j)||!stops[id].op)&&(!longExpress205(j)||expressStation205(id,j.dir))&&
    (stops[id].km-stops[j.from].km)*j.dir>0&&id!==j.to&&(stops[j.to].km-stops[id].km)*j.dir>0))]:[];
 }
 function restorePassengerPlan038(n,j){
@@ -1068,7 +1078,7 @@ function restore(data){if(!data||typeof data!=='object')return false;
  n.upgrades={motor:clamp(Math.floor(finite(data.upgrades?.motor)),0,2),brakes:clamp(Math.floor(finite(data.upgrades?.brakes)),0,2)};n.vl11=!!data.vl11;
  n.loco=(Object.hasOwn(specs,data.loco)&&data.loco!=='ВЛ11')?data.loco:data.loco==='ВЛ11'&&n.vl11?'ВЛ11':'ВЛ10';n.time=clamp(finite(data.time,380),0,1439.99);n.season=clamp(Math.floor(finite(data.season,1)),0,3);n.seasonTimer=clamp(finite(data.seasonTimer),0,240);
  ['seasonAuto','audio','music','weather','railSound','ambientSound'].forEach(k=>{if(typeof data[k]==='boolean')n[k]=data[k]});n.dayNumber=clamp(Math.floor(finite(data.dayNumber,1)),1,9999);n.weatherMode=['clear','clouds','rain','fog','snow','auto'].includes(data.weatherMode)?data.weatherMode:'auto';n.quality=['auto','low','high'].includes(data.quality)?data.quality:'auto';n.lastArrivalDir=data.lastArrivalDir===-1?-1:data.lastArrivalDir===1?1:0;n.locoFacing=data.locoFacing===-1?-1:1;n.turnaround=clamp(finite(data.turnaround),0,20);n.turnaroundFromDir=data.turnaroundFromDir===-1?-1:data.turnaroundFromDir===1?1:0;n.turnaroundToDir=data.turnaroundToDir===-1?-1:data.turnaroundToDir===1?1:0;n.job=null;n.mode='depot';
- const j=data.job;if(j&&Number.isInteger(j.from)&&Number.isInteger(j.to)&&stops[j.from]&&stops[j.to]&&j.from!==j.to&&[4,6,8,16,32].includes(j.count)&&Number.isInteger(j.cargo)&&cargoTypes[j.cargo]&&(!passengerJob033(j)||(!stops[j.to].op&&j.count<=8))&&Number.isFinite(j.pay)&&j.pay>0){
+ const j=data.job;if(j&&Number.isInteger(j.from)&&Number.isInteger(j.to)&&stops[j.from]&&stops[j.to]&&j.from!==j.to&&[4,6,8,16,32].includes(j.count)&&Number.isInteger(j.cargo)&&cargoTypes[j.cargo]&&(!passengerJob033(j)||(!stops[j.to].op&&(j.count<=8||longExpress205(j)&&expressAllowed205(j.from,j.to))))&&Number.isFinite(j.pay)&&j.pay>0){
  n.job={from:j.from,to:j.to,count:j.count,cargo:j.cargo,pay:clamp(j.pay,1,1e7),km:Math.abs(stops[j.to].km-stops[j.from].km),dir:Math.sign(stops[j.to].km-stops[j.from].km),demand:clamp(finite(j.demand,1),.5,2)};if(Number.isInteger(j.yardSeed158)&&j.yardSeed158>0&&j.yardSeed158<=0x7fffffff)n.job.yardSeed158=j.yardSeed158;if(freightJob035(n.job)){
  const q=j.reception035, lane=Number.isFinite(q?.lane)?q.lane:null;
  n.job.reception035={requested:q?.requested===true,lane,entered:q?.requested===true&&lane!==null&&q?.entered===true,legacy:!q||q.legacy===true};
@@ -1118,7 +1128,7 @@ function quote(to,cargo,count){
  const km=Math.abs(stops[to].km-stops[S.station].km),demand=demandFor(to,cargo),reputation=1+(S.reputation-50)*.002;
  if(cargo===passengerCargoId033){
   const crowd=Math.min(1.38,.88+(stationMetaFor4(to).tracks+stationMetaFor4(S.station).tracks)*.022+(.12*Math.sin(S.time*Math.PI/720)**2));
-  count=[4,6,8].includes(count)?count:8;
+  count=([4,6,8].includes(count)||count===16&&expressAllowed205(S.station,to))?count:8;
   const fares=passengers033(count,crowd)*Math.max(14,9+km*.46);
   return {to,cargo,count,km,demand:crowd,pay:Math.round(fares*reputation/10)*10};
  }
@@ -1154,7 +1164,7 @@ function contractLedger4(j,energyUsed,integrity=100){
 }
 function contractQuote(){
  const local=$('cargoSelect').value==='local044',to=+$('destSelect').value;
- const j=quote(to,local?passengerCargoId033:+$('cargoSelect').value,+$('countSelect').value);
+ const count=+$('countSelect').value,j=quote(to,local?passengerCargoId033:+$('cargoSelect').value,local&&count>8?8:count);
  if(!local)return j;
  const full={...j,passengerAll044:true,from:S.station,dir:Math.sign(stops[to].km-stops[S.station].km)||1};
  const localStops=passengerPlan038(full).length-1;
@@ -1184,7 +1194,7 @@ function contractPreview(){
  if($('workshopPaint032'))$('workshopPaint032').disabled=local&&$('garageOrders162')?.open;
  if($('workshopLoco032'))$('workshopLoco032').disabled=local&&$('garageOrders162')?.open;
  garageLast161=-Infinity;
- for(const option of $('countSelect').options)option.disabled=passenger&&+option.value>8;if(passenger&&+$('countSelect').value!==j.count)$('countSelect').value=String(j.count);$('cargoDescription').textContent=local?'ЭД4М · игровые параметры тяги · действуют все остановки, включая платформы.':locoLabel053(previewLoco)+' · '+specs[previewLoco].power+' кВт · '+(previewLoco==='ВЛ23'?'одна секция':isDiesel4(S.loco)?'двухсекционный тепловоз':'две секции')+'. '+cargoTypes[j.cargo].desc;$('contractTags').innerHTML=`<span class="tag">${j.km.toFixed(1)} КМ</span><span class="tag">${specs[previewLoco].mass+j.count*cargoTypes[j.cargo].mass} Т</span><span class="tag">${local?(j.localStops+1)+' ОСТАНОВОК':passenger?passengers033(j.count,j.demand)+' ПАССАЖИРОВ':'СПРОС ×'+j.demand.toFixed(2)}</span>`;$('contractReward').textContent='~ '+fmt(costs.base)+' ₽';$('quoteLines').innerHTML=`<div><span>Выручка по договору</span><b>${fmt(j.pay)} ₽</b></div><div><span>Аренда вагонов</span><b>−${fmt(costs.wagons)} ₽</b></div><div><span>Обслуживание</span><b>−${fmt(costs.service)} ₽</b></div><div><span>Энергия · оценка</span><b>~ −${fmt(costs.energy)} ₽</b></div><div><span>${passenger?'Премия за комфорт':'Премия за сохранность'}</span><b>до +${fmt(costs.bonus)} ₽</b></div>${pressure?'<div><span>Недавние поставки этого груза</span><b>−'+Math.round(pressure*100)+'% к спросу</b></div>':''}`}
+ for(const option of $('countSelect').options)option.disabled=passenger&&(+option.value===32||+option.value===16&&(local||!expressAllowed205(S.station,j.to)));if(passenger&&+$('countSelect').value!==j.count)$('countSelect').value=String(j.count);$('cargoDescription').textContent=local?'ЭД4М · игровые параметры тяги · действуют все остановки, включая платформы.':locoLabel053(previewLoco)+' · '+specs[previewLoco].power+' кВт · '+(previewLoco==='ВЛ23'?'одна секция':isDiesel4(S.loco)?'двухсекционный тепловоз':'две секции')+'. '+cargoTypes[j.cargo].desc+(passenger&&!local?(expressAllowed205(S.station,j.to)?' · Доступен экспресс на 16 вагонов.':' · Для 16 вагонов нужны длинные платформы на обеих станциях.'):'');$('contractTags').innerHTML=`<span class="tag">${j.km.toFixed(1)} КМ</span><span class="tag">${specs[previewLoco].mass+j.count*cargoTypes[j.cargo].mass} Т</span><span class="tag">${local?(j.localStops+1)+' ОСТАНОВОК':passenger?passengers033(j.count,j.demand)+' ПАССАЖИРОВ':'СПРОС ×'+j.demand.toFixed(2)}</span>`;$('contractReward').textContent='~ '+fmt(costs.base)+' ₽';$('quoteLines').innerHTML=`<div><span>Выручка по договору</span><b>${fmt(j.pay)} ₽</b></div><div><span>Аренда вагонов</span><b>−${fmt(costs.wagons)} ₽</b></div><div><span>Обслуживание</span><b>−${fmt(costs.service)} ₽</b></div><div><span>Энергия · оценка</span><b>~ −${fmt(costs.energy)} ₽</b></div><div><span>${passenger?'Премия за комфорт':'Премия за сохранность'}</span><b>до +${fmt(costs.bonus)} ₽</b></div>${pressure?'<div><span>Недавние поставки этого груза</span><b>−'+Math.round(pressure*100)+'% к спросу</b></div>':''}`}
 const TURNAROUND_DURATION4=11.5;
 function acceptJob(){if(S.job)return;garageVisit4=false;menuReturn4=false;S.careerStarted=true;const j=contractQuote(),newDir=Math.sign(stops[j.to].km-S.pos)||1,returnRun=!!S.lastArrivalDir&&newDir!==S.lastArrivalDir;S.loco=$('locoSelect').value;S.job={...j,from:S.station,dir:newDir};if(freightJob035(S.job))freightReceptionState035(S.job);S.passengerAlight=0;S.passengerStopId=-1;if(typeof envCell!=='undefined')envCell=null;S.couple=0;S.speed=0;S.integrity=100;S.energy=0;S.elapsed=0;S.jobDistance=0;S.reverse=1;S.auto=false;S.paused=false;S.air=0;S.lastStop=S.station;S.turnaround=0;S.turnaroundFromDir=S.lastArrivalDir||newDir;S.turnaroundToDir=newDir;if(returnRun){S.mode='turnaround';S.locoFacing=1;camera3D.mode=0;camera3D.azimuth=.92;camera3D.elevation=.23;camera3D.zoom=.78;toast('Обратный рейс: вагоны закреплены. Локомотив отцепляется и обгоняет состав по соседнему пути.')}else{S.mode='coupling';toast(passengerJob033(j)?'Посадка пассажиров. Дождитесь закрытия дверей.':'Подача вагонов. Сцепка займёт три секунды.')}setControls(0,0);closeModal();startAudio();save();updateUI()}
 // A major freight yard has at least eight physical tracks in the game data.
@@ -2075,11 +2085,11 @@ function routeAlignmentSample4(km,derivative=false){
 function trackX(z){return MAIN_TRACK_RIGHT+Math.sign(z)*routeAlignmentSample4(Math.abs(z)/WORLD_PER_KM)}
 function trackYaw(z){return Math.atan(routeAlignmentSample4(Math.abs(z)/WORLD_PER_KM,true)/WORLD_PER_KM)}
 function terrainHeight(x,z){
- const center=trackX(z)-MAIN_TRACK_RIGHT,lateral=Math.abs(x-center),railDist=Math.abs(x-trackX(z)),away=clamp((lateral-26)/245,0,1.7),longWave=7*Math.sin(z/280)+4*Math.sin(z/91),base=trackHeight(z);
+ const track=trackX(z),center=track-MAIN_TRACK_RIGHT,lateral=Math.abs(x-center),railDist=Math.abs(x-track),away=clamp((lateral-26)/245,0,1.7),longWave=7*Math.sin(z/280)+4*Math.sin(z/91),base=trackHeight(z);
  let h=base-.24+Math.pow(away,1.22)*(20+longWave+9*Math.cos(z/125+x/135));
  if(railDist<16)h=Math.min(h,base-.40);
  else if(railDist<38)h=Math.min(h,base-.40+((railDist-16)/22)*.22);
- const modelX=x-trackX(z),bands=stationTerrainBands039(z,S.job?.dir||1);
+ const modelX=x-track,bands=stationTerrainBands039(z,S.job?.dir||1);
  for(const [a,b] of bands){
   const d=modelX<a?a-modelX:modelX>b?modelX-b:0;
   if(d<34){const floor=base-.45;h=lerp(Math.min(h,floor),h,stationTurnoutEase034((d-8)/26))}
@@ -3102,7 +3112,7 @@ function playerDoorMatches150(st,front=playerFront4(),allowFixtures=false,routeL
  const plans=paxSlabs061(st,s),matches=[];
  for(let slot=0;slot<slots.length;slot++){
   const p=slots[slot],z=front-p.dist;
-  if(Math.abs(z-center)>175)continue;
+  if(Math.abs(z-center)>(longExpress205(j)?275:175))continue;
   const laneX=q=>trackX(q)+stationBlendOffset4(q,center,routeLane203,st.id,s);
   const x=routeLane203==null?playerTrackX4(z):laneX(z),y=trackHeight(z),yaw=(routeLane203==null?playerTrackYaw4(z):Math.atan2(laneX(z+2)-laneX(z-2),4))+(p.flip||0),cs=Math.cos(yaw),sn=Math.sin(yaw),
    coords=emu?emuDoorOffsets061(p.kind,p.lead):[-5.39,5.39],doorBound=emu?1.60:1.55,threshold=emu?1.56:1.60;
@@ -3126,17 +3136,25 @@ function playerDoorMatches150(st,front=playerFront4(),allowFixtures=false,routeL
  }
  return matches
 }
+let boardingCache205={job:null,rows:new Map()};
 function playerBoardingDoors061(st,front=playerFront4()){
+ const j=S.job;
+ if(!st||!passengerJob033(j))return [];
+ if(boardingCache205.job!==j)boardingCache205={job:j,rows:new Map()};
+ const cache=boardingCache205.rows,key=S.speed<=.25?[st.id,front,j.count,j.dir,j.passengerAll044,S.loco,playerRoute11.stationId,playerRoute11.lane].join(':'):null;
+ if(key!==null&&cache.has(key))return cache.get(key);
  const matches=playerDoorMatches150(st,front),sides=[-1,1].map(side=>({
   side,count:new Set(matches.filter(m=>m.physicalSide===side).map(m=>m.slot)).size,
   berth:matches.filter(m=>m.physicalSide===side&&m.slab.berth150).length
  })).sort((a,b)=>b.count-a.count||b.berth-a.berth);
  const chosen=matches.filter(m=>m.physicalSide===sides[0].side);
  chosen.sort((a,b)=>Math.abs(a.z-front)-Math.abs(b.z-front)||a.slot-b.slot||a.index-b.index);
- // Keep the four real boarding lanes for existing save/ledger format.
+ // Preserve four actor lanes for legacy consists; long express serves every aligned coach.
  const used=new Set(),ordered=[];
  for(const a of chosen)if(!used.has(a.slot)){used.add(a.slot);ordered.push(a)}
- return ordered.slice(0,4)
+ const result=longExpress205(j)&&ordered.length<16?[]:ordered.slice(0,boardingLanes205(j));
+ if(key!==null){if(cache.size>=20)cache.clear();cache.set(key,result)}
+ return result
 }
 let doorFrame064=null;
 const doorClipUniform064=new Float32Array(16);
@@ -3292,7 +3310,7 @@ function paxPlatformActors069(front){
  function selected(tx,all=false){
   const d=paxTxnEvents061(tx).events,counts=new Map(),sample=[];
   for(const e of d){
-   const key=Number(e.boarding)*4+e.door,rank=counts.get(key)||0;
+   const key=Number(e.boarding)*tx.doors+e.door,rank=counts.get(key)||0;
    counts.set(key,rank+1);
    // Limit each animated queue to two people per direction per doorway.
    if(all||rank<2)sample.push({e,rank});
@@ -4038,7 +4056,15 @@ function laneAt4(bot,z){const routeDir=S.job?.dir||1;let min=Infinity,id=-1,lane
 
 function isLaneValidAtStation4(stationId,lane){const offs=stationOffsetsFor4(stationId);return offs.some(x=>Math.abs(x-lane)<.05)}
 function botRailInvariant4(bot){if(!bot||bot.done)return true;const lane=laneAt4(bot,bot.z);if(!Number.isFinite(lane))return false;const base=baseLaneForDir4(bot.dir),routeDir=S.job?.dir||1;let expected=perm2MainLaneAtZ4(bot.z,bot.dir),best=1e12;for(const pair of[[bot.departStation,bot.departLane],[bot.arriveStation,bot.arriveLane]]){const sid=pair[0],target=pair[1];if(!Number.isInteger(sid)||!stops[sid]||stops[sid].op||!Number.isFinite(target))continue;const center=stops[sid].km*WORLD_PER_KM*routeDir,d=Math.abs(bot.z-center);if(d<=stationYardLength4(sid)+8&&d<best){expected=stationBlendOffset4(bot.z,center,target,sid);best=d}}return Math.abs(lane-expected)<.08}
-function botRange4(bot){return interval4(bot.z,bot.dir,length4(bot.count,bot.loco))}
+const botRangeMemo205=new WeakMap();
+function botRange4(bot){
+ const cached=botRangeMemo205.get(bot);
+ if(cached&&cached.z===bot.z&&cached.dir===bot.dir&&cached.count===bot.count&&cached.loco===bot.loco)return cached.range;
+ // A change creates a fresh interval so existing dispatch snapshots remain immutable.
+ const range=interval4(bot.z,bot.dir,length4(bot.count,bot.loco)),next=cached||{};
+ next.z=bot.z;next.dir=bot.dir;next.count=bot.count;next.loco=bot.loco;next.range=range;
+ botRangeMemo205.set(bot,next);return range
+}
 function botUsesLane4(bot,lane){const ref=lane===PLAYER_LANE4?perm2MainLaneAtZ4(bot.z,1):lane===OPPOSITE_LANE4?perm2MainLaneAtZ4(bot.z,-1):lane;return Math.abs(laneAt4(bot,bot.z)-ref)<1.7}
 function playerOccupiesLaneBlock127(start,end,lane){
  if(!S.job||S.mode==='depot'||S.mode==='crashed')return false;
@@ -4061,6 +4087,7 @@ function throatKey4(stationId,side){return stationId+':'+side}
 function playerWorldDir4(){return S.reverse>=0?1:-1}
 function playerRange4(){return interval4(playerFront4(),1,S.job?length4(S.job.count,S.loco):32)}
 function routeInterlockOwner4(stationId,side){return traffic4.interlocks?.[throatKey4(stationId,side)]?.owner||null}
+let interlockStations205;
 function refreshInterlocks4(){
  const job=S.job;
  if(!job){traffic4.interlocks={};return}
@@ -4076,11 +4103,19 @@ function refreshInterlocks4(){
   const r=botRange4(b);live.push([b,r]);
   scanLo=Math.min(scanLo,b.z-220,r[0]-62);scanHi=Math.max(scanHi,b.z+220,r[1]+62)
  }
- const freight=freightJob035(job);
- for(const st of stops){
-  if(st.op)continue;
+ const freight=freightJob035(job),orient=job.dir||1;
+ // Search the static chainage window, then run the original exact tests for
+ // both throats in the original order. Only topology is shared across ticks.
+ const stations=interlockStations205??(interlockStations205=stops.filter(st=>!st.op).map(st=>({
+  st,center:st.km*WORLD_PER_KM,reach:stationYardLength4(st.id)-82
+ })));
+ const loChain=(orient>0?scanLo:-scanHi)-620,hiChain=(orient>0?scanHi:-scanLo)+620;
+ let a=0,b=stations.length;
+ while(a<b){const m=(a+b)>>1;if(stations[m].center<loChain)a=m+1;else b=m}
+ for(let i=a;i<stations.length&&stations[i].center<=hiChain;i++){
+  const {st,center,reach}=stations[i];
   for(const side of [-1,1]){
-   const tc=throatCenter4(st,side);
+   const tc=center*orient+side*reach;
    if(tc<scanLo||tc>scanHi)continue;
    const lo=tc-62,hi=tc+62,key=throatKey4(st.id,side);
    let owner=null;
@@ -4939,13 +4974,17 @@ function yardProfile039(id){
  stationYardCache039.set(id,value);return value;
 }
 function throatProfile039(plan,geoEnd,sign){
+ // Each turnout's profile is static; only its physical end and side matter.
+ const key=(geoEnd<0?0:2)+(sign<0?0:1);
+ const layouts=plan.layouts205??(plan.layouts205=[]);
+ if(layouts[key])return layouts[key];
  const p=plan.profile,e=geoEnd<0?p.west:p.east;
  // Wide main alignment at Perm II is phased independently from the service ladder.
  const mainLead=plan.id===0?(geoEnd<0?(sign<0?222:239):(sign<0?195:221)):0;
  const offset=mainLead+e[1]+(sign<0?0:((plan.id*3+9)%15)-4);
  const room=plan.half-plan.profile.core-offset;
  const step=clamp(room/(plan.n+.82),21,Math.max(25,e[0]));
- return {mainLead,offset,step};
+ return layouts[key]={mainLead,offset,step};
 }
 function fanLevel039(q,rank){
  if(q<=0||rank<=0)return 0;
@@ -5077,11 +5116,17 @@ function drawServiceSpurs039(mesh,st,center,dir){
 }
 function stationTerrainBands039(z,dir){
  const key=dir+':'+z,saved=stationTerrainCache039.get(key);if(saved)return saved;
- const bands=[];
- for(const st of stops){
-  const center=st.km*WORLD_PER_KM*dir;
-  if(st.op||Math.abs(z-center)>stationYardLength4(st.id)+8)continue;
-  const offsets=stationOffsetsFor4(st.id),a=Math.min(...offsets),b=Math.max(...offsets),v=st.id===0?PERM2_PLAYER_MAIN4:PLAYER_LANE4,w=st.id===0?PERM2_OPPOSITE_MAIN4:OPPOSITE_LANE4;
+ const bands=[],yards=stationTerrainBands039.yards205??(stationTerrainBands039.yards205=stops.filter(st=>!st.op).map(st=>{
+  const offsets=stationOffsetsFor4(st.id);
+  return {st,chainage:st.km*WORLD_PER_KM,extent:stationYardLength4(st.id)+8,min:Math.min(...offsets),max:Math.max(...offsets)}
+ }));
+ const chainage=z*dir,begin=chainage-628,end=chainage+628;
+ let lo=0,hi=yards.length;
+ while(lo<hi){const m=(lo+hi)>>1;if(yards[m].chainage<begin-1e-8)lo=m+1;else hi=m}
+ for(let i=lo;i<yards.length&&yards[i].chainage<=end+1e-8;i++){
+  const {st,chainage,extent,min:a,max:b}=yards[i],center=chainage*dir;
+  if(Math.abs(z-center)>extent)continue;
+  const v=st.id===0?PERM2_PLAYER_MAIN4:PLAYER_LANE4,w=st.id===0?PERM2_OPPOSITE_MAIN4:OPPOSITE_LANE4;
   const ao=stationBlendOffset4(z,center,a,st.id),vo=stationBlendOffset4(z,center,v,st.id),wo=stationBlendOffset4(z,center,w,st.id),bo=stationBlendOffset4(z,center,b,st.id);
   bands.push([ao,vo],[wo,bo]);
   for(const spur of serviceSpurs039(st)){
@@ -5546,9 +5591,11 @@ function playerBerth150(st,dir,center,width,top){
  const half=stationYardLength4(st.id),hub=st.id===0||st.id===68,
    main=st.id===0?PERM2_PLAYER_MAIN4:PLAYER_LANE4;
  const lengths=hub?[288,246,210,174,132,100]:[222,196,170,148,126,104];
- const z=center-37;
+ // The long apron shifts toward the rear of a stopped train; shorter alternatives are unchanged.
+ if(stationTrackCount4(st.id)>=8&&half>=375)lengths.unshift(324);
  for(const length of lengths){
-  if(length*.5+37>half-18)continue;
+  const shift=length===324?99:37,z=center-shift;
+  if(length*.5+shift>half-18)continue;
   for(const sign of [-1,1]){
    const edge=2.06;let w=width;
    let good=true;
@@ -7005,7 +7052,7 @@ function sceneryTilePlan147(mesh){
  const src=mesh.data,triangles=mesh.count/27,assign=new Uint16Array(triangles),map=new Map(),tiles=[];
  for(let i=0,a=0;i<triangles;i++,a+=27){
   const x0=src[a],x1=src[a+9],x2=src[a+18],z0=src[a+2],z1=src[a+11],z2=src[a+20];
-  const col=Math.floor((x0+x1+x2)/960),row=Math.floor((z0+z1+z2)/900),key=col*65536+row;
+  const col=Math.floor((x0+x1+x2)/480),row=Math.floor((z0+z1+z2)/450),key=col*65536+row;
   let t=map.get(key);
   if(!t){t={i:tiles.length,count:0,first:0,b:[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity]};tiles.push(t);map.set(key,t)}
   assign[i]=t.i;t.count+=3;
@@ -7342,11 +7389,15 @@ const passingBerths203=new Map();
 function passingBerth203(st,lane){
  const j=S.job,dir=j.dir,center=st.km*WORLD_PER_KM*dir,key=[st.id,lane,dir,S.loco,j.count,localPax044(j),passengerJob033(j)].join(':');
  if(passingBerths203.has(key))return passingBerths203.get(key);
- const local=passengerJob033(j),front=local?localGoal044(st)*WORLD_PER_KM*dir:center+25;
+ // A long express only needs a passenger deck at its scheduled calls. At a
+ // through station an adequate siding may pass it without opening doors.
+ const throughLong=longExpress205(j)&&!passengerPlan038(j).some(p=>p.id===st.id);
+ const local=passengerJob033(j)&&!throughLong;
+ const front=local?localGoal044(st)*WORLD_PER_KM*dir:center+(throughLong?length4(j.count,S.loco)*.5:25);
  const tail=front-length4(j.count,S.loco),half=stationYardLength4(st.id);
  let ok=tail>center-half+144&&front<center+half-144;
  if(ok&&local){
-  const ds=playerDoorMatches150(st,front,false,lane);
+  const ds=playerDoorMatches150(st,front,longExpress205(j),lane);
   const slots=localPax044(j)?emuConsist040({loco:S.loco,count:j.count}).length:j.count;
   ok=[-1,1].some(side=>new Set(ds.filter(d=>d.physicalSide===side).map(d=>d.slot)).size>=slots);
  }
@@ -7811,7 +7862,22 @@ function railCandidatesAt1212(z){
  return c;
 }
 function botOnPhysicalRail1212(bot,z){const lane=laneAt4(bot,z);if(!Number.isFinite(lane))return false;return railCandidatesAt1212(z).some(v=>Number.isFinite(v)&&Math.abs(v-lane)<.68)}
-function botConsistOnPhysicalRail1212(bot){const r=botRange4(bot);for(let i=0;i<=12;i++){const z=lerp(r[0],r[1],i/12);if(!botOnPhysicalRail1212(bot,z))return false}return true}
+// Reuse a stationary consist's exact geometric result, not its authority.
+ // Changing position, length or any route input invalidates the result.
+const consistRailMemo205=new WeakMap();
+function botConsistOnPhysicalRail1212(bot){
+ const worldDir=S.job?.dir||1,old=consistRailMemo205.get(bot);
+ if(old&&old.worldDir===worldDir&&old.z===bot.z&&old.dir===bot.dir&&old.count===bot.count&&old.loco===bot.loco&&
+    old.ds===bot.departStation&&old.dl===bot.departLane&&old.as===bot.arriveStation&&old.al===bot.arriveLane&&
+    old.ps===bot.previousStation036&&old.pl===bot.previousLane036)return old.ok;
+ const r=botRange4(bot);let ok=true;
+ for(let i=0;i<=12;i++)if(!botOnPhysicalRail1212(bot,lerp(r[0],r[1],i/12))){ok=false;break}
+ const next=old||{};
+ next.worldDir=worldDir;next.z=bot.z;next.dir=bot.dir;next.count=bot.count;next.loco=bot.loco;
+ next.ds=bot.departStation;next.dl=bot.departLane;next.as=bot.arriveStation;next.al=bot.arriveLane;
+ next.ps=bot.previousStation036;next.pl=bot.previousLane036;next.ok=ok;
+ consistRailMemo205.set(bot,next);return ok
+}
 
 // Visible side-track trains get a small dynamic rail underlay following the exact AI lane path.
 const aiRailMesh1212=new Mesh3D(300000);let aiRailBuffer1212=null;

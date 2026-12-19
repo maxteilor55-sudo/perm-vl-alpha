@@ -1,0 +1,7 @@
+# Beta 2.0.5: 16-coach express and frame workload
+
+A 16-coach passenger express can depart from and finish at Perm II, Kungur, Shalya, Pervouralsk, Yekaterinburg Sortirovochny or Yekaterinburg Passazhirsky. The contract, timetable and save loader use the same validated set of berths. Compact stations are passed without boarding, while a sufficiently long clear siding can still be used for a through route. Local EMU counts remain 4/6/8 and 32 is not an express option. Conventional rolling stock still uses its existing coupling, traction and braking models. A correctly aligned 16-coach train serves every coach on one platform side; the saved boarding transaction also supports 16 lanes.
+
+The performance pass narrows static interlock/terrain searches, reuses unchanged rail geometry checks and lets the renderer skip smaller off-screen terrain regions. It does not lower resolution or remove visible traffic, radio, sounds, weather or lighting. The 16-coach station clearance checks reuse exact stopped geometry during boarding.
+
+Run `tests/long-express-smoke.cjs` with mobile Chromium against the served build. Run again with `PERM_EAST=1` for Perm II to Yekaterinburg, and with `PERM_SHORT=1` for Yekaterinburg to Pervouralsk. Smoke coverage includes real depot choices, reload, every scheduled boarding stop, and arrival. Route signals, terminal rendering and ordinary coach/EMU doors have separate smoke tests. Native Telegram Android FPS has not been measured.
