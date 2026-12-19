@@ -40,7 +40,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
    S.job=job;S.reverse=-1;S.money=5111;S.reputation=59;S.completed=2;
    save();updateUI();return {major:{id:major.id,km:major.km,name:major.name},cases};
   });
-  const a=m.major;assert.deepEqual(m.cases,{major:a.id,minor:null,op:null,start:null,end:null,inYard:a.id,outYard:null,moving:null,pax:null,westbound:a.id});
+  const a=m.major;assert.deepEqual(m.cases,{major:a.id,minor:null,op:null,start:null,end:null,inYard:a.id,outYard:null,moving:null,pax:a.id,westbound:a.id});
   await p.reload();await scene();
   assert.deepEqual(await p.evaluate(()=>({job:[S.job.from,S.job.to],pos:S.pos,readOnly:!$('workshopLoco032'),engine:garageScene4.locoKey.startsWith('2ЭС10:ice:')})),{job:[0,68],pos:a.km,readOnly:true,engine:true});
   await p.locator('#menuContinue').tap();

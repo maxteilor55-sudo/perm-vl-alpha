@@ -459,7 +459,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-2.0.2';
+const PERM_VL_ALPHA_BUILD='beta-2.0.3';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -1190,7 +1190,7 @@ function acceptJob(){if(S.job)return;garageVisit4=false;menuReturn4=false;S.care
 // A major freight yard has at least eight physical tracks in the game data.
 function stopForTripEnd035(){
  const j=S.job;
- if(!freightJob035(j)||S.mode!=='running'||Math.abs(S.speed)>.01)return null;
+ if(!j||S.mode!=='running'||Math.abs(S.speed)>.01||passengerJob033(j)&&(S.passengerAlight>0||j.boarding061))return null;
  const from=stops[j.from]?.km,to=stops[j.to]?.km;
  if(!Number.isFinite(from)||!Number.isFinite(to))return null;
  const lower=Math.min(from,to),upper=Math.max(from,to);
@@ -1206,7 +1206,8 @@ function stopForTripEnd035(){
 function confirmTripEnd035(){
  const st=stopForTripEnd035(),job=S.job;
  if(!st||modalKind)return;
- openModal('trip-end',`<button id="endTripKeep035" class="modalclose">Назад</button><div class="eyebrow">СТАНЦИЯ · ${esc(st.name)}</div><h2>Отказаться от груза?</h2><p>Заказ будет отменён. Выплата за него: <b>0 ₽</b>. Договорная стоимость ${fmt(job.pay)} ₽ получена не будет.</p><p>Деньги на счёте, репутация и число выполненных рейсов не изменятся. Локомотив останется в депо станции ${esc(st.name)}.</p><p class="notice">Досрочный отказ доступен только на крупной промежуточной станции (от 8 путей), после полной остановки.</p><div class="row"><button id="endTripBack035" class="primary">Продолжить рейс</button><button id="endTripConfirm035">Отказаться без выплаты</button></div>`);
+ const passenger=passengerJob033(job);
+ openModal('trip-end',`<button id="endTripKeep035" class="modalclose">Назад</button><div class="eyebrow">СТАНЦИЯ · ${esc(st.name)}</div><h2>${passenger?'Завершить смену досрочно?':'Отказаться от груза?'}</h2><p>${passenger?'Пассажирский рейс будет отменён, не засчитан как выполненный.':'Заказ будет отменён.'} Выплата за него: <b>0 ₽</b>. Договорная стоимость ${fmt(job.pay)} ₽ получена не будет.</p><p>Деньги на счёте, репутация и число выполненных рейсов не изменятся. В депо станции ${esc(st.name)} можно выбрать другой состав и новый заказ.</p><p class="notice">Досрочный отказ доступен только на крупной промежуточной станции (от 8 путей), после полной остановки.</p><div class="row"><button id="endTripBack035" class="primary">Продолжить рейс</button><button id="endTripConfirm035">Отказаться без выплаты</button></div>`);
  $('endTripKeep035').onclick=$('endTripBack035').onclick=closeModal;
  $('endTripBack035').focus({preventScroll:true});
  $('endTripConfirm035').onclick=()=>{
@@ -1278,7 +1279,7 @@ const j=S.job,passenger=passengerJob033(j);
   const planned=passengerPlan038(j).filter(slot=>!slot.terminal),served=planned.filter(slot=>j.passengerStops?.includes(slot.id)).length;
   bill.paxBonus=planned.length?Math.round(j.pay*(localPax044(j)?.08:.06)*served/planned.length):0;bill.earned+=bill.paxBonus;
  }
- S.money+=bill.earned;S.completed++;S.reputation=clamp(S.reputation+(S.integrity>=98?3:S.integrity>=90?1:-4),0,100);if(typeof envCell!=='undefined')envCell=null;S.station=j.to;S.pos=stops[j.to].km;S.speed=0;S.air=0;S.lastArrivalDir=j.dir;S.turnaround=0;S.turnaroundFromDir=j.dir;S.turnaroundToDir=0;S.job=null;S.mode='depot';S.auto=false;S.tractionPower=0;S.tractionForce=0;setControls(0,0);S.logs.unshift({from:stops[j.from].name,to:stops[j.to].name,cargo:cargoTypes[j.cargo].name,earned:bill.earned});S.logs=S.logs.slice(0,20);save();chime();openModal('result',`<div class="eyebrow">Рейс ${S.completed} · ${passenger?'Перевозка завершена':'Накладная закрыта'}</div><h1>${passenger?'Пассажиры прибыли.':'Груз на месте.'}</h1><p>${stops[j.from].name} → <b>${stops[j.to].name}</b><br>${j.count} ваг. · ${passenger?paxTotals038(j).total+' пассажиров за рейс'+(paxOptionalList063(j).length?' · внеплановых остановок: '+paxOptionalList063(j).length:''):cargoTypes[j.cargo].name} · ${j.km.toFixed(1)} км</p><div class="bigresult">${bill.earned>=0?'+':'−'}${fmt(Math.abs(bill.earned))} ₽</div><div class="ledger"><div><span>Выручка</span><b>${fmt(j.pay)} ₽</b></div>${bill.paxBonus?'<div><span>Премия за остановки</span><b>+'+fmt(bill.paxBonus)+' ₽</b></div>':''}<div><span>Премия · ${passenger?'комфорт':'груз'} ${S.integrity.toFixed(1)}%</span><b>+${fmt(bill.bonus)} ₽</b></div><div><span>${passenger?'Возвраты за некомфортный рейс':'Повреждение груза'}</span><b>−${fmt(bill.damage)} ₽</b></div><div><span>Энергия · ${S.energy.toFixed(1)} кВт·ч</span><b>−${fmt(bill.energy)} ₽</b></div><div><span>Аренда вагонов</span><b>−${fmt(bill.wagons)} ₽</b></div><div><span>Обслуживание рейса</span><b>−${fmt(bill.service)} ₽</b></div></div><p>Репутация ${S.reputation.toFixed(0)} / 100 · Состояние ${S.condition.toFixed(0)}%. Ремонт и улучшения доступны в мастерской.</p><p class="notice">После выгрузки можно взять новый рейс в любом направлении. Новый состав будет подан к локомотиву обычной сцепкой.</p><button id="nextJob" class="primary wide">Следующий рейс →</button><button id="resultClose" class="wide">Остаться на станции</button>`);$('nextJob').onclick=()=>depot();$('resultClose').onclick=stationGarage4;}
+ S.money+=bill.earned;S.completed++;S.reputation=clamp(S.reputation+(S.integrity>=98?3:S.integrity>=90?1:-4),0,100);if(typeof envCell!=='undefined')envCell=null;S.station=j.to;S.pos=stops[j.to].km;S.speed=0;S.air=0;S.lastArrivalDir=j.dir;S.turnaround=0;S.turnaroundFromDir=j.dir;S.turnaroundToDir=0;S.job=null;S.mode='depot';S.auto=false;S.tractionPower=0;S.tractionForce=0;setControls(0,0);S.logs.unshift({from:stops[j.from].name,to:stops[j.to].name,cargo:cargoTypes[j.cargo].name,earned:bill.earned});S.logs=S.logs.slice(0,20);save();chime();openModal('result',`<div class="eyebrow">Рейс ${S.completed} · ${passenger?'Перевозка завершена':'Накладная закрыта'}</div><h1>${passenger?'Пассажиры прибыли.':'Груз на месте.'}</h1><p>${stops[j.from].name} → <b>${stops[j.to].name}</b><br>${j.count} ваг. · ${passenger?paxTotals038(j).total+' пассажиров за рейс'+(paxOptionalList063(j).length?' · внеплановых остановок: '+paxOptionalList063(j).length:''):cargoTypes[j.cargo].name} · ${j.km.toFixed(1)} км</p><div class="bigresult">${bill.earned>=0?'+':'−'}${fmt(Math.abs(bill.earned))} ₽</div><div class="ledger"><div><span>Выручка</span><b>${fmt(j.pay)} ₽</b></div>${bill.paxBonus?'<div><span>Премия за остановки</span><b>+'+fmt(bill.paxBonus)+' ₽</b></div>':''}<div><span>Премия · ${passenger?'комфорт':'груз'} ${S.integrity.toFixed(1)}%</span><b>+${fmt(bill.bonus)} ₽</b></div><div><span>${passenger?'Возвраты за некомфортный рейс':'Повреждение груза'}</span><b>−${fmt(bill.damage)} ₽</b></div><div><span>Энергия · ${S.energy.toFixed(1)} кВт·ч</span><b>−${fmt(bill.energy)} ₽</b></div><div><span>Аренда вагонов</span><b>−${fmt(bill.wagons)} ₽</b></div><div><span>Обслуживание рейса</span><b>−${fmt(bill.service)} ₽</b></div></div><p>Репутация ${S.reputation.toFixed(0)} / 100 · Состояние ${S.condition.toFixed(0)}%. Ремонт и улучшения доступны в мастерской.</p><p class="notice">После выгрузки можно взять новый рейс в любом направлении. Новый состав будет подан к локомотиву обычной сцепкой.</p><button id="nextJob" class="primary wide">В депо · ${esc(stops[S.station].name)} →</button><button id="resultClose" class="wide">Остаться на станции</button>`);$('nextJob').onclick=()=>stationGarage4();$('resultClose').onclick=()=>stationGarage4();}
 function upgradePrice(type){return type==='vl11'?38000:type==='repair'?Math.ceil((100-S.condition)*130):Math.round((type==='motor'?9000:7000)*Math.pow(2.2,S.upgrades[type]))}
 function buy(type){if(S.job)return;if(!['motor','brakes','vl11','repair'].includes(type))return;if((type==='vl11'&&S.vl11)||(['motor','brakes'].includes(type)&&S.upgrades[type]>=2))return;const cost=upgradePrice(type);if(S.money<cost){toast('Недостаточно средств');return}S.money-=cost;if(type==='vl11')S.vl11=true;else if(type==='repair')S.condition=100;else S.upgrades[type]++;save();if(modalKind==='garage'){garageUpdatePanel161();garageLast161=-Infinity}else workshop();toast('Готово. Изменения сохранены.')}
 function workshop(){if(S.job){toast('Мастерская доступна после сдачи груза');return}const cards=[['motor','Тяговый комплект','Два комплекта на выбор по мере прокачки. Каждый уровень добавляет 10% к тяге и уменьшает расход энергии на 8%.'],['brakes','Тормозная система','Каждый уровень: +12% тормозного усилия. Два уровня.'],['vl11','Электровоз ВЛ11','Второй локомотив: больше тяги и мощности. Зелёная ливрея с жёлтым поясом.'],['repair','Ремонт локомотива','Восстанавливает состояние до 100%. Износ постепенно снижает доступную тягу.']];openModal('workshop',`<button id="workshopClose" class="modalclose">В депо</button><div class="eyebrow">Мастерская · общий парк</div><h2>Вложите прибыль в следующую смену.</h2><div class="tags"><span class="tag">${fmt(S.money)} ₽</span><span class="tag">СОСТОЯНИЕ ${S.condition.toFixed(1)}%</span></div><div class="choice" style="margin-top:12px"><h3>Локомотив и окраска</h3><div class="settingsgrid"><div><label for="workshopLoco032">Из доступного парка</label><select id="workshopLoco032">${Object.keys(specs).map(loco=>`<option value="${esc(loco)}" ${loco==='ВЛ11'&&!S.vl11?'disabled':''} ${loco===S.loco?'selected':''}>${esc(locoLabel053(loco))} · ${fmt(specs[loco].power)} кВт${loco==='ВЛ11'&&!S.vl11?' · закрыт':''}</option>`).join('')}</select></div><div><label for="workshopPaint032">Ливрея</label><select id="workshopPaint032">${Object.entries(locomotivePaint032).map(([id,p])=>`<option value="${id}" ${locomotivePaintKey032()===id?'selected':''}>${p.label}</option>`).join('')}</select></div></div><div class="subline">Окраска бесплатна, сохраняется отдельно для каждой машины.</div></div><div class="depot-grid">${cards.map(([type,title,desc])=>{const max=type==='vl11'?S.vl11:type==='repair'?S.condition>=99.999:S.upgrades[type]>=2,cost=upgradePrice(type);return`<div class="choice"><h3>${title}</h3><p>${desc}</p><div class="subline">${type==='motor'||type==='brakes'?'Уровень '+S.upgrades[type]+' / 2':''}</div><button class="wide ${!max&&S.money>=cost?'primary':''}" data-buy="${type}" ${max||S.money<cost?'disabled':''}>${max?'Готово':fmt(cost)+' ₽'}</button></div>`}).join('')}</div><p class="notice">Все тарифы и улучшения — игровые. Рейсы не требуют аванса: даже при пустой кассе можно заработать на ремонт.</p>`);$('workshopClose').onclick=garageReturn4;$('modal').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(b.dataset.buy));
@@ -1878,7 +1879,9 @@ function updateUI(){const j=S.job,{near,last:passed,next}=segmentInfo(),rem=dist
  else if(S.speed<.3&&S.throttle===0)dispatch='Состав готов. Тормоз на ноль, контроллер вверх: W или «+».';
  }else{$('jobNumber').textContent='ДЕПО';$('destination').textContent='Новый рейс';$('cargoLine').textContent='Выберите грузовой или пассажирский рейс.';$('arrivalLine').textContent=`Рейсов ${S.completed} · репутация ${S.reputation.toFixed(0)} · состояние ${S.condition.toFixed(0)}%`;$('depotBtn').hidden=false;$('unloadBtn').hidden=true;dispatch='Депо '+stops[S.station].name+'. Готовы к следующему рейсу.';$('progress').style.width='0%';$('routeStart').textContent='ПЕРМЬ II';$('routeEnd').textContent='ЕКАТЕРИНБУРГ';$('routeDistance').textContent='380,3 км · открыть карту ↗'}
  if(S.paused)dispatch='Рейс на паузе. Нажмите «Продолжить».';$('dispatch').textContent=dispatch;syncControls();
- $('endTrip035').hidden=!stopForTripEnd035();
+ const localDepot=stopForTripEnd035(),depotAction=$('endTrip035');
+ depotAction.hidden=!localDepot;
+ depotAction.textContent=localDepot?'В депо · '+localDepot.name:'В местное депо';
  const disabled=S.mode!=='running';for(const id of ['throttle','brake','powerPlus','powerMinus','brakePlus','brakeMinus','coastBtn','reverseBtn','emergencyBtn','autoBtn'])$(id).disabled=disabled;
 }
 
@@ -3989,7 +3992,17 @@ function stationSpawnClear125(bot){
  if(bot.departStation!==0&&!isLaneValidAtStation4(bot.departStation,bot.departLane))return false;
  if(!botRailInvariant4(bot))return false;
  for(const z of[r[0],(r[0]+r[1])*.5,r[1]]){const testLane=laneAt4(bot,z);if(!Number.isFinite(testLane))return false}
- return !traffic4.bots.some(o=>!o.done&&Math.abs(laneAt4(o,o.z)-lane)<1.75&&overlaps4(r,botRange4(o)))
+ return !traffic4.bots.some(o=>o!==bot&&!o.done&&Math.abs(laneAt4(o,o.z)-lane)<1.75&&overlaps4(r,botRange4(o)))
+}
+// Scenario decoration may change length or the road occupied by a fresh birth.
+ // Keep the original legal train when the proposed variant would cross its signal
+ // or share the already occupied route. No active vehicle is ever relocated here.
+function tryStationStockChange205(bot,apply){
+ const old={...bot};
+ apply();
+ const accepted=stationSpawnClear125(bot)&&!overlapPlayer1211(bot,24)&&!anyBotOverlap1211(bot,14);
+ if(!accepted)Object.assign(bot,old);
+ return accepted;
 }
 function addStationBot4(stationId,dir,wait=20,slot=0){const st=stops[stationId];if(!st||st.op)return null;const routeDir=S.job?.dir||1,open=stops.filter(s=>!s.op),targets=open.filter(s=>(s.km-st.km)*dir*routeDir>1.2).sort((a,b)=>Math.abs(a.km-st.km)-Math.abs(b.km-st.km));const to=targets[0];if(!to)return null;const id=++traffic4.serial,passengerPlan=slot%5===1&&traffic4.bots.filter(b=>!b.done&&b.emu==='ed4m').length<3?commuterPlan040(st.km,dir*routeDir,st.id):null,passenger=!!passengerPlan,count=passenger?(id%2?4:6):aiCountChoice14(id*53+slot*17+stationId),loco=['ВЛ8','ВЛ10','ВЛ23','ВЛ11','2ТЭ10В','2ТЭ116','2ЭС10','2ЭС6'][(id+slot)%8],bot={id,z:st.km*WORLD_PER_KM*routeDir,dir,speed:0,wait,count,cargo:passenger?passengerCargoId033:(id+slot)%passengerCargoId033,loco,from:st.id,to:to.id,done:false,delivered:false};if(passenger)configureCommuter040(bot,passengerPlan,true);else{configureBotRoute4(bot);bot.routeState='parked';}
  // Try multiple legal tracks and multiple longitudinal slots. If nothing is safe, skip the spawn.
@@ -4087,7 +4100,7 @@ function refreshInterlocks4(){
       owner='player';nearest=Math.max(0,pAhead);keep=prev==='player'
      }
      for(const [b] of live){
-      if(b.wait>0)continue;
+      if(b.wait>0||b.blockedByPlayerUntil206>(S.visualTime||0))continue;
       const ahead=(tc-b.z)*b.dir;
       if(ahead>-18&&ahead<220){
        const d=Math.max(0,ahead);
@@ -4105,7 +4118,24 @@ function refreshInterlocks4(){
 }
 function nearestThroatForBot4(bot){let best=null;for(const sid of [bot.departStation,bot.arriveStation]){const st=stops[sid];if(!st||st.op)continue;for(const side of[-1,1]){const tc=throatCenter4(st,side),ahead=(tc-bot.z)*bot.dir;if(ahead<-90||ahead>430)continue;const d=Math.abs(ahead);if(!best||d<best.d)best={st,side,tc,d,ahead}}}return best}
 function stationSignalConflict4(z){for(const st of stops){if(st.op)continue;const routeDir=S.job?.dir||1,center=st.km*WORLD_PER_KM*routeDir,sd=stationSignalDistance4(st);for(const side of[-1,1]){for(const q of[center+side*sd,stationExitSignalZ4(st,side)]){if(Math.abs(q-z)<=3){const owner=routeInterlockOwner4(st.id,side);if(owner!=null&&owner!=='player')return true}}}}return false}
-function botInterlockLimit4(bot,desired){desired=botLineSignalLimit127(bot,desired);const t=nearestThroatForBot4(bot);if(!t)return desired;const owner=routeInterlockOwner4(t.st.id,t.side);if(owner==null||owner===bot.id)return desired;const stop=t.tc-bot.dir*78,gap=(stop-bot.z)*bot.dir;if(gap<=2)return 0;if(gap<320)return Math.min(desired,Math.sqrt(Math.max(0,gap-2)*.72));return desired}
+// Vacating an already crossed turnout is not permission to enter it. If
+// the following player holds the points, allow the leading bot to clear
+// its tail, but only forward, on physically unoccupied rail, at yard speed.
+function canClearOccupiedExit206(bot,t,owner){
+ if(owner!=='player'||playerWorldDir4()!==bot.dir|| (bot.z-t.tc)*bot.dir<4)return false;
+ const r=botRange4(bot),p=playerRange4(),lead=bot.dir>0?p[1]:p[0];
+ if((bot.z-lead)*bot.dir<8||!overlaps4(r,[t.tc-62,t.tc+62]))return false;
+ const start=bot.z+bot.dir,end=bot.z+bot.dir*140;
+ for(const other of traffic4.bots){
+  if(other===bot||other.done)continue;
+  const r2=botRange4(other),lo=Math.max(r2[0],Math.min(start,end)),hi=Math.min(r2[1],Math.max(start,end));
+  if(lo>hi)continue;
+  const n=Math.max(1,Math.ceil((hi-lo)/6));
+  for(let i=0;i<=n;i++){const z=lerp(lo,hi,i/n);if(Math.abs(laneAt4(other,z)-laneAt4(bot,z))<3.35)return false}
+ }
+ return true
+}
+function botInterlockLimit4(bot,desired){desired=botLineSignalLimit127(bot,desired);const t=nearestThroatForBot4(bot);if(!t)return desired;const owner=routeInterlockOwner4(t.st.id,t.side);if(owner==null||owner===bot.id)return desired;if(canClearOccupiedExit206(bot,t,owner))return Math.min(desired,8.2);const stop=t.tc-bot.dir*78,gap=(stop-bot.z)*bot.dir;if(gap<=2)return 0;if(gap<320)return Math.min(desired,Math.sqrt(Math.max(0,gap-2)*.72));return desired}
 function botAuthorizedAtThroat4(bot,stationId,side){const owner=routeInterlockOwner4(stationId,side);return owner==null||owner===bot.id}
 // Shared station-signal geometry, used by the simulation, HUD and visible mast.
 function stationSignalDescriptor031(st,direction,kind,route='player'){
@@ -4196,9 +4226,32 @@ function signalReading156(sig,excludePlayer=false,excludeBot=null){
 }
 function stationSignalReading041(sig,excludePlayer=false){return signalReading156(sig,excludePlayer)}
 function stationSignalAspect031(sig,excludePlayer=false){return stationSignalReading041(sig,excludePlayer).aspect}
-function nextSignal4(front=playerFront4(),direction=playerWorldDir4()){
- const best=mastAhead156(front,direction,'player');
- return {...best,...signalReading156(best,true),distance:Math.max(0,(best.z-front)*direction)};
+// The next mast only protects what lies beyond it. The on-board repeater
+// separately checks stock between the train's leading end and that mast.
+function leadingObstruction204(front,direction,ahead){
+ if(!S.job||S.mode==='depot'||S.mode==='crashed'||ahead<0)return null;
+ const end=front+direction*ahead,lo=Math.min(front,end),hi=Math.max(front,end);
+ let best=null,shortest=ahead+1;
+ for(const bot of traffic4.bots){
+  if(bot.done)continue;
+  const r=botRange4(bot),a=Math.max(lo,r[0]),b=Math.min(hi,r[1]);
+  if(b<a)continue;
+  const n=Math.max(1,Math.ceil((b-a)/4));
+  for(let i=0;i<=n;i++){
+   const z=lerp(a,b,direction>0?i/n:1-i/n),distance=(z-front)*direction;
+   if(distance>=shortest)break;
+   if(Math.abs(laneAt4(bot,z)-playerRouteLane11(z))<3.35){
+    best={bot,distance};shortest=distance;break
+   }
+  }
+ }
+ return best
+}
+function nextSignal4(front=playerWorldDir4()>0?playerFront4():playerRange4()[0],direction=playerWorldDir4()){
+ const best=mastAhead156(front,direction,'player'),raw=signalReading156(best,true),distance=Math.max(0,(best.z-front)*direction);
+ const hazard=leadingObstruction204(front,direction,distance);
+ if(hazard)return {...best,aspect:'red',reason:'состав на вашем пути до светофора',reasonKind:'obstruction',holder:hazard.bot.serviceNo??hazard.bot.id,distance:hazard.distance,mastDistance:distance,mastAspect:raw.aspect};
+ return {...best,...raw,distance};
 }
 function lineSignalAhead127(front,dir){const base=180;let z=dir>0?Math.ceil((front-base+.15)/BLOCK4)*BLOCK4+base:Math.floor((front-base-.15)/BLOCK4)*BLOCK4+base;for(let i=0;i<8&&nearStationSignal4(z);i++)z+=dir*BLOCK4;return z}
 function blockNumber127(z){return Math.floor((z-180)/BLOCK4)}
@@ -4219,6 +4272,55 @@ function enforceTrafficSeparation4(minGap=26){
  }
 }
 
+/* AI must reserve its path through the player's full occupied consist, not just
+   compare head lanes or use a signal protecting the road beyond the points. */
+const aiConsistApproach205=new WeakMap();
+function aiWholeOccupied205(bot,ahead,width,step){
+ const [p0,p1]=playerRange4(),z0=bot.z,d=bot.dir,z1=z0+d*ahead,lo=Math.max(Math.min(z0,z1),p0-4),hi=Math.min(Math.max(z0,z1),p1+4);
+ if(hi<lo)return Infinity;
+ const n=Math.max(1,Math.ceil((hi-lo)/step));
+ for(let k=0;k<=n;k++){
+  const z=lerp(lo,hi,d>0?k/n:1-k/n);
+  if(Math.abs(laneAt4(bot,z)-playerRouteLane11(z))<width)return Math.max(0,(z-z0)*d);
+ }
+ return Infinity;
+}
+function aiTailMergeActive205(b){
+ if(!S.job||S.mode!=='running')return false;
+ const dir=playerWorldDir4(),p=playerRange4(),lead=dir>0?p[1]:p[0],tail=dir>0?p[0]:p[1];
+ // Front-of-front conflicts already have block signals/protection. Here the AI
+ // enters from a neighboring road behind the leading cab, where those are green.
+ return b.dir===dir&&(lead-b.z)*dir>=12&&(b.z-tail)*dir>=-86;
+}
+function aiFullTrainLimit205(b,desired){
+ if(!aiTailMergeActive205(b))return desired;
+ const front=playerFront4(),pLength=length4(S.job.count,S.loco);
+ if(Math.abs(b.z-front)>pLength+570)return desired;
+ const t=S.visualTime||0,key=[S.job,playerRoute11?.stationId,playerRoute11?.lane,b.dir,b.departStation,b.departLane,b.arriveStation,b.arriveLane,b.previousStation036,b.previousLane036];
+ let record=aiConsistApproach205.get(b);
+ if(!record||t<record.t||t-record.t>.085||Math.abs(front-record.front)>4||Math.abs(b.z-record.z)>3||
+       key.some((v,i)=>v!==record.key[i])){
+  record={t,front,z:b.z,key,stop:aiWholeOccupied205(b,550,4.27,5)};
+  aiConsistApproach205.set(b,record);
+ }
+ const gap=record.stop-(b.z-record.z)*b.dir;
+ if(!Number.isFinite(gap))return desired;
+ const limit=Math.sqrt(Math.max(0,gap-28)*1.02);
+ if(limit<.65)b.blockedByPlayerUntil206=t+.28;
+ return Math.min(desired,limit);
+}
+function aiFullTrainStep205(b,nextSpeed,dt){
+ if(nextSpeed<=0||!aiTailMergeActive205(b))return nextSpeed;
+ const distance=nextSpeed*dt;
+ // A separate short sweep per step uses current positions/lanes, not cached prediction.
+ // It is intentionally not an automatic brake on the player's own controls.
+ const gap=aiWholeOccupied205(b,distance+25,4.27,2);
+ if(!Number.isFinite(gap)||gap>distance+24)return nextSpeed;
+ const next=Math.min(nextSpeed,Math.max(0,(gap-24)/dt));
+ if(next<nextSpeed-1e-6)b.blockedByPlayerUntil206=(S.visualTime||0)+.28;
+ return next;
+}
+
 function updateTraffic(dt){if(!S.job)return;const key=`${S.job.from}:${S.job.to}:${S.completed}`;if(traffic4.key!==key)resetTraffic4();if((S.visualTime||0)>=(traffic4.nextPassing204||0)){traffic4.nextPassing204=(S.visualTime||0)+.35;offerIncomingPassing204()}refreshInterlocks4();const f=playerFront4();for(const b of traffic4.bots){if(b.done)continue;const correctBase=baseLaneForDir4(b.dir);if(!botRailInvariant4(b)){if(!botMayRelocate036(b)){b.speed=0;b.routeState='signal_wait';continue}const dep=stops[b.departStation]||stops[b.from];if(dep&&!dep.op){const snapLane=stationSpawnLane125(dep,b.dir,b.id+traffic4.incidents+3),snapZ=safeStationBotPosition125(dep,b.dir,b.id+traffic4.incidents+5,b.count,b.loco);b.departLane=snapLane;b.routeLane=snapLane;b.speed=0;b.wait=Math.max(b.wait||0,18);b.routeState='parked';if(Number.isFinite(snapZ)){const oldZ=b.z;b.z=snapZ;if(trafficPortalAllowed037(b)){traffic4.incidents++;continue}b.z=oldZ}}b.done=true;traffic4.incidents++;continue;}if((b.dir>0&&correctBase!==PLAYER_LANE4)||(b.dir<0&&correctBase!==OPPOSITE_LANE4)){b.done=true;traffic4.incidents++;continue}if(b.routeMode==='siding'){const expected=stationSideLane4(b.dir,b.id,b.routeStation);if((b.dir>0&&expected>=PLAYER_LANE4)||(b.dir<0&&expected<=OPPOSITE_LANE4)){b.routeMode='main';b.routeLane=correctBase;traffic4.incidents++}}
   if(yardDepartureHold045(b))continue;
   if(b.servicePlan040){if(trafficDistance037(b,f)>AI_VIEW4+TRAFFIC_DESPAWN_PAD037){b.done=true;continue}if(holdCommuter040(b))continue;}
@@ -4229,7 +4331,9 @@ function updateTraffic(dt){if(!S.job)return;const key=`${S.job.from}:${S.job.to}
   let ownLaneCpu;for(const other of traffic4.bots){if(other===b||other.done||other.dir!==b.dir)continue;const gap=safeGapAhead4(b,other);if(!(gap>=0&&gap<310))continue;if(ownLaneCpu===undefined)ownLaneCpu=laneAt4(b,b.z);if(Math.abs(ownLaneCpu-laneAt4(other,other.z))>1.8)continue;desired=Math.min(desired,Math.sqrt(Math.max(0,gap-40)*1.05))}
   if(b.dir>0&&botUsesLane4(b,PLAYER_LANE4)&&S.reverse>0){const pr=interval4(f,1,length4(S.job.count,S.loco)),br=botRange4(b),gap=pr[0]-br[1];if(gap>=0&&gap<320)desired=Math.min(desired,Math.sqrt(Math.max(0,gap-48)*1.02))}
   desired=botInterlockLimit4(b,desired);if(b.servicePlan040||b.yardStock045)desired=commuterObstacleLimit040(b,desired);
-  b.speed+=clamp(desired-b.speed,-.78*dt,.62*dt);b.speed=Math.max(0,b.speed);b.z+=b.speed*dt*b.dir;if(b.servicePlan040)commuterMovement040(b);
+  desired=aiFullTrainLimit205(b,desired);
+  b.speed+=clamp(desired-b.speed,-.78*dt,.62*dt);b.speed=aiFullTrainStep205(b,Math.max(0,b.speed),dt);
+  b.z+=b.speed*dt*b.dir;if(b.servicePlan040)commuterMovement040(b);
   if(remaining>=-1&&distToStation<=6.5&&b.speed<.68){const arrivalLane=b.arriveStation===b.to?b.arriveLane:baseLaneForDir4(b.dir),previousStation=b.departStation,previousLane=b.departLane;if(b.servicePlan040){arriveCommuter040(b,arrivalLane,previousStation,previousLane);traffic4.completed++;continue}b.speed=0;b.wait=b.dwellTarget||16+(b.id%6)*3;b.routeState=passengerJob033(b)?'passenger_stop':'loading';b.delivered=true;traffic4.completed++;const future=stopNames4(b.z+b.dir*10,b.dir);b.from=b.to;b.to=future.to;if(b.to===b.from){if(passengerJob033(b))b.finishedPassengerLine033=true;else b.done=true}else{configureBotRoute4(b);b.departLane=arrivalLane;
    b.previousStation036=previousStation;b.previousLane036=previousLane;
    b.routeMode=(b.departLane!==baseLaneForDir4(b.dir)||b.arriveLane!==baseLaneForDir4(b.dir))?'siding':'main';
@@ -4260,7 +4364,12 @@ function trafficProtection(dt){
  if(sig.aspect==='red'&&sig.distance<stopping+20){S.throttle=0;S.brake=Math.max(S.brake,90);protection4=true;if(sig.distance<7)S.brake=100}
  else if(sig.aspect==='yellow'&&S.speed>40){const target=Math.sqrt(40*40+Math.max(0,sig.distance-14)*2*dec*12.96);if(S.speed>target*.93){S.throttle=0;S.brake=Math.max(S.brake,58);protection4=true}}
  // Collision-avoidance braking is part of autovod only. In manual mode a collision remains the driver's responsibility and ends the game.
- for(const b of traffic4.bots){if(Math.abs(laneAt4(b,b.z)-playerRouteLane11(b.z))>1.8)continue;const range=botRange4(b),front=playerFront4();let gap=S.reverse>0?range[0]-front:front-range[1];if(gap>=0&&gap<stopping+24){S.throttle=0;S.brake=Math.max(S.brake,92);protection4=true;if(gap<16)S.brake=100}}
+ const direction=playerWorldDir4(),lead=direction>0?playerFront4():playerRange4()[0];
+ const opposingGrade=routeGrade4(S.pos)*9.81*netDir()*direction;
+ const obstacleDec=Math.max(.045,dec+Math.min(0,opposingGrade));
+ const obstacleStop=v*v/(2*obstacleDec)+v*2+16;
+ const hazard=leadingObstruction204(lead,direction,obstacleStop+24);
+ if(hazard){S.throttle=0;S.brake=Math.max(S.brake,hazard.distance<Math.max(16,obstacleStop)?100:92);protection4=true}
 }
 // Original low-poly, direct-current commuter train inspired by the regional ЭД4М body family.
 // It uses the existing dispatch-length slots, not the prototype's full-scale car dimensions.
@@ -5862,7 +5971,7 @@ function updatePlayerRoute11(){ensureStationScenario11();if(!S.job){playerRoute1
 
 
 // Diverse traffic and occasional occupied main track on larger stations.
-function spawnStationTraffic11(){if(!S.job)return;const open=stops.filter(s=>!s.op&&Math.abs(s.km-S.pos)<15).sort((a,b)=>Math.abs(a.km-S.pos)-Math.abs(b.km-S.pos));let made=0;for(const st of open){const meta=stationMetaFor4(st.id);if(meta.tracks<6||made>=5||st.id===S.job.from)continue;const seed=(traffic4.seed||1)+st.id*211;if(yardRand158(seed,275)<.36)continue;const qty=meta.tracks>=10?2+(rnd(seed)>.45?1:0):1;for(let q=0;q<qty&&traffic4.bots.length<15;q++){const dir=(q+st.id)%2?1:-1,b=addStationBot4(st.id,dir,48+Math.floor(rnd(seed+q*7)*90),q+5);if(!b)continue;if(!passengerJob033(b)){b.count=aiCountChoice14(seed+q*13);b.cargo=Math.floor(rnd(seed+q*17)*passengerCargoId033);b.loco=['ВЛ8','ВЛ10','ВЛ11','ВЛ23','2ТЭ10В','2ТЭ116','2ЭС10','2ЭС6'][Math.floor(rnd(seed+q*19)*8)];}made++}if(meta.tracks>=7&&rnd(seed+91)>.55&&traffic4.bots.length<15){const b=addStationBot4(st.id,1,70+Math.floor(rnd(seed+101)*100),11);if(b){if(!b.servicePlan040){b.departLane=PLAYER_LANE4;b.arriveLane=PLAYER_LANE4;b.routeLane=PLAYER_LANE4;b.routeMode='main';b.routeState='parked'}made++}}}}
+function spawnStationTraffic11(){if(!S.job)return;const open=stops.filter(s=>!s.op&&Math.abs(s.km-S.pos)<15).sort((a,b)=>Math.abs(a.km-S.pos)-Math.abs(b.km-S.pos));let made=0;for(const st of open){const meta=stationMetaFor4(st.id);if(meta.tracks<6||made>=5||st.id===S.job.from)continue;const seed=(traffic4.seed||1)+st.id*211;if(yardRand158(seed,275)<.36)continue;const qty=meta.tracks>=10?2+(rnd(seed)>.45?1:0):1;for(let q=0;q<qty&&traffic4.bots.length<15;q++){const dir=(q+st.id)%2?1:-1,b=addStationBot4(st.id,dir,48+Math.floor(rnd(seed+q*7)*90),q+5);if(!b)continue;if(!passengerJob033(b))tryStationStockChange205(b,()=>{b.count=aiCountChoice14(seed+q*13);b.cargo=Math.floor(rnd(seed+q*17)*passengerCargoId033);b.loco=['ВЛ8','ВЛ10','ВЛ11','ВЛ23','2ТЭ10В','2ТЭ116','2ЭС10','2ЭС6'][Math.floor(rnd(seed+q*19)*8)];});made++}if(meta.tracks>=7&&rnd(seed+91)>.55&&traffic4.bots.length<15){const b=addStationBot4(st.id,1,70+Math.floor(rnd(seed+101)*100),11);if(b){if(!b.servicePlan040)tryStationStockChange205(b,()=>{b.departLane=PLAYER_LANE4;b.arriveLane=PLAYER_LANE4;b.routeLane=PLAYER_LANE4;b.routeMode='main';b.routeState='parked'});made++}}}}
 const resetTrafficBase11=resetTraffic4;
 resetTraffic4=function(){resetTrafficBase11();spawnStationTraffic11();playerRoute11={stationId:-1,lane:null,trackNo:0,reason:'',assigned:false}};
 
@@ -7293,7 +7402,7 @@ function offerIncomingPassing204(){
  }
 }
 function choosePlayerRoute12(st){const lanes=stationPlayerLanes12(st),main=st.id===0?PERM2_PLAYER_MAIN4:PLAYER_LANE4,meta=stationMetaFor4(st.id),seed=(traffic4.seed||1)+st.id*991+(S.completed||0)*79;const occupied=lanes.filter(l=>routeLaneOccupied11(st,l)||approachingBotOnLane12(st,l)||passingRoadOccupied203(st,l));const mainBlocked=occupied.some(l=>Math.abs(l-main)<.2),free=lanes.filter(l=>!occupied.some(o=>Math.abs(o-l)<.2)&&(Math.abs(l-main)<.2||passingBerth203(st,l)));let lane=main,reason='главный путь свободен';if(mainBlocked&&free.length){const bypass=free.filter(l=>Math.abs(l-main)>.2);lane=(bypass.length?bypass:free)[Math.floor(rnd(seed+17)*(bypass.length?bypass.length:free.length))%(bypass.length?bypass.length:free.length)];reason='основной путь занят или назначен другому поезду — приём по соседнему пути'}else if(mainBlocked&&!free.length){lane=main;reason='маршрут занят — ожидать входной'}else if(meta.tracks>=7&&free.length>1&&rnd(seed+31)>.72){const side=free.filter(l=>Math.abs(l-main)>.2);if(side.length){lane=side[Math.floor(rnd(seed+41)*side.length)%side.length];reason='диспетчерский пропуск по боковому пути'}}return{lane,trackNo:routeTrackNumber11(st,lane),reason,mainBlocked,freeCount:free.length}}
-ensureStationScenario11=function(){if(!S.job||!traffic4.seen)return;const dir=netDir(),near=stops.filter(st=>!st.op&&(st.km-S.pos)*dir>0&&Math.abs(st.km-S.pos)<13.5).sort((a,b)=>Math.abs(a.km-S.pos)-Math.abs(b.km-S.pos))[0];if(!near)return;const key='ops12:'+near.id;if(traffic4.seen.has(key))return;traffic4.seen.add(key);const meta=stationMetaFor4(near.id),seed=(traffic4.seed||1)+near.id*607+(S.completed||0)*83,maxBots=Math.min(20,meta.tracks>=10?5:meta.tracks>=7?3:2);for(let q=0;q<maxBots&&traffic4.bots.length<20;q++){const dirBot=(q+near.id)%2?1:-1,b=addStationBot4(near.id,dirBot,35+Math.floor(rnd(seed+q*13)*150),30+q);if(!b)continue;if(!passengerJob033(b)){b.count=aiCountChoice14(seed+q*19);b.cargo=Math.floor(rnd(seed+q*23)*passengerCargoId033);b.loco=['ВЛ8','ВЛ10','ВЛ11','ВЛ23','2ТЭ10В','2ТЭ116','2ЭС10','2ЭС6'][Math.floor(rnd(seed+q*29)*8)];}decorateBot12(b,q)}if(meta.tracks>=7&&rnd(seed+501)>.42&&traffic4.bots.length<20){const b=addStationBot4(near.id,1,80+Math.floor(rnd(seed+503)*150),90);if(b){const main=near.id===0?PERM2_PLAYER_MAIN4:PLAYER_LANE4;b.departLane=main;b.arriveLane=main;b.routeLane=main;b.routeMode='main';if(near.id===0&&!perm2LaneClear4(main)){b.departLane=PERM2_EAST_LANES4[0];b.arriveLane=PERM2_EAST_LANES4[0];b.routeLane=PERM2_EAST_LANES4[0];b.routeMode='siding'}b.routeState='parked';b.dwellTarget=90+Math.floor(rnd(seed+509)*120);decorateBot12(b,99)}}};
+ensureStationScenario11=function(){if(!S.job||!traffic4.seen)return;const dir=netDir(),near=stops.filter(st=>!st.op&&(st.km-S.pos)*dir>0&&Math.abs(st.km-S.pos)<13.5).sort((a,b)=>Math.abs(a.km-S.pos)-Math.abs(b.km-S.pos))[0];if(!near)return;const key='ops12:'+near.id;if(traffic4.seen.has(key))return;traffic4.seen.add(key);const meta=stationMetaFor4(near.id),seed=(traffic4.seed||1)+near.id*607+(S.completed||0)*83,maxBots=Math.min(20,meta.tracks>=10?5:meta.tracks>=7?3:2);for(let q=0;q<maxBots&&traffic4.bots.length<20;q++){const dirBot=(q+near.id)%2?1:-1,b=addStationBot4(near.id,dirBot,35+Math.floor(rnd(seed+q*13)*150),30+q);if(!b)continue;if(!passengerJob033(b))tryStationStockChange205(b,()=>{b.count=aiCountChoice14(seed+q*19);b.cargo=Math.floor(rnd(seed+q*23)*passengerCargoId033);b.loco=['ВЛ8','ВЛ10','ВЛ11','ВЛ23','2ТЭ10В','2ТЭ116','2ЭС10','2ЭС6'][Math.floor(rnd(seed+q*29)*8)];});decorateBot12(b,q)}if(meta.tracks>=7&&rnd(seed+501)>.42&&traffic4.bots.length<20){const b=addStationBot4(near.id,1,80+Math.floor(rnd(seed+503)*150),90);if(b){tryStationStockChange205(b,()=>{const main=near.id===0?PERM2_PLAYER_MAIN4:PLAYER_LANE4;b.departLane=main;b.arriveLane=main;b.routeLane=main;b.routeMode='main';if(near.id===0&&!perm2LaneClear4(main)){b.departLane=PERM2_EAST_LANES4[0];b.arriveLane=PERM2_EAST_LANES4[0];b.routeLane=PERM2_EAST_LANES4[0];b.routeMode='siding'}b.routeState='parked'});b.dwellTarget=90+Math.floor(rnd(seed+509)*120);decorateBot12(b,99)}}};
 updatePlayerRoute11=function(){ensureStationScenario11();if(!S.job){playerRoute11={stationId:-1,lane:null,trackNo:0,reason:'',assigned:false};dispatcher12={stationId:-1,trackNo:0,lane:null,reason:'',issuedAt:-1,serial:dispatcher12.serial};return}if(playerRoutePinned036())return;const dir=netDir(),candidates=stops.filter(st=>!st.op&&st.id!==0&&!(freightJob035(S.job)&&S.job.to===st.id)&&(st.km-S.pos)*dir>0&&Math.abs(st.km-S.pos)<7.5).sort((a,b)=>Math.abs(a.km-S.pos)-Math.abs(b.km-S.pos)),st=candidates[0];if(playerRoute11.stationId>=0){const old=stops[playerRoute11.stationId];if(!old||((old.km-S.pos)*dir<0&&Math.abs(S.pos-old.km)>3.6)){playerRoute11={stationId:-1,lane:null,trackNo:0,reason:'',assigned:false};dispatcher12={stationId:-1,trackNo:0,lane:null,reason:'',issuedAt:-1,serial:dispatcher12.serial}}}if(!st||playerRoute11.stationId===st.id)return;const pick=playerTouchesPoints036(st)?{lane:PLAYER_LANE4,trackNo:routeTrackNumber11(st,PLAYER_LANE4),reason:'Состав уже на главном пути'}:choosePlayerRoute12(st);playerRoute11={stationId:st.id,lane:pick.lane,trackNo:pick.trackNo,reason:pick.reason,assigned:true};dispatcher12={stationId:st.id,trackNo:pick.trackNo,lane:pick.lane,reason:pick.reason,issuedAt:S.pos,serial:dispatcher12.serial+1};envCell=null;lastRenderSignature='';};
 
 // Extra route signals on the selected station track.
@@ -7354,7 +7463,8 @@ refreshInterlocks4=function(){
  if(!S.job||!traffic4.bots.some(b=>b.forcedClear14&&!b.done))return;
  const pr=playerRange4(),routeDir=S.job.dir||1;
  for(const b of traffic4.bots){
-  if(!b.forcedClear14||b.done)continue;
+  // A terminated service can occupy its berth, but will not depart and cannot reserve an empty exit.
+  if(!b.forcedClear14||b.done||b.terminal040||b.blockedByPlayerUntil206>(S.visualTime||0))continue;
   const st=stops[b.forcedClearStation14];
   if(!st||Math.abs(b.z-st.km*WORLD_PER_KM*routeDir)>stationYardLength4(st.id)+220){
    b.forcedClear14=false;continue;
@@ -7382,19 +7492,64 @@ updateTraffic=function(dt){updateTrafficBase14(dt);hardTrafficSeparation14();san
 let collisionGameOver14=false;
 function collisionBot14(){
  if(!S.job||S.mode!=='running'||collisionGameOver14)return null;
- const pr=expandedInterval14(playerRange4(),2),front=playerFront4();let playerBodies;
+ // Broad phase intentionally includes a little extra around body projections
+ // on curves. The actual intersection is decided by each individual car.
+ const pr=expandedInterval14(playerRange4(),4),front=playerFront4();let playerBodies;
  for(const bot of traffic4.bots){
-  if(bot.done||!overlaps4(pr,expandedInterval14(botRange4(bot),2)))continue;
-  playerBodies??=trainPose037(front,1,S.loco,S.job.count);
-  const botBodies=trainPose037(bot.z,bot.dir,bot.loco,bot.count,bot);
+  if(bot.done||!overlaps4(pr,expandedInterval14(botRange4(bot),4)))continue;
+  playerBodies??=trainPose037(front,1,S.loco,S.job.count,null,localPax044(S.job));
+  const botBodies=trainPose037(bot.z,bot.dir,bot.loco,bot.count,bot,isCommuterEmu040(bot));
   if(playerBodies.some(a=>botBodies.some(b=>bodyContacts037(a,b))))return bot;
  }
  return null;
 }
+
 function crashGame14(bot){if(collisionGameOver14)return;collisionGameOver14=true;S.speed=0;S.throttle=0;S.brake=100;S.air=100;S.auto=false;S.mode='crashed';setControls(0,100);const st=stops.reduce((a,b)=>Math.abs(a.km-S.pos)<Math.abs(b.km-S.pos)?a:b),full=stops.filter(x=>!x.op).sort((a,b)=>Math.abs(a.km-S.pos)-Math.abs(b.km-S.pos))[0]||st;S.station=full.id;S.job=null;openModal('collision',`<div class="eyebrow">АВАРИЯ · движение остановлено</div><h1>Столкновение поездов.</h1><p>Ваш состав столкнулся с поездом <b>№ ${esc(bot.serviceNo||bot.id)}</b>. Рейс завершён аварийно. Поезда больше не проходят друг сквозь друга.</p><div class="tags"><span class="tag">${esc(st.name)}</span><span class="tag">${bot.count} ваг.</span><span class="tag">${esc(cargoTypes[bot.cargo]?.name||'грузовой')}</span></div><button id="crashRestart14" class="primary wide">Начать новую смену на ближайшей станции</button><button id="crashMenu14" class="wide">В главное меню</button>`);const recover=()=>{S.station=full.id;S.pos=full.km;S.lastStop=full.id;S.job=null;S.mode='depot';S.lastArrivalDir=0;S.reverse=1;S.locoFacing=1;S.speed=0;S.air=0;S.auto=false;S.paused=false;collisionGameOver14=false;envCell=null;envTarget=null;lastRenderSignature='';setControls(0,0);resetTraffic4();save();};$('crashRestart14').onclick=()=>{recover();closeModal();depot()};$('crashMenu14').onclick=()=>{recover();closeModal();mainMenu4()}}
 
 const updateBase14=update;
-update=function(dt){updateBase14(dt);const hit=collisionBot14();if(hit)crashGame14(hit)};
+// Last-resort swept contact guard. Save only nearby poses before the fixed
+// tick so a merging bot can be held at its last clear position. This never
+// reassigns routes, changes a stopped car into a ghost, or reverses a train.
+function previousContactPoses206(){
+ if(!S.job||S.mode!=='running'||isFrozen())return null;
+ const r=expandedInterval14(playerRange4(),10);let nearby=null;
+ for(const b of traffic4.bots){
+  if(b.done||!overlaps4(r,expandedInterval14(botRange4(b),6)))continue;
+  (nearby??=new Map()).set(b,{z:b.z,d:b.departStation,a:b.arriveStation,p:b.previousStation036,dl:b.departLane,al:b.arriveLane,pl:b.previousLane036,to:b.to});
+ }
+ return nearby
+}
+function holdContactMover206(hit,before){
+ if(!before||hit.z===before.z||Math.abs(hit.z-before.z)>4.2||hit.departStation!==before.d||hit.arriveStation!==before.a||
+    hit.previousStation036!==before.p||hit.departLane!==before.dl||hit.arriveLane!==before.al||hit.previousLane036!==before.pl||hit.to!==before.to)return false;
+ const entered=hit.z;hit.z=before.z;
+ if(!collisionBot14()){
+  hit.speed=0;hit.routeState='signal_wait';hit.blockedByPlayerUntil206=(S.visualTime||0)+.6;lastRenderSignature='';return true
+ }
+ hit.z=entered;return false
+}
+update=function(dt){
+ const oldPos=S.pos,job=S.job,poses=previousContactPoses206();
+ updateBase14(dt);
+ const hit=collisionBot14();if(!hit)return;
+ const snapshot=poses?.get(hit);
+ // An AI train must not be allowed to merge through a long occupied train.
+ // A one-tick hold of that AI is preferable to braking an already-clear lead.
+ if((S.auto||S.pos===oldPos)&&S.job===job&&holdContactMover206(hit,snapshot))return;
+ if(S.auto&&S.job===job&&S.pos!==oldPos){
+  const entered=S.pos;S.pos=oldPos;
+  if(!collisionBot14()||holdContactMover206(hit,snapshot)){
+   S.speed=0;S.throttle=0;S.brake=100;S.air=100;protection4=true;setControls(0,100);lastRenderSignature='';
+   if((S.visualTime||0)>(traffic4.lastContactNotice205??-10)+10){
+    traffic4.lastContactNotice205=S.visualTime||0;
+    toast('Автоведение: экстренная остановка перед составом','warning')
+   }
+   return
+  }
+  S.pos=entered;
+ }
+ crashGame14(hit)
+};
 
 // New jobs always orient the active cab toward the contract destination. On a return contract the
 // run-around animation still happens, but after coupling the locomotive is the leading vehicle.
@@ -8496,8 +8651,8 @@ function freightReceptionTrack035(st,lane){
  return lane!==null&&Number.isFinite(lane)&&stationPlayerLanes12(st).some(x=>Math.abs(x-lane)<.08);
 }
 function freightReceptionMain035(st){return st.id===0?PERM2_PLAYER_MAIN4:PLAYER_LANE4}
-function freightTrackClear035(st,lane){
- const center=st.km*WORLD_PER_KM*S.job.dir,half=stationYardLength4(st.id),zone=[center-half,center+half];
+function freightTrackClear035(st,lane,occupied=null){
+ const center=st.km*WORLD_PER_KM*S.job.dir,half=stationYardLength4(st.id),zone=occupied||[center-half,center+half];
  return !traffic4.bots.some(b=>{
   if(b.done)return false;
   const [a,c]=botRange4(b),lo=Math.max(a,zone[0]),hi=Math.min(c,zone[1]);
@@ -8567,7 +8722,10 @@ function freightReceptionReady035(){
  const st=stops[S.job.to],q=S.job.reception035;
  return !!q?.requested&&q.entered&&freightReceptionTrack035(st,q.lane)&&playerRoute11.assigned&&
   playerRoute11.stationId===st.id&&Math.abs(playerRoute11.lane-q.lane)<.08&&
-  Math.abs(playerRouteLane11(playerFront4())-q.lane)<.14&&freightTrackClear035(st,q.lane);
+  Math.abs(playerRouteLane11(playerFront4())-q.lane)<.14&&
+  // Settlement releases the standing train from gameplay; it does not reserve
+  // another route. Only an overlapping train can obstruct the unloading berth.
+  freightTrackClear035(st,q.lane,expandedInterval14(playerRange4(),12));
 }
 function freightReceptionHUD035(){
  if(!freightJob035(S.job)||S.mode!=='running')return;
@@ -8654,11 +8812,17 @@ function trafficPortalFind037(bot,preferred){
  }
  return false;
 }
-function trainPose037(front,dir,loco,count,bot=null){
+function trainPose037(front,dir,loco,count,bot=null,emu=false){
  const result=[],single=loco==='ВЛ23';
  function add(offset,length,width,height){
   const z=front-dir*offset,x=bot?trackX(z)+laneAt4(bot,z):playerTrackX4(z),yaw=bot?routeYawForBot4(bot,z):playerTrackYaw4(z);
   result.push({x,y:trackHeight(z),z,length,width,height,ux:Math.sin(yaw),uz:Math.cos(yaw)});
+ }
+ // An ED4M does not share the locomotive-and-wagon shell: use the same
+ // centers and lengths as both render paths, including its rear cab.
+ if(emu){
+  for(const slot of emuConsist040({loco,count}))add(slot.dist,slot.lead?8.0:6.88,1.64,4.66);
+  return result
  }
  // Match the model placement centres and body widths; include short buffer/coupler extensions.
  add(8,8,1.64,4.62);if(!single)add(24,8,1.64,4.62);
