@@ -59,3 +59,7 @@ The mobile tests use separate browser sessions, not the live Telegram save. The 
 - Station platforms and train doorways now share their actual geometry, for both ordinary coaches and the all-stops ED4M.
 - Animated arrivals and departures through the doors, one counted passenger per crossing. The demand draw and progress persist when the train is saved or reloaded mid-stop.
 - Restored the original station-announcement voice. The lower-quality generated numbered announcements are disabled; the dispatcher channel is unchanged.
+
+## Beta 1.4.1
+
+- Reworked the ED4M body and cab silhouette from [prototype references](assets/ed4m-prototype-sources.md), with unchanged door coordinates and collision footprint.
