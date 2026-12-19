@@ -459,7 +459,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-3.0.0';
+const PERM_VL_ALPHA_BUILD='beta-3.0.1';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -4170,7 +4170,96 @@ function canClearOccupiedExit206(bot,t,owner){
  }
  return true
 }
-function botInterlockLimit4(bot,desired){desired=botLineSignalLimit127(bot,desired);const t=nearestThroatForBot4(bot);if(!t)return desired;const owner=routeInterlockOwner4(t.st.id,t.side);if(owner==null||owner===bot.id)return desired;if(canClearOccupiedExit206(bot,t,owner))return Math.min(desired,8.2);const stop=t.tc-bot.dir*78,gap=(stop-bot.z)*bot.dir;if(gap<=2)return 0;if(gap<320)return Math.min(desired,Math.sqrt(Math.max(0,gap-2)*.72));return desired}
+// Very short in-berth clearance of a reciprocal reservation. The moving
+// locomotive never enters the occupied exit throat. Signals and reservations
+// are not granted, released, or overridden here; the tail really leaves them.
+const reciprocalClearances301=new WeakMap();
+function separatedRoadFamily301(b){
+ const d=b.dir;if(d!==1&&d!==-1)return false;
+ for(const [id,lane] of [[b.departStation,b.departLane],[b.arriveStation,b.arriveLane],[b.previousStation036,b.previousLane036]]){
+  if(id==null&&lane==null)continue;
+  if(!stops[id]||stops[id].op||!Number.isFinite(lane)||!isLaneValidAtStation4(id,lane))return false;
+  // stationBlendOffset4 only fans outwards from these two running roads.
+  // Therefore the two path families never cross, including both throats.
+  if(d>0?lane>PLAYER_LANE4:lane<OPPOSITE_LANE4)return false;
+ }
+ return true;
+}
+function sweptStationRoadConflict301(bot,range,otherRange,otherLane){
+ const lo=Math.max(range[0],otherRange[0]),hi=Math.min(range[1],otherRange[1]);
+ if(lo>hi)return false;
+ const n=Math.max(1,Math.ceil((hi-lo)/2));
+ for(let k=0;k<=n;k++){
+  const z=lerp(lo,hi,k/n),a=laneAt4(bot,z),b=otherLane(z);
+  if(!Number.isFinite(a)||!Number.isFinite(b)||Math.abs(a-b)<4.45)return true;
+ }
+ return false;
+}
+function reciprocalClearanceDistance301(b,t,owner,prior){
+ if(!S.job||S.mode!=='running'||!t||t.side!==b.dir||b.departStation!==t.st.id||b.wait>0||
+    b.servicePlan040||passengerJob033(b)||!(b.speed>=0&&b.speed<=(prior?1.65:.18)))return 0;
+ if(owner==null||owner==='player'||owner===b.id||routeInterlockOwner4(t.st.id,t.side)!==owner||
+    routeInterlockOwner4(t.st.id,-t.side)!==b.id||
+    traffic4.commuterThroats040?.[throatKey4(t.st.id,t.side)]||
+    traffic4.commuterThroats040?.[throatKey4(t.st.id,-t.side)])return 0;
+ if(prior&&(prior.traffic!==traffic4||prior.job!==S.job||prior.station!==t.st.id||prior.side!==t.side||prior.owner!==owner))return 0;
+ const other=traffic4.bots.find(o=>o.id===owner&&!o.done);
+ if(!other||other.dir!==-b.dir||other.departStation!==t.st.id||other.serviceStop040!==t.st.id||
+    !other.servicePlan040||other.terminal040||other.departureArmed040||other.routeState!=='awaiting_slot'||
+    !(other.speed>=0&&other.speed<=.18)||!(other.readyVisual040<=(S.visualTime||0)))return 0;
+ const d=b.dir,far=t.tc,near=throatCenter4(t.st,-d),a=botRange4(b),c=botRange4(other),
+  tail=d>0?a[0]:a[1],target=near+d*62.10,gap=(target-tail)*d;
+ // Both locks must be caused by actual opposing tails, not merely by an
+ // approach reservation. Do not send either head into either set of points.
+ if(!(gap>.001&&gap<=12)||!(prior?(target-prior.tail)*d<=12:true)||
+    !overlaps4(a,[near-62,near+62])||!overlaps4(c,[far-62,far+62])||
+    (far-b.z)*d-gap<70||(near-other.z)*other.dir<70)return 0;
+ if(!separatedRoadFamily301(b)||!separatedRoadFamily301(other))return 0;
+ const ownEnd=b.z+gap*d,otherEnd=near+other.dir*(72+(c[1]-c[0])),
+  sweepA=[Math.min(a[0],ownEnd)-4,Math.max(a[1],ownEnd)+4],
+  sweepB=[Math.min(c[0],otherEnd)-4,Math.max(c[1],otherEnd)+4];
+ // The player's entire physical consist (and an eight-unit approach
+ // envelope) stays outside both protected road sweeps.
+ const player=expandedInterval14(playerRange4(),8);
+ if(sweptStationRoadConflict301(b,sweepA,player,playerRouteLane11)||
+    sweptStationRoadConflict301(other,sweepB,player,playerRouteLane11))return 0;
+ for(const third of traffic4.bots){
+  if(third===b||third===other||third.done)continue;
+  const r=expandedInterval14(botRange4(third),4+Math.min(24,Math.abs(third.speed||0)*1.5));
+  if(sweptStationRoadConflict301(b,sweepA,r,z=>laneAt4(third,z))||
+     sweptStationRoadConflict301(other,sweepB,r,z=>laneAt4(third,z)))return 0;
+ }
+ return gap;
+}
+function botInterlockLimit4(bot,desired){
+ desired=botLineSignalLimit127(bot,desired);
+ const prior=reciprocalClearances301.get(bot);if(prior)prior.limit=0;
+ const t=nearestThroatForBot4(bot);if(!t)return desired;
+ const owner=routeInterlockOwner4(t.st.id,t.side);
+ if(owner==null||owner===bot.id)return desired;
+ if(canClearOccupiedExit206(bot,t,owner))return Math.min(desired,8.2);
+ const stop=t.tc-bot.dir*78,gap=(stop-bot.z)*bot.dir;
+ // Only slow or stopped at the normal hold point. Never replace a red
+ // line limit or expand a train's regular movement authority.
+ if(desired>0&&gap<=2&&bot.speed<=(prior?1.65:.18)){
+  const clearance=reciprocalClearanceDistance301(bot,t,owner,prior);
+  if(clearance>0){
+   const r=botRange4(bot),p=prior||{traffic:traffic4,job:S.job,station:t.st.id,side:t.side,owner,tail:bot.dir>0?r[0]:r[1]};
+   p.limit=clearance;reciprocalClearances301.set(bot,p);
+   return Math.min(desired,1.6,Math.sqrt(1.15*clearance));
+  }
+ }
+ if(gap<=2)return 0;
+ if(gap<320)return Math.min(desired,Math.sqrt(Math.max(0,gap-2)*.72));
+ return desired;
+}
+function reciprocalClearanceStep301(b,speed,dt){
+ const p=reciprocalClearances301.get(b);if(!p)return speed;
+ if(!p.limit||p.traffic!==traffic4||p.job!==S.job){reciprocalClearances301.delete(b);return 0}
+ // The full envelope was validated in this same update, before any
+ // vehicle position changed. Clamp movement exactly to the tail target.
+ return Math.min(speed,1.6,p.limit/Math.max(1e-8,dt));
+}
 function botAuthorizedAtThroat4(bot,stationId,side){const owner=routeInterlockOwner4(stationId,side);return owner==null||owner===bot.id}
 // Shared station-signal geometry, used by the simulation, HUD and visible mast.
 function stationSignalDescriptor031(st,direction,kind,route='player'){
@@ -4367,7 +4456,7 @@ function updateTraffic(dt){if(!S.job)return;const key=`${S.job.from}:${S.job.to}
   if(b.dir>0&&botUsesLane4(b,PLAYER_LANE4)&&S.reverse>0){const pr=interval4(f,1,length4(S.job.count,S.loco)),br=botRange4(b),gap=pr[0]-br[1];if(gap>=0&&gap<320)desired=Math.min(desired,Math.sqrt(Math.max(0,gap-48)*1.02))}
   desired=botInterlockLimit4(b,desired);if(b.servicePlan040||b.yardStock045)desired=commuterObstacleLimit040(b,desired);
   desired=aiFullTrainLimit205(b,desired);
-  b.speed+=clamp(desired-b.speed,-.78*dt,.62*dt);b.speed=aiFullTrainStep205(b,Math.max(0,b.speed),dt);
+  b.speed+=clamp(desired-b.speed,-.78*dt,.62*dt);b.speed=reciprocalClearanceStep301(b,aiFullTrainStep205(b,Math.max(0,b.speed),dt),dt);
   b.z+=b.speed*dt*b.dir;if(b.servicePlan040)commuterMovement040(b);
   else if(b.stationDeparture300&&b.speed>.30&&(b.z-b.stationDeparture300.z)*b.dir>3){
    if(typeof recordStationMovement300==='function')recordStationMovement300(b,'departure',b.stationDeparture300.stationId);
