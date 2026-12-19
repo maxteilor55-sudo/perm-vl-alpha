@@ -17,3 +17,5 @@ This checkpoint is for the PERM–VL Telegram Mini App. Beta 3.0.3 is the baseli
 ## Pending high-priority investigation
 
 An infrequent long-haul halt on the westbound approach to Kukushtan was seen in one Beta 3.0.3 browser run of a Granite with 32 tank cars; another run of the same headline scenario completed as far as Perm II. Capture the precise seed and occupancy state and reproduce before attributing cause or claiming a fix. Keep hard red-signal/occupancy invariants. A separate morning report should distinguish published, tested but unreleased, and unresolved.
+
+A second recorded baseline stall was on the same broad westbound job near Mulyanka (seed 282229748, 30.668990858 km), with obstacle No. 4237 and a green ordinary block. Do not clear the obstacle signal merely because the ordinary mast is green: verify physical sweep, path clearance and holder progress.

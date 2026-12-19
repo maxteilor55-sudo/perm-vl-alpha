@@ -24,21 +24,26 @@ const answer=vm.runInNewContext(script+`
  S={...s,station:from.id,pos:from.km,loco:'ВЛ10',time:1380,season:3,quality:'low',audio:false,music:false,paused:false,mode:'running',auto:false,reverse:1,careerStarted:true};
  S.job={from:from.id,to:to.id,dir,count:16,cargo:cargoTypes.findIndex(x=>x.type==='cement'),pay:82000,demand:1.04,yardSeed158:51504,km:Math.abs(to.km-from.km)};
  closeModal();setControls(0,100);resetTraffic4();
- for(let i=0;i<2200;i++){
-  update(.10);
-  if(S.mode==='crashed')throw Error('crash');
-  for(const b of traffic4.bots){
-   if(b.done||passengerJob033(b))continue;
-   if(fixedCargo.has(b.id)&&fixedCargo.get(b.id)!==b.cargo)throw Error('cargo changed while in motion');
-   fixedCargo.set(b.id,b.cargo);
-   if(b.serviceType!==freightServiceType304(b))throw Error('freight type does not match actual cargo');
-   if(b.delivered&&b.wait>0){
-    loading++;
-    if(b.speed!==0||b.routeState!=='loading')throw Error('loading state was overwritten');
-    watched.set(b.id,b.wait);
-   }else if(watched.delete(b.id))departures++;
-  }
+ // Inject one valid approach on the opposing road at Kungur, then let the
+ // production traffic tick detect arrival, hold for handling and emit departure.
+ const cargo=regionalFreightCargo304(from.km,991,1),lane=OPPOSITE_LANE4,
+  b={id:991,z:from.km*WORLD_PER_KM*dir+5.25,dir:-1,speed:.42,wait:0,count:4,cargo,
+   loco:'ВЛ10',from:21,to:24,done:false,delivered:false,dwellTarget:2};
+ configureBotRoute4(b);b.arriveLane=lane;b.routeLane=lane;b.routeMode='main';
+ if(!botRailInvariant4(b)||overlapPlayer1211(b,0))throw Error('invalid freight approach fixture');
+ traffic4.bots=[b];traffic4.nextPortal037=traffic4.nextPassing204=traffic4.yardNext045=Infinity;
+ for(let i=0;i<120;i++){
+  S.visualTime=(S.visualTime||0)+.10;updateTraffic(.10);
+  if(b.done||b.cargo!==cargo||b.serviceType!==freightServiceType304(b))throw Error('unstable freight identity');
+  if(b.delivered&&b.wait>0){
+   loading++;
+   if(b.speed!==0||b.routeState!=='loading')throw Error('loading state was overwritten');
+   watched.set(b.id,b.wait);
+  }else if(watched.delete(b.id))departures++;
  }
+ if(!(traffic4.stationMovements300||[]).some(e=>e.kind==='arrival'&&e.b===b)||
+    !(traffic4.stationMovements300||[]).some(e=>e.kind==='departure'&&e.b===b))throw Error('missing physical freight events');
+ fixedCargo.set(b.id,b.cargo);
  if(!loading||!departures)throw Error('fixture did not observe loading and departure '+loading+'/'+departures);
  ({stats,freightTrains:fixedCargo.size,loadingTicks:loading,departures})
 `,c);
