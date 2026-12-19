@@ -459,7 +459,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-2.0.1';
+const PERM_VL_ALPHA_BUILD='beta-2.0.2';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -3090,7 +3090,7 @@ function emuDoorOffsets061(kind,lead){
  const cab=kind==='head'||kind==='rear',h=lead?7.83:6.73;
  return [-h+1.60,h-(cab?3.35:1.60)]
 }
-function playerDoorMatches150(st,front=playerFront4(),allowFixtures=false){
+function playerDoorMatches150(st,front=playerFront4(),allowFixtures=false,routeLane203=null){
  const j=S.job;
  if(!st||!passengerJob033(j))return [];
  const s=j.dir||1,center=st.km*WORLD_PER_KM*s;
@@ -3100,7 +3100,8 @@ function playerDoorMatches150(st,front=playerFront4(),allowFixtures=false){
  for(let slot=0;slot<slots.length;slot++){
   const p=slots[slot],z=front-p.dist;
   if(Math.abs(z-center)>175)continue;
-  const x=playerTrackX4(z),y=trackHeight(z),yaw=playerTrackYaw4(z)+(p.flip||0),cs=Math.cos(yaw),sn=Math.sin(yaw),
+  const laneX=q=>trackX(q)+stationBlendOffset4(q,center,routeLane203,st.id,s);
+  const x=routeLane203==null?playerTrackX4(z):laneX(z),y=trackHeight(z),yaw=(routeLane203==null?playerTrackYaw4(z):Math.atan2(laneX(z+2)-laneX(z-2),4))+(p.flip||0),cs=Math.cos(yaw),sn=Math.sin(yaw),
    coords=emu?emuDoorOffsets061(p.kind,p.lead):[-5.39,5.39],doorBound=emu?1.60:1.55,threshold=emu?1.56:1.60;
   for(let index=0;index<coords.length;index++)for(const side of[-1,1]){
    const zz=coords[index],dx=side*cs,dz=-side*sn,wx=x+side*doorBound*cs+zz*sn,wz=z-side*doorBound*sn+zz*cs,wy=y+threshold;
@@ -3538,7 +3539,12 @@ function draw(){if(camera3D.mode===COACH_CAM074&&!coachCameraOffered074()){camer
  const dir=S.job?.dir||1,front=S.pos*WORLD_PER_KM*dir;if(sceneryRefreshNeeded146(front,dir)){refreshScenery4(front,dir)}
  const solar=railSolar032(S.time,S.season,S.pos,dir),day=solar.day,sky=skyColor4(day,solar.twilight),view=cameraView3D(front,renderAspect);lastMatrix3D=view.matrix;wagonEyeZ052=front+view.eye[2];beginTrainBudget065(front,view);trainView065.routeDir071=dir;trainView065.sunNight071=solar.elevation< -2;
  const worldPost=prepareWorldEdges164(gl,w,h);
- gl.useProgram(program3D);gl.uniform1f(loc3D.uCoachNight151,trainView065.sunNight071?1:0);gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(loc3D.uMatrix,false,view.matrix);gl.uniform3fv(loc3D.uOrigin,[0,0,front]);gl.uniform3fv(loc3D.uSky,sky);gl.uniform3fv(loc3D.uEye,view.eye);const lamp=playerHeadlightOrigin1212(front),lighting=applyDynamicLights155(front),cover=cloudCover4(),fog=weatherFog();gl.uniform3fv(loc3D.uLamp,lamp);gl.uniform1f(loc3D.uDay,day);gl.uniform4f(loc3D.uSun,...solar.vector,cover);gl.uniform1f(loc3D.uTwilight,solar.twilight);gl.uniform1f(loc3D.uFog,fog);gl.uniform3fv(loc3D.uTranslate,[0,0,0]);gl.uniform2fv(loc3D.uRotation,[1,0]);drawOpaqueScenery201(front,dir,view,solar,sky,{lamp,cover,fog,...lighting});drawPlatformPeople334(front,dir);renderTrain3D(front);renderPlayerBoarding061(front);renderTraffic3D(front,dir);drawTrainCouplers070(front);flushTrainBudget065();renderCrossings125(front,dir);renderTrainLights11(front);if(!sceneryChunkClose4(sceneryActive4,front,dir))renderAIRailGuarantee1212(front);renderDieselSmoke1212(front);renderWeatherParticles11(front);drawDriverCab148(front,view,solar);drawLivingSky334(view,sky,solar);drawCoachGlass074();drawCoachInterior074(front,view);
+ gl.useProgram(program3D);gl.uniform1f(loc3D.uCoachNight151,trainView065.sunNight071?1:0);gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(loc3D.uMatrix,false,view.matrix);gl.uniform3fv(loc3D.uOrigin,[0,0,front]);gl.uniform3fv(loc3D.uSky,sky);gl.uniform3fv(loc3D.uEye,view.eye);const lamp=playerHeadlightOrigin1212(front),lighting=applyDynamicLights155(front),cover=cloudCover4(),fog=weatherFog();gl.uniform3fv(loc3D.uLamp,lamp);gl.uniform1f(loc3D.uDay,day);gl.uniform4f(loc3D.uSun,...solar.vector,cover);gl.uniform1f(loc3D.uTwilight,solar.twilight);gl.uniform1f(loc3D.uFog,fog);gl.uniform3fv(loc3D.uTranslate,[0,0,0]);gl.uniform2fv(loc3D.uRotation,[1,0]);
+ // Near opaque interior surfaces already occlude most pixels from these
+ // views. Draw exactly the same geometry first so the world uses early-Z.
+ const coachPose202=coachPose074(front);
+ drawDriverCab148(front,view,solar);drawCoachOpaque202(coachPose202);
+ drawOpaqueScenery201(front,dir,view,solar,sky,{lamp,cover,fog,...lighting});drawPlatformPeople334(front,dir);renderTrain3D(front);renderPlayerBoarding061(front);renderTraffic3D(front,dir);drawTrainCouplers070(front);flushTrainBudget065();renderCrossings125(front,dir);renderTrainLights11(front);if(!sceneryChunkClose4(sceneryActive4,front,dir))renderAIRailGuarantee1212(front);renderDieselSmoke1212(front);renderWeatherParticles11(front);drawLivingSky334(view,sky,solar);drawCoachGlass074();drawCoachInterior074(coachPose202,front,view);
  if(worldPost)finishWorldEdges164(gl,w,h);
  updateWorldLabels3D(front,dir,view.matrix);$('cabOverlay').hidden=camera3D.mode!==2;
 }
@@ -3746,8 +3752,8 @@ function drawCoachSign074(p,front,view){
   gl.drawArrays(gl.TRIANGLES,0,12);
  }finally{gl.disableVertexAttribArray(s.p);gl.disableVertexAttribArray(s.uv);gl.useProgram(program3D)}
 }
-function drawCoachInterior074(front,view){
- const p=coachPose074(front);if(!p)return;
+function drawCoachOpaque202(p){
+ if(!p)return;
  const gl=GL,low=S.quality==='low',k=Number(low);
  coachRoom074??=[];
  if(!coachRoom074[k]){
@@ -3760,6 +3766,9 @@ function drawCoachInterior074(front,view){
  gl.uniform3f(loc3D.uTranslate,p.x,p.y,p.z);gl.uniform2f(loc3D.uRotation,p.cs,p.sn);
  try{renderMesh3D(buffer,mesh)}
  finally{gl.uniform1f(loc3D.uCoachLight074,0);gl.uniform3f(loc3D.uTranslate,0,0,0);gl.uniform2f(loc3D.uRotation,1,0)}
+}
+function drawCoachInterior074(p,front,view){
+ if(!p)return;
  drawCoachSign074(p,front,view);
  const label=$('coachCameraStatus074'),info=coachInfo074(),s=info.label+': '+info.name;
  if(label&&label.textContent!==s)label.textContent=s;
@@ -4210,7 +4219,7 @@ function enforceTrafficSeparation4(minGap=26){
  }
 }
 
-function updateTraffic(dt){if(!S.job)return;const key=`${S.job.from}:${S.job.to}:${S.completed}`;if(traffic4.key!==key)resetTraffic4();refreshInterlocks4();const f=playerFront4();for(const b of traffic4.bots){if(b.done)continue;const correctBase=baseLaneForDir4(b.dir);if(!botRailInvariant4(b)){if(!botMayRelocate036(b)){b.speed=0;b.routeState='signal_wait';continue}const dep=stops[b.departStation]||stops[b.from];if(dep&&!dep.op){const snapLane=stationSpawnLane125(dep,b.dir,b.id+traffic4.incidents+3),snapZ=safeStationBotPosition125(dep,b.dir,b.id+traffic4.incidents+5,b.count,b.loco);b.departLane=snapLane;b.routeLane=snapLane;b.speed=0;b.wait=Math.max(b.wait||0,18);b.routeState='parked';if(Number.isFinite(snapZ)){const oldZ=b.z;b.z=snapZ;if(trafficPortalAllowed037(b)){traffic4.incidents++;continue}b.z=oldZ}}b.done=true;traffic4.incidents++;continue;}if((b.dir>0&&correctBase!==PLAYER_LANE4)||(b.dir<0&&correctBase!==OPPOSITE_LANE4)){b.done=true;traffic4.incidents++;continue}if(b.routeMode==='siding'){const expected=stationSideLane4(b.dir,b.id,b.routeStation);if((b.dir>0&&expected>=PLAYER_LANE4)||(b.dir<0&&expected<=OPPOSITE_LANE4)){b.routeMode='main';b.routeLane=correctBase;traffic4.incidents++}}
+function updateTraffic(dt){if(!S.job)return;const key=`${S.job.from}:${S.job.to}:${S.completed}`;if(traffic4.key!==key)resetTraffic4();if((S.visualTime||0)>=(traffic4.nextPassing204||0)){traffic4.nextPassing204=(S.visualTime||0)+.35;offerIncomingPassing204()}refreshInterlocks4();const f=playerFront4();for(const b of traffic4.bots){if(b.done)continue;const correctBase=baseLaneForDir4(b.dir);if(!botRailInvariant4(b)){if(!botMayRelocate036(b)){b.speed=0;b.routeState='signal_wait';continue}const dep=stops[b.departStation]||stops[b.from];if(dep&&!dep.op){const snapLane=stationSpawnLane125(dep,b.dir,b.id+traffic4.incidents+3),snapZ=safeStationBotPosition125(dep,b.dir,b.id+traffic4.incidents+5,b.count,b.loco);b.departLane=snapLane;b.routeLane=snapLane;b.speed=0;b.wait=Math.max(b.wait||0,18);b.routeState='parked';if(Number.isFinite(snapZ)){const oldZ=b.z;b.z=snapZ;if(trafficPortalAllowed037(b)){traffic4.incidents++;continue}b.z=oldZ}}b.done=true;traffic4.incidents++;continue;}if((b.dir>0&&correctBase!==PLAYER_LANE4)||(b.dir<0&&correctBase!==OPPOSITE_LANE4)){b.done=true;traffic4.incidents++;continue}if(b.routeMode==='siding'){const expected=stationSideLane4(b.dir,b.id,b.routeStation);if((b.dir>0&&expected>=PLAYER_LANE4)||(b.dir<0&&expected<=OPPOSITE_LANE4)){b.routeMode='main';b.routeLane=correctBase;traffic4.incidents++}}
   if(yardDepartureHold045(b))continue;
   if(b.servicePlan040){if(trafficDistance037(b,f)>AI_VIEW4+TRAFFIC_DESPAWN_PAD037){b.done=true;continue}if(holdCommuter040(b))continue;}
   if(b.wait>0){const stopping=passengerJob033(b)&&b.delivered;b.routeState=stopping?'passenger_stop':'parked';b.wait=Math.max(0,b.wait-dt);if(b.wait<=0){b.routeState='departing';if(b.finishedPassengerLine033)b.done=true;b.delivered=false}continue}
@@ -6954,6 +6963,22 @@ function indexScenery159(packed,batch=60000){
  }
  return out;
 }
+// Three tightly packed WebGL attribute streams in one buffer: no padding per
+// vertex. Keep identical float/normal/color bit patterns and index order.
+function planarScenery202(part){
+ const n=part.unique,normal=n*12,color=(normal+n*3+1)&~1;
+ const bytes=new Uint8Array(color+n*6),from=part.vertex;
+ const src32=new Uint32Array(from.buffer,from.byteOffset,from.byteLength/4),
+  xyz=new Uint32Array(bytes.buffer,0,n*3),
+  src16=new Uint16Array(from.buffer,from.byteOffset,from.byteLength/2),
+  rgb16=new Uint16Array(bytes.buffer,color,n*3);
+ for(let i=0,xyzAt=0,p=0,k=0,j=0;i<n;i++,xyzAt+=3,p+=6,k+=24,j+=12){
+  xyz[xyzAt]=src32[p];xyz[xyzAt+1]=src32[p+1];xyz[xyzAt+2]=src32[p+2];
+  const no=normal+xyzAt;bytes[no]=from[k+12];bytes[no+1]=from[k+13];bytes[no+2]=from[k+14];
+  rgb16[xyzAt]=src16[j+8];rgb16[xyzAt+1]=src16[j+9];rgb16[xyzAt+2]=src16[j+10];
+ }
+ return {...part,vertex:bytes,layout:{normal,color}};
+}
 function sceneryMetaMatches4(s,dir){
  return !!s&&s.season===S.season&&s.dir===dir&&s.target===S.job?.to&&s.quality===S.quality;
 }
@@ -6985,28 +7010,35 @@ function drainScenery4(front,dir){
  if(!sceneryChunkClose4(next,front,dir)){
   retireScenery4(next);sceneryPending4=null;lastRenderSignature='';return;
  }
- const source=next.parts[next.index];if(!source)return;
- let part=next.sections[next.index];
- if(!part){
-  const buffer=gl.createBuffer(),elements=gl.createBuffer();
-  if(!buffer||!elements)throw Error('Не удалось создать буфер пейзажа');
-  part=next.sections[next.index]={buffer,elements,count:source.count,unique:source.unique};
-  gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,source.vertex.byteLength,gl.STATIC_DRAW);
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,elements);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,source.indices.byteLength,gl.STATIC_DRAW);
- }
  let budget=MOBILE_4?Math.floor(sceneryFrameBytes4*.54/24)*24:sceneryFrameBytes4,uploaded=0;
- if(next.vertexAt<source.vertex.byteLength){
-  const end=Math.min(source.vertex.byteLength,next.vertexAt+budget);
-  gl.bindBuffer(gl.ARRAY_BUFFER,part.buffer);gl.bufferSubData(gl.ARRAY_BUFFER,next.vertexAt,source.vertex.subarray(next.vertexAt,end));
-  uploaded=end-next.vertexAt;next.vertexAt=end;budget-=uploaded;
- }
- if(budget>=2&&next.vertexAt===source.vertex.byteLength&&next.indexAt<source.indices.length){
-  const end=Math.min(source.indices.length,next.indexAt+Math.floor(budget/2));
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,part.elements);gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER,next.indexAt*2,source.indices.subarray(next.indexAt,end));
-  uploaded+=(end-next.indexAt)*2;next.indexAt=end;
+ const stopAt=performance.now()+1.8;
+ // Let a small final slice share its frame with the next part, never exceeding
+ // the old byte budget or opening more than two allocations in one frame.
+ for(let partBudget=0;partBudget<2&&budget>=2&&next.index<next.parts.length;partBudget++){
+  const source=next.parts[next.index];if(!source)break;
+  let part=next.sections[next.index];
+  if(!part){
+   const buffer=gl.createBuffer(),elements=gl.createBuffer();
+   if(!buffer||!elements)throw Error('Не удалось создать буфер пейзажа');
+   part=next.sections[next.index]={buffer,elements,count:source.count,unique:source.unique,layout:source.layout};
+   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,source.vertex.byteLength,gl.STATIC_DRAW);
+   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,elements);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,source.indices.byteLength,gl.STATIC_DRAW);
+  }
+  if(next.vertexAt<source.vertex.byteLength){
+   const end=Math.min(source.vertex.byteLength,next.vertexAt+budget),bytes=end-next.vertexAt;
+   gl.bindBuffer(gl.ARRAY_BUFFER,part.buffer);gl.bufferSubData(gl.ARRAY_BUFFER,next.vertexAt,source.vertex.subarray(next.vertexAt,end));
+   uploaded+=bytes;next.vertexAt=end;budget-=bytes;
+  }
+  if(budget>=2&&next.vertexAt===source.vertex.byteLength&&next.indexAt<source.indices.length){
+   const end=Math.min(source.indices.length,next.indexAt+Math.floor(budget/2)),bytes=(end-next.indexAt)*2;
+   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,part.elements);gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER,next.indexAt*2,source.indices.subarray(next.indexAt,end));
+   uploaded+=bytes;next.indexAt=end;budget-=bytes;
+  }
+  if(next.indexAt!==source.indices.length)break;
+  next.parts[next.index]=null;next.index++;next.vertexAt=0;next.indexAt=0;
+  if(performance.now()>=stopAt)break;
  }
  if(uploaded){next.bytesDone+=uploaded;sceneryUploadFrames4++;sceneryUploadMaxBytes4=Math.max(sceneryUploadMaxBytes4,uploaded)}
- if(next.indexAt===source.indices.length){next.parts[next.index]=null;next.index++;next.vertexAt=0;next.indexAt=0;}
  if(next.index===next.parts.length){
   const current=sceneryActive4;
   sceneryActive4={cell:next.cell,season:next.season,dir:next.dir,target:next.target,quality:next.quality,sections:next.sections,tiles:next.tiles,platforms:next.platforms||[]};
@@ -7022,9 +7054,10 @@ function drawSceneryStream4(front,dir,matrix,loc=loc3D){
  gl.enableVertexAttribArray(loc.aPosition);gl.enableVertexAttribArray(loc.aNormal);gl.enableVertexAttribArray(loc.aColor);
  function bind(part){
   gl.bindBuffer(gl.ARRAY_BUFFER,part.buffer);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,part.elements);
-  gl.vertexAttribPointer(loc.aPosition,3,gl.FLOAT,false,sceneryStride4,0);
-  gl.vertexAttribPointer(loc.aNormal,3,gl.BYTE,true,sceneryStride4,12);
-  gl.vertexAttribPointer(loc.aColor,3,gl.UNSIGNED_SHORT,true,sceneryStride4,16);
+  const layout=part.layout,stride=layout?0:sceneryStride4;
+  gl.vertexAttribPointer(loc.aPosition,3,gl.FLOAT,false,stride,0);
+  gl.vertexAttribPointer(loc.aNormal,3,gl.BYTE,true,stride,layout?.normal??12);
+  gl.vertexAttribPointer(loc.aColor,3,gl.UNSIGNED_SHORT,true,stride,layout?.color??16);
  }
  if(!matrix||!s.tiles?.length){for(const part of s.sections){bind(part);gl.drawElements(gl.TRIANGLES,part.count,gl.UNSIGNED_SHORT,0)}}
  else{
@@ -7103,14 +7136,14 @@ function drawOpaqueScenery201(front,dir,view,solar,sky,lighting){
 
 function sceneryWorkerSource4(){return `const clamp=${clamp.toString()},lerp=${lerp.toString()},rnd=${rnd.toString()};
 const V3={sub:${V3.sub.toString()},cross:${V3.cross.toString()},dot:${V3.dot.toString()},norm:${V3.norm.toString()}};
-const colorCache={};${rgb.toString()}${mixColor.toString()}${Mesh3D.toString()}${sceneryTilePlan147.toString()}${packScenery4.toString()}${indexScenery159.toString()}
+const colorCache={};${rgb.toString()}${mixColor.toString()}${Mesh3D.toString()}${sceneryTilePlan147.toString()}${packScenery4.toString()}${indexScenery159.toString()}${planarScenery202.toString()}
 const season3D=${JSON.stringify(season3D)},stops=${JSON.stringify(stops)},stationMeta4=${JSON.stringify(stationMeta4)},towns4=${JSON.stringify(towns4)},routeFeatures4=${JSON.stringify(routeFeatures4)},WORLD_PER_KM=${WORLD_PER_KM},STOP_ZONE=${STOP_ZONE},MAIN_TRACK_RIGHT=${MAIN_TRACK_RIGHT},TRACK_SPACING4=${TRACK_SPACING4},PLAYER_LANE4=${PLAYER_LANE4},OPPOSITE_LANE4=${OPPOSITE_LANE4},PERM2_PLAYER_MAIN4=${PERM2_PLAYER_MAIN4},PERM2_OPPOSITE_MAIN4=${PERM2_OPPOSITE_MAIN4},PERM2_EAST_LANES4=${JSON.stringify(PERM2_EAST_LANES4)},PERM2_WEST_LANES4=${JSON.stringify(PERM2_WEST_LANES4)},routeProfile4=${JSON.stringify(routeProfile4)},routeProfileTangents031=${JSON.stringify(routeProfileTangents031)};
 let S={},traffic4={junction:null},playerRoute11={stationId:-1,lane:null},envCell=null,envSeason=-1,envDirection=0,envTarget=null;const environment3D=new Mesh3D(1200000);
 ${routeElevationSample031.toString()}${routeElevationM4.toString()}${trackHeight.toString()}const routeAlignment4=${JSON.stringify(routeAlignment4)};${routeAlignmentSample4.toString()}${trackX.toString()}${trackYaw.toString()}${paintedTrackDistance034.toString()}${drawTrackMarker034.toString()}${drawRouteMarkers034.toString()}const stationYardKinds039=${JSON.stringify(stationYardKinds039)},stationYardRefs039=${JSON.stringify(stationYardRefs039)},stationYardCache039=new Map(),stationTerrainCache039=new Map();${yardProfile039.toString()}${throatProfile039.toString()}${fanLevel039.toString()}const extraServiceSpurs054=${JSON.stringify(extraServiceSpurs054)};${serviceSpurs039.toString()}${spurOffset039.toString()}${railFinish152.toString()}${railRibbon143.toString()}${railCrossSection152.toString()}${trackTie152.toString()}${trackBed152.toString()}${drawMainRail152.toString()}${drawServiceSpurs039.toString()}${stationTerrainBands039.toString()}${yardTerrainGrid039.toString()}${terrainPoint040.toString()}${terrainNearColor040.toString()}${terrainFarColor040.toString()}${terrainTile040.toString()}${terrainFineEdge040.toString()}${terrainOuterTicks040.toString()}${drawTerrainWindow040.toString()}const stationTurnoutCache034=new Map();${stationTurnoutPlan034.toString()}${stationTurnoutEase034.toString()}${stationBlendOffset4.toString()}${stationTurnoutShared034.toString()}${stationYaw034.toString()}${perm2MainLaneAtZ4.toString()}${playerRouteLane11.toString()}${playerTrackX4.toString()}${oppositeTrackX4.toString()}const PERM2_KEEP_OUT_MIN4=${PERM2_KEEP_OUT_MIN4},PERM2_KEEP_OUT_MAX4=${PERM2_KEEP_OUT_MAX4};${perm2LaneClear4.toString()}${physicalPlayerMainX1213.toString()}const mainTrackXForLane4=${mainTrackXForLane4.toString()};${mainTrackYawForLane4.toString()}${playerTrackYaw4.toString()}${terrainHeight.toString()}
 ${routeZone4.toString()}${stationMetaFor4.toString()}const baseTree4=${baseTree4.toString()};const tree3D=${tree3D.toString()};${bush3D.toString()}${roadsideHouse4.toString()}${buildingFoot040.toString()}${townBuilding4.toString()}${stationGreenery032.toString()}${stationTrackCount4.toString()}${stationYardLength4.toString()}${stationYardHalf4.toString()}${stationOffsets4.toString()}${stationOffsetsFor4.toString()}${drawStationYardTrack4.toString()}${drawTurnoutDetails4.toString()}${platformLayout041.toString()}${stationPlatformPeople032.toString()}${clearanceRails034.toString()}${clearanceRanges034.toString()}${clearancePlace034.toString()}${clearanceAxis034.toString()}const paxSlabCache061=new Map();${makePaxSlab061.toString()}${playerBerth150.toString()}${paxDeckY150.toString()}${paxDeckX150.toString()}${clearancePlatformPlan061.toString()}${makeHaltSlabs061.toString()}${paxSlabs061.toString()}${platformDeck145.toString()}${drawPaxSlabs061.toString()}${permForecourt144.toString()}${stationBuilding4.toString()}${stationPortal4.toString()}${drawStationWire4.toString()}
 ${permCityLot071.toString()}${cityGroundQuad071.toString()}${cityGround071.toString()}${cityRibbon071.toString()}${permCityBuilding071.toString()}${drawPermCity071.toString()}${drawMeadowClusters071.toString()}${drawForestDrifts071.toString()}${footbridge11.toString()};const stationFloodlights11=${stationFloodlights11.toString()};${stationExtras11.toString()}${car11.toString()}${crossingGround122.toString()}${crossingFlatPoint122.toString()}${crossingProfile122.toString()}${crossingDeckY122.toString()}${crossingRoadPoint122.toString()}${crossingRibbon122.toString()}${nearCrossingRoad122.toString()}const crossings11=${JSON.stringify(crossings11)};${crossing11.toString()}${drawWaysideDetails152.toString()}const baseBuildEnvironment10=${baseBuildEnvironment10.toString()};const buildEnvironment3D=${buildEnvironment3D.toString()};
 onmessage=function(e){const q=e.data;S=q.state;buildEnvironment3D(q.front,q.dir);
-const bins=sceneryTilePlan147(environment3D),parts=indexScenery159(packScenery4(environment3D,bins),${sceneryBatchVertices4});
+const bins=sceneryTilePlan147(environment3D),parts=indexScenery159(packScenery4(environment3D,bins),${sceneryBatchVertices4}).map(planarScenery202);
 postMessage({parts,tiles:bins.tiles.map(({first,count,b})=>({first,count,b})),cell:envCell,season:envSeason,dir:envDirection,target:envTarget,quality:S.quality,platforms:environment3D.platforms334||[]},parts.flatMap(p=>[p.vertex.buffer,p.indices.buffer]))};`}
 
 function startSceneryWorker4(){
@@ -7194,7 +7227,72 @@ const addStationBotBase12=addStationBot4;addStationBot4=function(stationId,dir,w
 const configureBotRouteBase12=configureBotRoute4;configureBotRoute4=function(bot){configureBotRouteBase12(bot);decorateBot12(bot,bot.to||0);if(bot.routeMode==='siding')bot.routeState=bot.wait>0?'parked':'route_set';return bot};
 function stationPlayerLanes12(st){if(!st||st.op)return[];const offs=stationOffsetsFor4(st.id),main=st.id===0?PERM2_PLAYER_MAIN4:PLAYER_LANE4;const same=offs.filter(x=>x<=main+.15);same.sort((a,b)=>Math.abs(a-main)-Math.abs(b-main));return same}
 function approachingBotOnLane12(st,lane){const center=st.km*WORLD_PER_KM*(S.job?.dir||1),half=stationYardLength4(st.id)+260;return traffic4.bots.some(b=>!b.done&&Math.abs(b.z-center)<half&&Math.abs(laneAt4(b,b.z)-lane)<1.65&&(b.wait>0||b.speed<5.2||Math.abs(b.z-center)<stationYardLength4(st.id)*.75))}
-function choosePlayerRoute12(st){const lanes=stationPlayerLanes12(st),main=st.id===0?PERM2_PLAYER_MAIN4:PLAYER_LANE4,meta=stationMetaFor4(st.id),seed=(traffic4.seed||1)+st.id*991+(S.completed||0)*79;const occupied=lanes.filter(l=>routeLaneOccupied11(st,l)||approachingBotOnLane12(st,l));const mainBlocked=occupied.some(l=>Math.abs(l-main)<.2),free=lanes.filter(l=>!occupied.some(o=>Math.abs(o-l)<.2));let lane=main,reason='главный путь свободен';if(mainBlocked&&free.length){const bypass=free.filter(l=>Math.abs(l-main)>.2);lane=(bypass.length?bypass:free)[Math.floor(rnd(seed+17)*(bypass.length?bypass.length:free.length))%(bypass.length?bypass.length:free.length)];reason='основной путь занят — обгон/пропуск'}else if(mainBlocked&&!free.length){lane=main;reason='маршрут занят — ожидать входной'}else if(meta.tracks>=7&&free.length>1&&rnd(seed+31)>.72){const side=free.filter(l=>Math.abs(l-main)>.2);if(side.length){lane=side[Math.floor(rnd(seed+41)*side.length)%side.length];reason='диспетчерский пропуск по боковому пути'}}return{lane,trackNo:routeTrackNumber11(st,lane),reason,mainBlocked,freeCount:free.length}}
+// A route inside a yard is immutable. Look beyond the leading vehicle before assigning one.
+const passingBerths203=new Map();
+function passingBerth203(st,lane){
+ const j=S.job,dir=j.dir,center=st.km*WORLD_PER_KM*dir,key=[st.id,lane,dir,S.loco,j.count,localPax044(j),passengerJob033(j)].join(':');
+ if(passingBerths203.has(key))return passingBerths203.get(key);
+ const local=passengerJob033(j),front=local?localGoal044(st)*WORLD_PER_KM*dir:center+25;
+ const tail=front-length4(j.count,S.loco),half=stationYardLength4(st.id);
+ let ok=tail>center-half+144&&front<center+half-144;
+ if(ok&&local){
+  const ds=playerDoorMatches150(st,front,false,lane);
+  const slots=localPax044(j)?emuConsist040({loco:S.loco,count:j.count}).length:j.count;
+  ok=[-1,1].some(side=>new Set(ds.filter(d=>d.physicalSide===side).map(d=>d.slot)).size>=slots);
+ }
+ if(passingBerths203.size>320)passingBerths203.clear();
+ passingBerths203.set(key,ok);return ok
+}
+function passingRoadOccupied203(st,lane,except=null){
+ const dir=S.job.dir,center=st.km*WORLD_PER_KM*dir,half=stationYardLength4(st.id),a=center-half+90,b=center+half-90;
+ for(const bot of traffic4.bots){
+  if(bot===except||bot.done)continue;
+  const r=botRange4(bot),lo=Math.max(a,r[0]),hi=Math.min(b,r[1]);
+  if(lo<=hi){
+   const n=Math.max(1,Math.ceil((hi-lo)/9));
+   for(let i=0;i<=n;i++){const z=lerp(lo,hi,i/n);if(Math.abs(laneAt4(bot,z)-stationBlendOffset4(z,center,lane,st.id,dir))<3.35)return true}
+  }
+  const away=(center-bot.z)*bot.dir;
+  if(bot.arriveStation===st.id&&away>=0&&away<half+1050&&Number.isFinite(bot.arriveLane)&&Math.abs(lane-bot.arriveLane)<3.35)return true
+ }
+ return false
+}
+// Assign a different berth only before the incoming bot has any entry authority.
+function offerIncomingPassing204(){
+ const st=stops[playerRoute11.stationId],reserved=playerRoute11.lane;
+ if(!st||st.op||reserved==null||!playerRoutePinned036(st))return;
+ const geo=S.job.dir,center=st.km*WORLD_PER_KM*geo,half=stationYardLength4(st.id);
+ for(const b of traffic4.bots){
+  if(b.done||b.wait>0||b.arriveStation!==st.id||b.to!==st.id||b.departStation===st.id||b.departureArmed040||
+    !Number.isFinite(b.arriveLane)||Math.abs(b.arriveLane-reserved)>=3.35)continue;
+  const ahead=(center-b.z)*b.dir,entrySide=-b.dir;
+  // Until this point both potential routes have the same physical running line.
+  // Never consume an unverified immediately approaching or already-reserved turnout.
+  if(ahead<half+105||ahead>half+900||routeInterlockOwner4(st.id,entrySide)===b.id||
+      traffic4.commuterThroats040?.[throatKey4(st.id,entrySide)]?.id===b.id)continue;
+  const finalRange=interval4(center,b.dir,length4(b.count,b.loco));
+  const left=throatCenter4(st,-1)+68,right=throatCenter4(st,1)-68;
+  if(finalRange[0]<left||finalRange[1]>right)continue;
+  const main=b.dir>0?(st.id===0?PERM2_PLAYER_MAIN4:PLAYER_LANE4):(st.id===0?PERM2_OPPOSITE_MAIN4:OPPOSITE_LANE4);
+  const routes=stationOffsetsFor4(st.id).filter(l=>Math.abs(l-reserved)>=3.35&&(l-main)*b.dir<=.15);
+  routes.sort((a,b)=>Math.abs(a-main)-Math.abs(b-main));
+  const rail=(lane,z)=>stationBlendOffset4(z,center,lane,st.id,geo);
+  for(const lane of routes){
+   if(passingRoadOccupied203(st,lane,b))continue;
+   const zs=Array.from({length:13},(_,i)=>lerp(finalRange[0],finalRange[1],i/12));
+   if(zs.some(z=>Math.abs(rail(lane,z)-rail(reserved,z))<3.35))continue;
+   if(passengerJob033(b)){
+    const slabs=paxSlabs061(st,geo);
+    if(!zs.slice(2,-2).some(z=>slabs.some(p=>Math.abs(z-p.z)<p.length*.44&&
+        Math.abs(Math.abs(trackX(z)+rail(lane,z)-paxDeckX150(p,z))-p.width*.5-2.16)<.53)))continue;
+   }
+   b.arriveLane=lane;b.routeLane=lane;b.routeStation=st.id;b.routeMode=(b.departLane!==baseLaneForDir4(b.dir)||lane!==main)?'siding':'main';
+   b.passingRoute204=st.id;
+   break;
+  }
+ }
+}
+function choosePlayerRoute12(st){const lanes=stationPlayerLanes12(st),main=st.id===0?PERM2_PLAYER_MAIN4:PLAYER_LANE4,meta=stationMetaFor4(st.id),seed=(traffic4.seed||1)+st.id*991+(S.completed||0)*79;const occupied=lanes.filter(l=>routeLaneOccupied11(st,l)||approachingBotOnLane12(st,l)||passingRoadOccupied203(st,l));const mainBlocked=occupied.some(l=>Math.abs(l-main)<.2),free=lanes.filter(l=>!occupied.some(o=>Math.abs(o-l)<.2)&&(Math.abs(l-main)<.2||passingBerth203(st,l)));let lane=main,reason='главный путь свободен';if(mainBlocked&&free.length){const bypass=free.filter(l=>Math.abs(l-main)>.2);lane=(bypass.length?bypass:free)[Math.floor(rnd(seed+17)*(bypass.length?bypass.length:free.length))%(bypass.length?bypass.length:free.length)];reason='основной путь занят или назначен другому поезду — приём по соседнему пути'}else if(mainBlocked&&!free.length){lane=main;reason='маршрут занят — ожидать входной'}else if(meta.tracks>=7&&free.length>1&&rnd(seed+31)>.72){const side=free.filter(l=>Math.abs(l-main)>.2);if(side.length){lane=side[Math.floor(rnd(seed+41)*side.length)%side.length];reason='диспетчерский пропуск по боковому пути'}}return{lane,trackNo:routeTrackNumber11(st,lane),reason,mainBlocked,freeCount:free.length}}
 ensureStationScenario11=function(){if(!S.job||!traffic4.seen)return;const dir=netDir(),near=stops.filter(st=>!st.op&&(st.km-S.pos)*dir>0&&Math.abs(st.km-S.pos)<13.5).sort((a,b)=>Math.abs(a.km-S.pos)-Math.abs(b.km-S.pos))[0];if(!near)return;const key='ops12:'+near.id;if(traffic4.seen.has(key))return;traffic4.seen.add(key);const meta=stationMetaFor4(near.id),seed=(traffic4.seed||1)+near.id*607+(S.completed||0)*83,maxBots=Math.min(20,meta.tracks>=10?5:meta.tracks>=7?3:2);for(let q=0;q<maxBots&&traffic4.bots.length<20;q++){const dirBot=(q+near.id)%2?1:-1,b=addStationBot4(near.id,dirBot,35+Math.floor(rnd(seed+q*13)*150),30+q);if(!b)continue;if(!passengerJob033(b)){b.count=aiCountChoice14(seed+q*19);b.cargo=Math.floor(rnd(seed+q*23)*passengerCargoId033);b.loco=['ВЛ8','ВЛ10','ВЛ11','ВЛ23','2ТЭ10В','2ТЭ116','2ЭС10','2ЭС6'][Math.floor(rnd(seed+q*29)*8)];}decorateBot12(b,q)}if(meta.tracks>=7&&rnd(seed+501)>.42&&traffic4.bots.length<20){const b=addStationBot4(near.id,1,80+Math.floor(rnd(seed+503)*150),90);if(b){const main=near.id===0?PERM2_PLAYER_MAIN4:PLAYER_LANE4;b.departLane=main;b.arriveLane=main;b.routeLane=main;b.routeMode='main';if(near.id===0&&!perm2LaneClear4(main)){b.departLane=PERM2_EAST_LANES4[0];b.arriveLane=PERM2_EAST_LANES4[0];b.routeLane=PERM2_EAST_LANES4[0];b.routeMode='siding'}b.routeState='parked';b.dwellTarget=90+Math.floor(rnd(seed+509)*120);decorateBot12(b,99)}}};
 updatePlayerRoute11=function(){ensureStationScenario11();if(!S.job){playerRoute11={stationId:-1,lane:null,trackNo:0,reason:'',assigned:false};dispatcher12={stationId:-1,trackNo:0,lane:null,reason:'',issuedAt:-1,serial:dispatcher12.serial};return}if(playerRoutePinned036())return;const dir=netDir(),candidates=stops.filter(st=>!st.op&&st.id!==0&&!(freightJob035(S.job)&&S.job.to===st.id)&&(st.km-S.pos)*dir>0&&Math.abs(st.km-S.pos)<7.5).sort((a,b)=>Math.abs(a.km-S.pos)-Math.abs(b.km-S.pos)),st=candidates[0];if(playerRoute11.stationId>=0){const old=stops[playerRoute11.stationId];if(!old||((old.km-S.pos)*dir<0&&Math.abs(S.pos-old.km)>3.6)){playerRoute11={stationId:-1,lane:null,trackNo:0,reason:'',assigned:false};dispatcher12={stationId:-1,trackNo:0,lane:null,reason:'',issuedAt:-1,serial:dispatcher12.serial}}}if(!st||playerRoute11.stationId===st.id)return;const pick=playerTouchesPoints036(st)?{lane:PLAYER_LANE4,trackNo:routeTrackNumber11(st,PLAYER_LANE4),reason:'Состав уже на главном пути'}:choosePlayerRoute12(st);playerRoute11={stationId:st.id,lane:pick.lane,trackNo:pick.trackNo,reason:pick.reason,assigned:true};dispatcher12={stationId:st.id,trackNo:pick.trackNo,lane:pick.lane,reason:pick.reason,issuedAt:S.pos,serial:dispatcher12.serial+1};envCell=null;lastRenderSignature='';};
 
@@ -7235,10 +7333,10 @@ function setPlayerRoute14(st,lane,reason){
  if(playerRoutePinned036()&&(playerRoute11.stationId!==st.id||Math.abs(playerRoute11.lane-lane)>.08))return false;
  playerRoute11={stationId:st.id,lane,trackNo:routeTrackNumber11(st,lane),reason,assigned:true};dispatcher12={stationId:st.id,trackNo:playerRoute11.trackNo,lane,reason,issuedAt:S.pos,serial:(dispatcher12.serial||0)+1};envCell=null;lastRenderSignature=''}
 function manageBlockedRoute14(){if(!S.job||playerRoute11.stationId<0||playerRoute11.lane==null)return;const st=stops[playerRoute11.stationId];if(!st||st.op||(freightJob035(S.job)&&S.job.to===st.id))return;const d=Math.abs(st.km-S.pos);if(d>7.6)return;
- const lanes=stationPlayerLanes12(st),current=playerRoute11.lane,currentBlocked=routeBlockers14(st,current).length>0||approachingBotOnLane12(st,current);
+ const lanes=stationPlayerLanes12(st),current=playerRoute11.lane,pinned=playerRoutePinned036(st),currentBlocked=routeBlockers14(st,current).length>0||approachingBotOnLane12(st,current)||(!pinned&&passingRoadOccupied203(st,current));
  if(!currentBlocked)return;
- const free=lanes.filter(l=>Math.abs(l-current)>.2&&!routeBlockers14(st,l).length&&!approachingBotOnLane12(st,l));
- if(free.length&&!playerRoutePinned036(st)){const lane=free[0];setPlayerRoute14(st,lane,'занятый путь — диспетчер перевёл на свободный '+routeTrackNumber11(st,lane)+'-й путь');return}
+ const free=pinned?[]:lanes.filter(l=>Math.abs(l-current)>.2&&!routeBlockers14(st,l).length&&!approachingBotOnLane12(st,l)&&!passingRoadOccupied203(st,l)&&passingBerth203(st,l));
+ if(free.length){const lane=free[0];setPlayerRoute14(st,lane,'занятый путь — диспетчер перевёл на свободный '+routeTrackNumber11(st,lane)+'-й путь');return}
  const blockers=routeBlockers14(st,current).sort((a,b)=>Math.abs(a.z-playerFront4())-Math.abs(b.z-playerFront4()));const b=blockers[0];if(!b)return;
  if(d<3.8){b.forcedClear14=true;b.forcedClearStation14=st.id;b.wait=Math.min(b.wait||0,8);b.dwellTarget=Math.min(b.dwellTarget||8,8);b.routeState=b.wait>0?'dispatch_release':'departing';playerRoute11.reason=`путь занят поездом №${b.serviceNo||b.id} — ДСП отправляет его, ожидайте красный`;dispatcher12.reason=playerRoute11.reason}
 }

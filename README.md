@@ -1,6 +1,12 @@
-# Perm VL · Beta 2.0.1
+# Perm VL · Beta 2.0.2
 
 Browser railway simulator: Perm II — Yekaterinburg. The production GitHub Pages site is also the entry point of the «Альфа Пермь» Telegram Mini App.
+
+## Beta 2.0.2
+
+- Dispatch checks the road already assigned to an approaching train as well as current physical occupation. It can select an independent adjacent road before the points if the whole consist fits and a passenger platform serves each coach. A route already occupied by the player is not moved. An incoming AI train may use a genuinely free parallel berth only before it has entry authority. Real conflicts still show red.
+- Streamed scenery carries the same positions, colours, normals and indices without per-vertex padding. At Irensky on High, the sampled winter chunk transfers 29.04 MB rather than 32.61 MB; orbit and cab frames match pixel for pixel in the daytime and at night. Uploads retain the existing per-frame byte cap. Opaque cab and passenger interior panels now draw first so they hide the world behind them without extra shading or a change to the view.
+- Settings, audio assets, weather and saves are unchanged. Motion performance must still be measured on the Android Telegram device.
 
 ## Beta 2.0.1
 

@@ -1,0 +1,10 @@
+# Иренский: соседние пути и производительность
+
+Issue reported in Beta 2.0.1: on the Perm II → Kungur electric service, an AI train could receive the same station road even though a geometrically usable parallel road existed. The review screenshot shows the player stopped to board at Irensky; it does not by itself prove the other train's path assignment.
+
+- Compare both currently occupied sections of the road and assigned arrivals. Choose another signalled road only before entering the points and only when there is room for the whole consist. A passenger diversion requires a platform for every vehicle slot on one side. A visible, physically pinned or authorized train is not repositioned.
+- When the player is already pinned in the station, an AI train can be offered a spare same-direction berth only well outside the entry points and before it receives authority there. It cannot change a different train's authority or make a physically occupied exit green.
+- The eight-coach Irensky fixtures exercise both geographic orientations: player moved to a different *assigned* lane before entry; when the player's track is pinned instead, a train still outside the points can take the neighbor. Occupied spare, overlength, current authority and too-close cases are not reassigned.
+- Identical winter High comparisons for Irensky: 32,611,308 → 29,040,842 uploaded geometry bytes, including indices, without re-quantization (10.95% fewer bytes). Four orbit/cab, day/night framebuffer pairs matched every pixel. Existing upload byte cap and original sound/weather/settings are preserved.
+- Opaque cab and passenger interior surfaces are drawn before the world so the GPU can avoid shading fragments hidden by the panels. The configurable side, windows, lighting, mesh detail and resolution are unchanged.
+- See `tests/irensky-passing-fixture.cjs`, `tests/irensky-incoming-ai-fixture.cjs`, `tests/compact-scenery-smoke.cjs`, `tests/interior-occlusion-smoke.cjs`, and the two directions of `tests/passenger-yekaterinburg-smoke.cjs`. Desktop software WebGL measurements are diagnostic, not FPS results from the user's Telegram Android.

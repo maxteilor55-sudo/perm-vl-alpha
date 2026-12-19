@@ -39,19 +39,28 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
     const scene=sceneryActive4,src=window.lastIndexed;
     if(!scene||scene.cell!==src?.cell||scene.season!==season)throw Error('Indexed scenery never uploaded '+km);
     const oldBytes=scene.sections.reduce((n,x)=>n+x.count*24,0),
-     newBytes=scene.sections.reduce((n,x)=>n+x.unique*24+x.count*2,0),map=new Map(),orig4=gl.drawElements.bind(gl),origArray=gl.drawArrays.bind(gl);
+     newBytes=src.parts.reduce((n,x)=>n+x.vertex.byteLength+x.indices.byteLength,0),map=new Map(),orig4=gl.drawElements.bind(gl),origArray=gl.drawArrays.bind(gl);
     let differing=0,samples=0,distinct=0,elements=0,calls=0,maxDelta=0;
     for(let j=0;j<src.parts.length;j++){
-     const a=src.parts[j],refs=a.indices,words=new Uint32Array(a.vertex.buffer),raw=new Uint32Array(a.count*6);
+     const a=src.parts[j],refs=a.indices,raw=new Uint32Array(a.count*6);
+     let bytes=a.vertex;
+     if(a.layout){
+      bytes=new Uint8Array(a.unique*24);
+      for(let i=0;i<a.unique;i++){
+       const v=i*24,x=i*12,n=a.layout.normal+i*3,c=a.layout.color+i*6;
+       bytes.set(a.vertex.subarray(x,x+12),v);bytes.set(a.vertex.subarray(n,n+3),v+12);bytes.set(a.vertex.subarray(c,c+6),v+16);
+      }
+     }
+     const words=new Uint32Array(bytes.buffer);
      for(let i=0;i<a.count;i++){const start=refs[i]*6,end=i*6;for(let k=0;k<6;k++)raw[end+k]=words[start+k]}
      const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,raw,gl.STATIC_DRAW);
-     map.set(scene.sections[j].elements,{buffer:buf,packed:scene.sections[j].buffer,refs});
+     map.set(scene.sections[j].elements,{buffer:buf,packed:scene.sections[j].buffer,layout:a.layout,refs});
     }
-    const bind=b=>{
+    const bind=(b,layout)=>{
      gl.bindBuffer(gl.ARRAY_BUFFER,b);
-     gl.vertexAttribPointer(loc3D.aPosition,3,gl.FLOAT,false,24,0);
-     gl.vertexAttribPointer(loc3D.aNormal,3,gl.BYTE,true,24,12);
-     gl.vertexAttribPointer(loc3D.aColor,3,gl.UNSIGNED_SHORT,true,24,16);
+     gl.vertexAttribPointer(loc3D.aPosition,3,gl.FLOAT,false,layout?0:24,0);
+     gl.vertexAttribPointer(loc3D.aNormal,3,gl.BYTE,true,layout?0:24,layout?.normal??12);
+     gl.vertexAttribPointer(loc3D.aColor,3,gl.UNSIGNED_SHORT,true,layout?0:24,layout?.color??16);
     };
     const read=()=>{const out=new Uint8Array(c.width*c.height*4);gl.readPixels(0,0,c.width,c.height,gl.RGBA,gl.UNSIGNED_BYTE,out);return out};
     for(const angle of [0,.9,2.1,3.8]){
@@ -68,7 +77,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
      gl.drawElements=(mode,count,type,off)=>{
       const q=map.get(gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING));
       if(!q)return orig4(mode,count,type,off);
-      bind(q.buffer);origArray(mode,off/2,count);bind(q.packed);
+      bind(q.buffer);origArray(mode,off/2,count);bind(q.packed,q.layout);
      };
      lastRenderSignature='';draw();const legacy=read();
      for(let i=0;i<indexed.length;i+=4){
