@@ -459,7 +459,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-2.0.3';
+const PERM_VL_ALPHA_BUILD='beta-2.0.4';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -4528,7 +4528,8 @@ function emuLampPose040(b){
  return {fronts:point(head,2.01,7.88),beams:point(head,1.68,62.88),rears:point(tail,2.01,-6.78),rearGlow:point(tail,1.69,-11.7)}
 }
 
-function renderTraffic3D(front,dir){if(!GL)return;const oldJob=S.job,oldLoco=S.loco;try{for(const bot of traffic4.bots){if(bot.done||Math.abs(bot.z-front)>AI_VIEW4+472)continue;if(isCommuterEmu040(bot)){S.job=oldJob;S.loco=oldLoco;if(!bot.done)renderBotEmu040(bot);continue}S.job={cargo:bot.cargo,count:bot.count};S.loco=bot.loco;for(let i=0;i<bot.count;i++){const z=bot.z-bot.dir*((bot.loco==='ВЛ23'?23:39)+i*13.8);if(visibleTrainVehicle065(z,bot))instanceBot4(wagonModel052(i,z,bot),bot,z)}
+function renderTraffic3D(front,dir){if(!GL)return;const oldJob=S.job,oldLoco=S.loco;try{for(const bot of traffic4.bots){if(bot.done||Math.abs(bot.z-front)>AI_VIEW4+472)continue;if(isCommuterEmu040(bot)){S.job=oldJob;S.loco=oldLoco;if(!bot.done)renderBotEmu040(bot);continue}// Stock models borrow cargo/count, not the route coordinate system.
+ S.job={...oldJob,cargo:bot.cargo,count:bot.count};S.loco=bot.loco;for(let i=0;i<bot.count;i++){const z=bot.z-bot.dir*((bot.loco==='ВЛ23'?23:39)+i*13.8);if(visibleTrainVehicle065(z,bot))instanceBot4(wagonModel052(i,z,bot),bot,z)}
  for(const [kind,d] of bot.loco==='ВЛ23'?[['front',8]]:[['back',24],['front',8]]){
   const z=bot.z-bot.dir*d;if(!visibleTrainVehicle065(z,bot))continue;
   instanceBot4(distantTrainVehicle065(z,bot)?proxyTrainEngine065(bot.loco):model3D(kind,0,true),bot,z,0,kind==='front')
@@ -9169,6 +9170,9 @@ function yardCountTarget076(st,cold){
  const tracks=stationTrackCount4(st.id),pick=yardRand158(shiftTrafficSeed158(),st.id*131+21);
  const limit=tracks>=14?(S.quality==='low'?2:3):tracks>=10&&S.quality!=='low'?2:1;
  if(cold&&st.id===0)return Math.min(limit,pick<.30?1:pick<.77?2:3);
+ // A major reverse-route origin should not roll an empty visible yard.
+ // Existing berth checks can still veto a train; never use the player's road.
+ if(cold&&st.id===stops.at(-1).id)return Math.min(limit,pick<.79?2:3);
  if(pick<(cold?.17:tracks>=10?.23:.39))return 0;
  return Math.min(limit,1+Math.floor(pick*(tracks>=14?3:2)));
 
