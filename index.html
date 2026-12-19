@@ -1,19 +1,19 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Perm VL Alpha</title>
 <style>
-:root{--bg:#101d24;--panel:#182931;--line:#31424a;--text:#eff1dc;--muted:#a3b5b8;--lime:#d4f28a;--orange:#f3b372;--red:#ef7c6b}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,Segoe UI,sans-serif}button,select,input{font:inherit}button,select{color:var(--text);background:#21343d;border:1px solid #40545b;border-radius:8px;padding:10px 13px}button{cursor:pointer;touch-action:manipulation;transition:background .12s,transform .12s}button:hover{background:#344c55}button:active{transform:translateY(1px)}button:disabled{opacity:.4;cursor:default}button.primary{background:var(--lime);color:#203222;border-color:var(--lime);font-weight:750}button.danger{color:#ffb6a7}button.active{border-color:var(--lime);color:var(--lime)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--orange);outline-offset:3px}header{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;gap:12px;border-bottom:1px solid var(--line)}.brand{font-weight:850;font-size:22px;letter-spacing:-1px}.brand b{color:var(--lime)}.eyebrow{font:10px ui-monospace,monospace;letter-spacing:2px;color:var(--muted);text-transform:uppercase}.brand .eyebrow{margin-top:4px;letter-spacing:1.5px}.topbuttons{display:flex;gap:7px}.shell{max-width:1500px;margin:auto;padding:16px 24px}.stats{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:12px;margin-bottom:14px}.stat{padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-radius:10px}.stat strong{font-size:21px;display:block;margin-top:4px}.stat small{color:var(--muted)}.world{position:relative;border:1px solid #415459;border-radius:12px;overflow:hidden;background:#96b8b3}canvas{display:block;width:100%;image-rendering:pixelated;aspect-ratio:960/400}.scene-label{position:absolute;top:18px;left:20px;padding:9px 12px;background:#11252bce;border:1px solid #91a69a50;border-radius:7px;pointer-events:none}.scene-label span{display:block;color:#b7c9c2;font-size:11px;margin-top:4px}.scene-right{left:auto;right:20px;text-align:right}.dispatch{padding:12px 16px;border-top:1px solid #42565b;background:#172b32;display:flex;align-items:center;gap:12px;min-height:52px}.lamp{height:9px;width:9px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px #c4e785;flex-shrink:0}.dispatch strong{color:var(--lime);font-size:10px;letter-spacing:1.5px;white-space:nowrap}.dispatch span:last-child{font-size:13px;color:#d6e1de}.progress{height:4px;background:#34464b}.progress div{height:100%;width:0;background:var(--lime);transition:width .2s}.dashboard{display:grid;grid-template-columns:1.1fr 1.3fr 1fr;gap:12px;margin-top:14px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:17px}.panel h3{font-size:14px;margin:0 0 14px;display:flex;justify-content:space-between}.panel h3 small{font:11px monospace;color:var(--muted)}.controls{display:grid;grid-template-columns:1fr 1fr;gap:18px}.ctl-label{display:flex;justify-content:space-between;margin-bottom:10px;font-size:12px;color:var(--muted)}.ctl-label b{color:var(--text)}input[type=range]{width:100%;accent-color:var(--lime);cursor:pointer;height:25px;margin:0}.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.row.spread{justify-content:space-between}.controlbuttons{margin-top:12px;display:flex;gap:6px}.controlbuttons button{flex:1;padding:9px 6px;font-size:12px}.speed{display:flex;align-items:baseline;gap:9px}.speed strong{font:700 48px ui-monospace,monospace;letter-spacing:-3px}.speed span{font:11px monospace;color:var(--muted)}.meter{height:6px;border-radius:4px;background:#33464e;overflow:hidden;margin:10px 0}.meter div{height:100%;background:var(--lime);width:0}.subline{color:var(--muted);font:12px monospace;line-height:1.7}.route-name{font-size:17px;font-weight:700;margin-bottom:8px}.jobline{font-size:12px;color:var(--muted);line-height:1.8}.job-actions{display:flex;gap:7px;margin-top:12px}.job-actions button{flex:1;padding:10px 7px}.bottom{display:flex;justify-content:space-between;gap:12px;font-size:11px;color:#80979d;margin-top:14px}.kbd{font-family:monospace;color:#b8c9c8}.overlay{position:fixed;inset:0;background:#081319c9;backdrop-filter:blur(8px);z-index:10;display:flex;align-items:center;justify-content:center;padding:20px}.overlay[hidden]{display:none}.modal{width:860px;max-width:100%;max-height:92dvh;overflow:auto;background:#15272e;border:1px solid #4e6469;border-radius:16px;box-shadow:0 25px 120px #0008;padding:28px}.modal h1{font-size:37px;letter-spacing:-1.5px;margin:7px 0 8px}.modal h2{margin:4px 0 16px}.modal p{color:var(--muted);line-height:1.7}.modal .lead{font-size:15px;max-width:650px}.modalclose{float:right}.depot-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}.choice{padding:17px;border:1px solid #3a5057;background:#1b3038;border-radius:10px}.choice label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px}.choice select{width:100%;margin-bottom:14px}.choice h3{margin:0 0 14px;font-size:16px}.reward{font:700 32px ui-monospace,monospace;color:var(--lime);margin:12px 0}.tags{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0}.tag{font:11px monospace;background:#2b4245;border-radius:5px;padding:6px 8px;color:#cbd6c4}.contractdesc{font-size:12px;color:var(--muted);line-height:1.7;min-height:44px}.wide{width:100%;margin-top:16px;padding:14px}.notice{font-size:12px!important;color:#b8c6b9!important;border-left:2px solid var(--lime);padding-left:12px}.maplist{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:18px}.stop{border-left:2px solid #3a545a;padding:9px 10px;background:#1b3038;font-size:12px;display:flex;justify-content:space-between;gap:8px}.stop small{color:#8ea8ac;white-space:nowrap}.stop.current{border-color:var(--lime);color:var(--lime)}.stop.target{border-color:var(--orange);color:var(--orange)}.stop.op{opacity:.7}.guide{display:grid;grid-template-columns:1fr 1fr;gap:16px}.guide p{font-size:13px}.guide b{color:var(--text)}.bigresult{font-size:54px;color:var(--lime);font-weight:800;letter-spacing:-2px}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#e0efb8;color:#24362d;padding:12px 22px;border-radius:9px;z-index:30;box-shadow:0 10px 40px #0006;font-weight:600;max-width:90%;text-align:center}.toast[hidden]{display:none}a{color:var(--lime)}.mobile-adjust{display:flex;justify-content:space-between;margin-top:6px}.mobile-adjust button{padding:5px 18px;font-size:17px}.settingsgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.settingsgrid label{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}.settingsgrid select{width:100%}.routebar{margin-top:13px;display:flex;justify-content:space-between;font:11px monospace;color:var(--muted)}.logitem{border-bottom:1px solid var(--line);padding:12px 0;font-size:13px}.pausebadge{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#10202c60;font-size:30px;font-weight:800;pointer-events:none}.pausebadge[hidden]{display:none}
+:root{--bg:#101d24;--panel:#182931;--line:#31424a;--text:#eff1dc;--muted:#a3b5b8;--lime:#d4f28a;--orange:#f3b372;--red:#ef7c6b}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,Segoe UI,sans-serif}button,select,input{font:inherit}button,select{color:var(--text);background:#21343d;border:1px solid #40545b;border-radius:8px;padding:10px 13px}button{cursor:pointer;touch-action:manipulation;transition:background .12s,transform .12s}button:hover{background:#344c55}button:active{transform:translateY(1px)}button:disabled{opacity:.4;cursor:default}button.primary{background:var(--lime);color:#203222;border-color:var(--lime);font-weight:750}button.danger{color:#ffb6a7}button.active{border-color:var(--lime);color:var(--lime)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--orange);outline-offset:3px}header{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;gap:12px;border-bottom:1px solid var(--line)}.brand{font-weight:850;font-size:22px;letter-spacing:-1px}.brand b{color:var(--lime)}.eyebrow{font:10px ui-monospace,monospace;letter-spacing:2px;color:var(--muted);text-transform:uppercase}.brand .eyebrow{margin-top:4px;letter-spacing:1.5px}.topbuttons{display:flex;gap:7px}.shell{max-width:1500px;margin:auto;padding:16px 24px}.stats{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:12px;margin-bottom:14px}.stat{padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-radius:10px}.stat strong{font-size:21px;display:block;margin-top:4px}.stat small{color:var(--muted)}.world{position:relative;border:1px solid #415459;border-radius:12px;overflow:hidden;background:#96b8b3}canvas{display:block;width:100%;image-rendering:pixelated;aspect-ratio:960/400}.scene-label{position:absolute;top:18px;left:20px;padding:9px 12px;background:#11252bce;border:1px solid #91a69a50;border-radius:7px;pointer-events:none}.scene-label span{display:block;color:#b7c9c2;font-size:11px;margin-top:4px}.scene-right{left:auto;right:20px;text-align:right}.dispatch{padding:12px 16px;border-top:1px solid #42565b;background:#172b32;display:flex;align-items:center;gap:12px;min-height:52px}.lamp{height:9px;width:9px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px #c4e785;flex-shrink:0}.dispatch strong{color:var(--lime);font-size:10px;letter-spacing:1.5px;white-space:nowrap}.dispatch span:last-child{font-size:13px;color:#d6e1de}.progress{height:4px;background:#34464b}.progress div{height:100%;width:0;background:var(--lime);transition:width .2s}.dashboard{display:grid;grid-template-columns:1.1fr 1.3fr 1fr;gap:12px;margin-top:14px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:17px}.panel h3{font-size:14px;margin:0 0 14px;display:flex;justify-content:space-between}.panel h3 small{font:11px monospace;color:var(--muted)}.controls{display:grid;grid-template-columns:1fr 1fr;gap:18px}.ctl-label{display:flex;justify-content:space-between;margin-bottom:10px;font-size:12px;color:var(--muted)}.ctl-label b{color:var(--text)}input[type=range]{width:100%;accent-color:var(--lime);cursor:pointer;height:25px;margin:0}.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.row.spread{justify-content:space-between}.controlbuttons{margin-top:12px;display:flex;gap:6px}.controlbuttons button{flex:1;padding:9px 6px;font-size:12px}.speed{display:flex;align-items:baseline;gap:9px}.speed strong{font:700 48px ui-monospace,monospace;letter-spacing:-3px}.speed span{font:11px monospace;color:var(--muted)}.meter{height:6px;border-radius:4px;background:#33464e;overflow:hidden;margin:10px 0}.meter div{height:100%;background:var(--lime);width:0}.subline{color:var(--muted);font:12px monospace;line-height:1.7}.route-name{font-size:17px;font-weight:700;margin-bottom:8px}.jobline{font-size:12px;color:var(--muted);line-height:1.8}.job-actions{display:flex;gap:7px;margin-top:12px}.job-actions button{flex:1;padding:10px 7px}.bottom{display:flex;justify-content:space-between;gap:12px;font-size:11px;color:#80979d;margin-top:14px}.kbd{font-family:monospace;color:#b8c9c8}.overlay{position:fixed;inset:0;background:#081319c9;backdrop-filter:blur(8px);z-index:10;display:flex;align-items:center;justify-content:center;padding:20px}.overlay[hidden]{display:none}.modal{width:860px;max-width:100%;max-height:92dvh;overflow:auto;background:#15272e;border:1px solid #4e6469;border-radius:16px;box-shadow:0 25px 120px #0008;padding:28px}.modal h1{font-size:37px;letter-spacing:-1.5px;margin:7px 0 8px}.modal h2{margin:4px 0 16px}.modal p{color:var(--muted);line-height:1.7}.modal .lead{font-size:15px;max-width:650px}.modalclose{float:right}.depot-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}.choice{padding:17px;border:1px solid #3a5057;background:#1b3038;border-radius:10px}.choice label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px}.choice select{width:100%;margin-bottom:14px}.choice h3{margin:0 0 14px;font-size:16px}.reward{font:700 32px ui-monospace,monospace;color:var(--lime);margin:12px 0}.tags{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0}.tag{font:11px monospace;background:#2b4245;border-radius:5px;padding:6px 8px;color:#cbd6c4}.contractdesc{font-size:12px;color:var(--muted);line-height:1.7;min-height:44px}.wide{width:100%;margin-top:16px;padding:14px}.notice{font-size:12px!important;color:#b8c6b9!important;border-left:2px solid var(--lime);padding-left:12px}.maplist{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:18px}.stop{border-left:2px solid #3a545a;padding:9px 10px;background:#1b3038;font-size:12px;display:flex;justify-content:space-between;gap:8px}.stop small{color:#8ea8ac;white-space:nowrap}.stop.current{border-color:var(--lime);color:var(--lime)}.stop.target{border-color:var(--orange);color:var(--orange)}.stop.op{opacity:.7}.guide{display:grid;grid-template-columns:1fr 1fr;gap:16px}.guide p{font-size:13px}.guide b{color:var(--text)}.bigresult{font-size:54px;color:var(--lime);font-weight:800;letter-spacing:-2px}a{color:var(--lime)}.mobile-adjust{display:flex;justify-content:space-between;margin-top:6px}.mobile-adjust button{padding:5px 18px;font-size:17px}.settingsgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.settingsgrid label{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}.settingsgrid select{width:100%}.routebar{margin-top:13px;display:flex;justify-content:space-between;font:11px monospace;color:var(--muted)}.logitem{border-bottom:1px solid var(--line);padding:12px 0;font-size:13px}.pausebadge{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#10202c60;font-size:30px;font-weight:800;pointer-events:none}.pausebadge[hidden]{display:none}
 @media(min-width:1500px){canvas{max-height:500px}}@media(max-width:800px){header{padding:12px}.brand{font-size:18px}.topbuttons button{padding:8px;font-size:12px}.shell{padding:10px}.stats{gap:6px;grid-template-columns:1.4fr 1fr 1fr}.stat{padding:9px}.stat strong{font-size:16px}.stats .stat:last-child{display:none}.dashboard{grid-template-columns:1fr 1.25fr}.dashboard .panel:last-child{grid-column:1/-1}.panel{padding:12px}.scene-label{top:9px;left:9px;font-size:12px}.scene-right{left:auto;right:9px}.scene-label span{font-size:10px}.bottom{line-height:1.6}.depot-grid{gap:10px}.modal{padding:20px}.modal h1{font-size:30px}.maplist{grid-template-columns:1fr 1fr}.dispatch{padding:10px;gap:8px}.dispatch strong{display:none}}@media(max-width:480px){header .eyebrow{font-size:8px;letter-spacing:.6px}.topbuttons{gap:4px}.topbuttons button{font-size:11px;padding:7px}#fullscreenBtn{display:none}.stats .eyebrow{font-size:8px;letter-spacing:1px}.stat strong{font-size:14px}.scene-label{font-size:10px;padding:6px}.scene-label span{font-size:8px}.scene-right{display:none}canvas{aspect-ratio:960/400;image-rendering:auto}.dashboard{grid-template-columns:1fr}.dashboard .panel:last-child{grid-column:auto}.speed strong{font-size:38px}.depot-grid,.guide,.settingsgrid{grid-template-columns:1fr}.modal{max-height:94dvh;padding:18px}.overlay{padding:10px}.modal h1{font-size:29px}.choice{padding:13px}.maplist{grid-template-columns:1fr}.bottom{display:block}.dispatch span:last-child{font-size:11px}.panel h3{margin-bottom:9px}.stats{margin-bottom:9px}.dashboard{margin-top:9px;gap:9px}.routebar{font-size:9px}}
 
 .ledger{font-size:12px;line-height:1.5}.ledger>div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #34494c}.ledger span{color:var(--muted)}.ledger b{white-space:nowrap}.map-scroll{overflow:auto;max-height:440px;border:1px solid #365057;border-radius:10px;margin:12px 0;overscroll-behavior:contain}.map-scroll svg{display:block;width:960px;max-width:none;min-width:720px;height:auto}.map-scroll g[role=button]{cursor:pointer}.map-scroll g[role=button]:hover circle:last-of-type{fill:#e9bd7a}.map-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.map-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin:14px 0}.mapdetail{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.search{width:100%;padding:13px;background:#10252d;color:var(--text);border:1px solid #40565d;border-radius:8px;margin:8px 0}.routebar{width:100%;padding:8px 4px;border:0;border-radius:0;background:transparent;cursor:pointer}.routebar:hover{background:#1c3036}.stat{min-width:0}.stat strong{overflow-wrap:anywhere}.modal{width:960px}.stop{text-align:left}.modal .choice p{font-size:13px}.maplist{max-height:360px;overflow:auto}.bigresult{font-size:clamp(34px,7vw,54px)}.stat strong{font-size:19px}.scene-label{max-width:55%}.scene-right{max-width:40%}.scene-label span{line-height:1.4}.topbuttons button,#miniMapBtn,.mobile-adjust button{min-height:38px}
 @media(max-width:800px){.map-scroll{max-height:350px}.stat strong{font-size:15px}.map-scroll svg{width:800px}.modalclose{position:sticky;top:0;z-index:1}.stats{grid-template-columns:1.25fr 1fr 1.1fr}.scene-label{max-width:70%}.scene-right{display:none}.scene-label{padding:6px 9px}.choice select{max-width:100%}.routebar{font-size:10px}.topbuttons button{min-height:36px}}
 @media(max-width:480px){canvas{image-rendering:auto}.stat strong{font-size:13px}.eyebrow{letter-spacing:1px}.scene-label{top:7px;left:7px}.scene-label span{font-size:8px}.map-scroll{max-height:300px}.map-scroll svg{width:760px}.panel{padding:13px}.mobile-adjust button{min-height:42px;min-width:55px}.controlbuttons button{min-height:42px}.maplist{grid-template-columns:1fr}.bigresult{font-size:36px}.modal h2{font-size:22px}.depot-grid{grid-template-columns:minmax(0,1fr)}.dashboard .panel .row button{flex:1;padding:10px 6px}.speed strong{font-size:42px}}
 
-html,body{height:100%;overflow:hidden;overscroll-behavior:none}body{height:100dvh;display:flex;flex-direction:column;background:#122831}header{padding:8px 12px;flex:none;min-height:46px}header .brand{font-size:18px}header .eyebrow{font-size:8px}#fullscreenBtn{display:inline-block!important}.topbuttons button{padding:7px 10px;min-height:34px}.shell{display:flex;flex-direction:column;flex:1;min-height:0;width:100%;padding:0;max-width:none}.stats{display:grid;grid-template-columns:1.2fr 1fr 1fr;flex:none;margin:0;padding:0 10px 6px;gap:5px}.stat{padding:4px 8px;border:0;background:#1a3038;border-radius:5px}.stat strong{font-size:12px;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stat .eyebrow{font-size:8px;letter-spacing:.8px}.world{flex:1;min-height:190px;border-radius:0;border-left:0;border-right:0;overflow:hidden;background:#8cb9c7}#world{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;image-rendering:auto;max-height:none;touch-action:none}.scene-label{font-size:11px;top:10px;left:10px;padding:7px 10px;max-width:68%;z-index:2;background:#152d35c9}.scene-label span{font-size:9px}.scene-right{display:none}.speed-hud{position:absolute;bottom:14px;left:12px;z-index:2;background:#142b35bd;border:1px solid #bfdac74d;border-radius:9px;padding:8px 12px;pointer-events:none;min-width:113px}.speed strong{font-size:42px;line-height:1}.speed span{font-size:9px}.speed-hud .meter{margin:7px 0 2px;height:3px}.speed-hud small{font-size:8px;color:#d0ddcf}.camera-controls{position:absolute;bottom:15px;right:12px;display:flex;gap:5px;z-index:3}.camera-controls button{background:#18333cd9;font-size:11px;padding:9px 12px;min-height:37px;backdrop-filter:blur(3px)}.dispatch{flex:none;min-height:32px;padding:6px 11px}.dispatch span:last-child{font-size:11px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.dispatch strong{display:none}.progress{flex:none;height:3px}.routebar{flex:none;margin:0;padding:5px 12px;min-height:26px;font-size:10px;color:#b4c8c7}.controls3d{flex:none;padding:7px 10px calc(7px + env(safe-area-inset-bottom));background:#152a33;border-top:1px solid #3a5055}.drive-actions{display:flex;gap:5px;margin-bottom:7px}.drive-actions button{flex:1;min-width:0;min-height:37px;padding:8px 5px;font-size:11px}.levers{display:grid;grid-template-columns:1fr 1fr;gap:12px}.lever label{display:flex;justify-content:space-between;font-size:11px;color:#b2c5c5;margin-bottom:4px}.lever label b{color:#e6eccf}.lever-row{display:flex;gap:5px;align-items:center}.lever-row button{font-size:22px;min-height:40px;min-width:40px;padding:2px 10px;line-height:1}.lever-row input{min-width:0;height:35px}.status3d{display:flex;justify-content:space-between;align-items:center;gap:7px;margin-top:7px;font-size:9px;color:#8caaa9}.status3d button{padding:5px 8px;font-size:10px}.contract3d{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:7px;border-top:1px solid #304850;padding-top:7px}.contract3d .route-name{font-size:13px;margin-bottom:2px}.contract3d .jobline{font-size:10px;line-height:1.4}.contract3d .job-actions{margin:0;flex-shrink:0}.contract3d button{min-height:40px;font-size:11px;padding:9px}.overlay{z-index:20}.modal{max-height:94dvh}.world-label{position:absolute;transform:translate(-50%,-100%);pointer-events:none;z-index:1;padding:4px 7px;border-radius:4px;background:#213941c4;color:#f6f2d6;border:1px solid #a7b4a24f;font-size:10px;white-space:nowrap}.world-label.goal{color:#e7f1b2;border-color:#d3df82}.render-error{position:absolute;inset:0;z-index:10;display:flex;align-items:center;padding:30px;background:#18313e;color:#ffdfb2;text-align:center}.cab-overlay{position:absolute;inset:0;z-index:1;border:13px solid #304247;border-top-width:17px;border-bottom:54px solid #263e44;pointer-events:none;box-shadow:inset 0 0 0 3px #172b32}.cab-overlay:after{content:'ВЛ · КАБИНА МАШИНИСТА';position:absolute;bottom:-40px;right:18px;font:10px monospace;color:#a7bcb7;letter-spacing:2px}.snow3d{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,#fff 1px,transparent 2px),radial-gradient(circle,#eef5f6 1px,transparent 2px);background-size:117px 133px,181px 157px;background-position:0 0,45px 90px;z-index:1}.pausebadge{z-index:4;font-size:23px}.hud-note{position:absolute;top:10px;right:10px;color:#e6f0db;background:#1c35409c;padding:5px 7px;border-radius:4px;font:9px monospace;pointer-events:none}.toast{z-index:40;bottom:12px;font-size:12px}.stat:last-child{display:block!important}#trainStat,#jobNumber{display:none}.maplist{grid-template-columns:repeat(2,1fr)}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}body{height:100dvh;display:flex;flex-direction:column;background:#122831}header{padding:8px 12px;flex:none;min-height:46px}header .brand{font-size:18px}header .eyebrow{font-size:8px}#fullscreenBtn{display:inline-block!important}.topbuttons button{padding:7px 10px;min-height:34px}.shell{display:flex;flex-direction:column;flex:1;min-height:0;width:100%;padding:0;max-width:none}.stats{display:grid;grid-template-columns:1.2fr 1fr 1fr;flex:none;margin:0;padding:0 10px 6px;gap:5px}.stat{padding:4px 8px;border:0;background:#1a3038;border-radius:5px}.stat strong{font-size:12px;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stat .eyebrow{font-size:8px;letter-spacing:.8px}.world{flex:1;min-height:190px;border-radius:0;border-left:0;border-right:0;overflow:hidden;background:#8cb9c7}#world{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;image-rendering:auto;max-height:none;touch-action:none}.scene-label{font-size:11px;top:10px;left:10px;padding:7px 10px;max-width:68%;z-index:2;background:#152d35c9}.scene-label span{font-size:9px}.scene-right{display:none}.speed-hud{position:absolute;bottom:14px;left:12px;z-index:2;background:#142b35bd;border:1px solid #bfdac74d;border-radius:9px;padding:8px 12px;pointer-events:none;min-width:113px}.speed strong{font-size:42px;line-height:1}.speed span{font-size:9px}.speed-hud .meter{margin:7px 0 2px;height:3px}.speed-hud small{font-size:8px;color:#d0ddcf}.camera-controls{position:absolute;bottom:15px;right:12px;display:flex;gap:5px;z-index:3}.camera-controls button{background:#18333cd9;font-size:11px;padding:9px 12px;min-height:37px;backdrop-filter:blur(3px)}.dispatch{flex:none;min-height:32px;padding:6px 11px}.dispatch span:last-child{font-size:11px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.dispatch strong{display:none}.progress{flex:none;height:3px}.routebar{flex:none;margin:0;padding:5px 12px;min-height:26px;font-size:10px;color:#b4c8c7}.controls3d{flex:none;padding:7px 10px calc(7px + env(safe-area-inset-bottom));background:#152a33;border-top:1px solid #3a5055}.drive-actions{display:flex;gap:5px;margin-bottom:7px}.drive-actions button{flex:1;min-width:0;min-height:37px;padding:8px 5px;font-size:11px}.levers{display:grid;grid-template-columns:1fr 1fr;gap:12px}.lever label{display:flex;justify-content:space-between;font-size:11px;color:#b2c5c5;margin-bottom:4px}.lever label b{color:#e6eccf}.lever-row{display:flex;gap:5px;align-items:center}.lever-row button{font-size:22px;min-height:40px;min-width:40px;padding:2px 10px;line-height:1}.lever-row input{min-width:0;height:35px}.status3d{display:flex;justify-content:space-between;align-items:center;gap:7px;margin-top:7px;font-size:9px;color:#8caaa9}.status3d button{padding:5px 8px;font-size:10px}.contract3d{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:7px;border-top:1px solid #304850;padding-top:7px}.contract3d .route-name{font-size:13px;margin-bottom:2px}.contract3d .jobline{font-size:10px;line-height:1.4}.contract3d .job-actions{margin:0;flex-shrink:0}.contract3d button{min-height:40px;font-size:11px;padding:9px}.overlay{z-index:20}.modal{max-height:94dvh}.world-label{position:absolute;transform:translate(-50%,-100%);pointer-events:none;z-index:1;padding:4px 7px;border-radius:4px;background:#213941c4;color:#f6f2d6;border:1px solid #a7b4a24f;font-size:10px;white-space:nowrap}.world-label.goal{color:#e7f1b2;border-color:#d3df82}.render-error{position:absolute;inset:0;z-index:10;display:flex;align-items:center;padding:30px;background:#18313e;color:#ffdfb2;text-align:center}.cab-overlay{position:absolute;inset:0;z-index:1;border:13px solid #304247;border-top-width:17px;border-bottom:54px solid #263e44;pointer-events:none;box-shadow:inset 0 0 0 3px #172b32}.cab-overlay:after{content:'ВЛ · КАБИНА МАШИНИСТА';position:absolute;bottom:-40px;right:18px;font:10px monospace;color:#a7bcb7;letter-spacing:2px}.snow3d{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,#fff 1px,transparent 2px),radial-gradient(circle,#eef5f6 1px,transparent 2px);background-size:117px 133px,181px 157px;background-position:0 0,45px 90px;z-index:1}.pausebadge{z-index:4;font-size:23px}.hud-note{position:absolute;top:10px;right:10px;color:#e6f0db;background:#1c35409c;padding:5px 7px;border-radius:4px;font:9px monospace;pointer-events:none}.stat:last-child{display:block!important}#trainStat,#jobNumber{display:none}.maplist{grid-template-columns:repeat(2,1fr)}
 @media(min-width:850px){.controls3d{display:grid;grid-template-columns:1fr 1.2fr 1.2fr;gap:16px;padding:12px 22px}.drive-actions{grid-column:1;align-self:center;flex-wrap:wrap;margin:0}.drive-actions button{flex:1 1 30%}.levers{grid-column:2;grid-row:1}.status3d{grid-column:2;grid-row:2;margin:0}.contract3d{grid-column:3;grid-row:1 / span 2;border-top:0;border-left:1px solid #3a5055;padding:0 0 0 16px;margin:0}.world{min-height:300px}.stats{grid-template-columns:2fr 1fr 1fr}.stat strong{font-size:14px}.speed strong{font-size:52px}.speed-hud{padding:13px 18px}.camera-controls button{font-size:13px}}
 @media(max-width:480px){header{padding:7px 9px}.brand{font-size:16px!important}.topbuttons button{padding:6px 8px;min-height:32px;font-size:10px}.stats{padding:0 8px 5px}.stat strong{font-size:11px}.stat .eyebrow{font-size:7px}.scene-label{max-width:76%;font-size:10px;top:8px;left:8px}.scene-label span{font-size:8px}.speed-hud{bottom:9px;left:9px;padding:6px 9px;min-width:102px}.speed strong{font-size:35px}.camera-controls{bottom:10px;right:8px}.camera-controls button{padding:7px 9px;font-size:10px;min-height:34px}.hud-note{display:none}.routebar{font-size:8px;gap:8px;min-height:24px}.routebar span:first-child,.routebar span:last-child{max-width:35%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.controls3d{padding:6px 8px calc(6px + env(safe-area-inset-bottom))}.drive-actions button{font-size:10px;min-height:36px}.contract3d .route-name{font-size:12px}.contract3d .jobline{font-size:9px}.contract3d button{font-size:10px}.status3d{font-size:8px}.scene-label span{line-height:1.4}.maplist{grid-template-columns:1fr}.contract3d .job-actions{max-width:116px}.contract3d .job-actions button{padding:7px 8px}}
 @media(max-height:510px) and (orientation:landscape){header{min-height:36px;padding:4px 10px}header .eyebrow{display:none}.stats{display:none}.shell{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:minmax(0,1fr) 25px}.world{grid-column:1;grid-row:1;min-height:0}.controls3d{grid-column:2;grid-row:1 / span 2;overflow:auto}.dispatch,.progress{display:none}.routebar{grid-column:1;grid-row:2}.drive-actions{flex-wrap:wrap}.drive-actions button{flex:1 1 25%}.contract3d{display:block}.contract3d .job-actions{margin-top:6px}.speed-hud{bottom:8px}.camera-controls{bottom:8px}.scene-label{max-width:70%}}
 /* The entire viewport belongs to the scene. All controls float over it. */
-:root{--lime:#d0ee91;--line:#cee5df38}html,body{margin:0;height:100%;width:100%;overflow:hidden;background:#143128}body{display:block;height:100dvh}header{position:fixed;z-index:6;inset:env(safe-area-inset-top) 0 auto;min-height:0;padding:10px 12px;background:linear-gradient(#142e37a8,transparent);border:0;pointer-events:none}header .brand{font-size:15px!important;text-shadow:0 1px 8px #123b37}.brand .eyebrow{font-size:7px!important;letter-spacing:1px}.topbuttons{gap:4px;pointer-events:auto}.topbuttons button{min-width:36px;min-height:36px;padding:6px 9px;background:#152d37a3;border-color:#e2f3df38;border-radius:12px;font-size:10px}#settingsBtn{font-size:0}#settingsBtn:after{content:'⚙';font-size:20px}#helpBtn{display:none}.shell{display:block;padding:0;height:100%;width:100%}.world{position:fixed;inset:0;border:0;border-radius:0;min-height:0;height:100%;width:100%}#world{height:100%;width:100%}.stats{position:fixed;top:calc(64px + env(safe-area-inset-top));left:12px;right:12px;z-index:5;display:flex;padding:0;gap:6px;pointer-events:none}.stat{background:#1735319e;border:1px solid #e2f3df28;border-radius:10px;padding:5px 8px;min-width:0}.stat:first-child{flex:1}.stat .eyebrow{display:none}.stat strong{font-size:10px;margin:0}.scene-label{top:calc(105px + env(safe-area-inset-top));left:12px;font-size:11px;background:transparent;border:0;padding:0;text-shadow:0 2px 5px #09282c;color:white;max-width:60%}.scene-label span{font-size:9px;opacity:.9}.signal-hud{position:absolute;top:calc(102px + env(safe-area-inset-top));right:12px;z-index:5;display:flex;align-items:center;gap:8px;padding:8px 10px;background:#102d35c4;border:1px solid #d7efe535;border-radius:13px;max-width:45%;pointer-events:none}.signal-hud i{width:12px;height:12px;min-width:12px;border-radius:50%;background:#9feb9d;box-shadow:0 0 10px currentColor;color:#9feb9d}.signal-hud b{font-size:10px;display:block}.signal-hud small{display:block;font-size:9px;color:#cdd9cd;margin-top:3px}.controls3d{position:fixed;bottom:calc(9px + env(safe-area-inset-bottom));left:9px;right:9px;z-index:7;display:block;padding:10px;border:1px solid #d6ebdc42;background:linear-gradient(135deg,#113b36d9,#12313ad9);border-radius:20px;box-shadow:0 5px 22px #07222530}.drive-actions{display:flex;gap:5px;margin:0 0 8px}.drive-actions button{min-height:38px;font-size:10px;background:#e7f5e513;border:1px solid #e8fce22b;border-radius:10px;padding:7px 3px}.drive-actions .active{background:#d0ee91!important;color:#1b3d36}.drive-actions .danger{color:#ffbfb4}.levers{display:grid;grid-template-columns:1fr 1fr;gap:12px}.lever label{font-size:10px;margin-bottom:0}.lever-row{gap:3px}.lever-row button{min-width:35px;min-height:39px;padding:0;font-size:23px;background:transparent;border-color:transparent}.lever-row input{height:36px;accent-color:#dcf6a7;touch-action:none}.status3d{display:none}.contract3d{display:flex;margin-top:5px;padding-top:7px;border-top:1px solid #edf3df25;gap:5px}.contract3d .route-name{font-size:12px;margin:0;max-width:230px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.contract3d .jobline{font-size:9px}.contract3d #arrivalLine{display:none}.contract3d button{min-height:37px;border-radius:11px;padding:7px 11px;font-size:10px}.contract3d .job-actions{max-width:none}.speed-hud{bottom:calc(217px + env(safe-area-inset-bottom));left:13px;padding:8px 11px;border:1px solid #e8fce24a;border-radius:14px;background:#10312fac;min-width:99px}.speed strong{font-size:39px}.speed-hud .meter{height:2px}.speed-hud small{font-size:7px}.camera-controls{bottom:calc(221px + env(safe-area-inset-bottom));right:12px;gap:4px}.camera-controls button{min-height:36px;padding:7px 10px;border-radius:10px;background:#163833a6;border-color:#e8fce239;font-size:9px;backdrop-filter:none}.dispatch{position:fixed;bottom:calc(188px + env(safe-area-inset-bottom));left:17px;right:17px;z-index:6;min-height:0;padding:3px 8px;background:#12312ca6;border:0;border-radius:7px;pointer-events:none}.dispatch span:last-child{font-size:8px;-webkit-line-clamp:1}.dispatch .lamp{width:6px;height:6px;min-width:6px;box-shadow:none}.routebar{position:fixed;top:calc(148px + env(safe-area-inset-top));left:12px;right:12px;z-index:5;width:calc(100% - 24px);min-height:26px;padding:5px 8px;background:#163c354f;border:1px solid #eefce424;border-radius:8px;font-size:8px}.progress{position:fixed;left:20px;right:20px;top:calc(176px + env(safe-area-inset-top));height:2px;z-index:6;background:#103c3629}.progress div{background:#d0ee91}.collapse-controls{position:fixed;right:14px;bottom:calc(190px + env(safe-area-inset-bottom));z-index:8;min-height:23px;padding:0 12px;background:#173b36b3;border:0;border-radius:9px;font-size:19px}.toast{bottom:calc(280px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:85%;width:max-content}.overlay{padding:10px;align-items:flex-end;background:#0b202a72;backdrop-filter:blur(3px)}.modal{border-radius:24px 24px 14px 14px;max-height:89dvh;width:min(900px,100%);padding:23px 19px;box-shadow:0 0 60px #08242b44}button,input,select{-webkit-tap-highlight-color:transparent}.modal h1{font-size:29px}.modal h2{font-size:24px}.modal .notice{font-size:11px}.modal .lead{font-size:13px}button:focus-visible{outline:2px solid #e3ffae;outline-offset:2px}.rain3d{position:absolute;inset:0;z-index:1;pointer-events:none;background-image:repeating-linear-gradient(104deg,transparent 0 23px,#d8eef549 24px,transparent 25px 89px);background-size:173px 111px;opacity:.5}.cab-overlay{border-bottom-width:24px}.cab-overlay:after{display:none}.world-label{font-size:9px;border-radius:6px;background:#163a39b0}.controls-collapsed .controls3d .levers,.controls-collapsed .controls3d .contract3d{display:none}.controls-collapsed .drive-actions{margin:0}.controls-collapsed .speed-hud{bottom:calc(102px + env(safe-area-inset-bottom))}.controls-collapsed .camera-controls{bottom:calc(103px + env(safe-area-inset-bottom))}.controls-collapsed .dispatch{bottom:calc(73px + env(safe-area-inset-bottom))}.controls-collapsed .collapse-controls{bottom:calc(76px + env(safe-area-inset-bottom))}.traffic-list{padding:12px 0;border-bottom:1px solid #c3dcc52c}.traffic-list b{color:#e4efc8}.traffic-list small{display:block;margin-top:5px;color:#aac7bd}.settingsgrid label{font-size:12px}@media(min-width:850px){.controls3d{left:50%;right:auto;transform:translateX(-50%);width:570px}.dispatch{left:calc(50% - 270px);right:calc(50% - 230px)}.collapse-controls{right:calc(50% - 280px)}.speed-hud{bottom:27px;left:25px}.camera-controls{bottom:27px;right:25px}.stats{max-width:600px}.routebar{max-width:570px}.progress{right:auto;width:554px}.scene-label{font-size:15px}.signal-hud{right:20px;top:70px}.signal-hud b{font-size:13px}.signal-hud small{font-size:11px}.overlay{align-items:center}}@media(max-height:510px) and (orientation:landscape){.shell{display:block}.world{min-height:0}.controls3d{width:300px;left:auto;right:8px;padding:7px;max-height:60dvh;overflow:auto}.stats{display:flex;right:320px;top:46px}.scene-label{top:82px}.signal-hud{top:50px;right:9px}.routebar{top:120px;width:45%}.progress{top:149px;right:55%}.dispatch{left:12px;right:330px;bottom:17px}.camera-controls{right:330px;bottom:45px}.speed-hud{bottom:46px}.collapse-controls{right:10px;bottom:200px}.drive-actions{flex-wrap:nowrap}.drive-actions button{flex:1}.contract3d{display:flex}.contract3d .job-actions{margin:0}}
+:root{--lime:#d0ee91;--line:#cee5df38}html,body{margin:0;height:100%;width:100%;overflow:hidden;background:#143128}body{display:block;height:100dvh}header{position:fixed;z-index:6;inset:env(safe-area-inset-top) 0 auto;min-height:0;padding:10px 12px;background:linear-gradient(#142e37a8,transparent);border:0;pointer-events:none}header .brand{font-size:15px!important;text-shadow:0 1px 8px #123b37}.brand .eyebrow{font-size:7px!important;letter-spacing:1px}.topbuttons{gap:4px;pointer-events:auto}.topbuttons button{min-width:36px;min-height:36px;padding:6px 9px;background:#152d37a3;border-color:#e2f3df38;border-radius:12px;font-size:10px}#settingsBtn{font-size:0}#settingsBtn:after{content:'⚙';font-size:20px}#helpBtn{display:none}.shell{display:block;padding:0;height:100%;width:100%}.world{position:fixed;inset:0;border:0;border-radius:0;min-height:0;height:100%;width:100%}#world{height:100%;width:100%}.stats{position:fixed;top:calc(64px + env(safe-area-inset-top));left:12px;right:12px;z-index:5;display:flex;padding:0;gap:6px;pointer-events:none}.stat{background:#1735319e;border:1px solid #e2f3df28;border-radius:10px;padding:5px 8px;min-width:0}.stat:first-child{flex:1}.stat .eyebrow{display:none}.stat strong{font-size:10px;margin:0}.scene-label{top:calc(105px + env(safe-area-inset-top));left:12px;font-size:11px;background:transparent;border:0;padding:0;text-shadow:0 2px 5px #09282c;color:white;max-width:60%}.scene-label span{font-size:9px;opacity:.9}.signal-hud{position:absolute;top:calc(102px + env(safe-area-inset-top));right:12px;z-index:5;display:flex;align-items:center;gap:8px;padding:8px 10px;background:#102d35c4;border:1px solid #d7efe535;border-radius:13px;max-width:45%;pointer-events:none}.signal-hud i{width:12px;height:12px;min-width:12px;border-radius:50%;background:#9feb9d;box-shadow:0 0 10px currentColor;color:#9feb9d}.signal-hud b{font-size:10px;display:block}.signal-hud small{display:block;font-size:9px;color:#cdd9cd;margin-top:3px}.controls3d{position:fixed;bottom:calc(9px + env(safe-area-inset-bottom));left:9px;right:9px;z-index:7;display:block;padding:10px;border:1px solid #d6ebdc42;background:linear-gradient(135deg,#113b36d9,#12313ad9);border-radius:20px;box-shadow:0 5px 22px #07222530}.drive-actions{display:flex;gap:5px;margin:0 0 8px}.drive-actions button{min-height:38px;font-size:10px;background:#e7f5e513;border:1px solid #e8fce22b;border-radius:10px;padding:7px 3px}.drive-actions .active{background:#d0ee91!important;color:#1b3d36}.drive-actions .danger{color:#ffbfb4}.levers{display:grid;grid-template-columns:1fr 1fr;gap:12px}.lever label{font-size:10px;margin-bottom:0}.lever-row{gap:3px}.lever-row button{min-width:35px;min-height:39px;padding:0;font-size:23px;background:transparent;border-color:transparent}.lever-row input{height:36px;accent-color:#dcf6a7;touch-action:none}.status3d{display:none}.contract3d{display:flex;margin-top:5px;padding-top:7px;border-top:1px solid #edf3df25;gap:5px}.contract3d .route-name{font-size:12px;margin:0;max-width:230px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.contract3d .jobline{font-size:9px}.contract3d #arrivalLine{display:none}.contract3d button{min-height:37px;border-radius:11px;padding:7px 11px;font-size:10px}.contract3d .job-actions{max-width:none}.speed-hud{bottom:calc(217px + env(safe-area-inset-bottom));left:13px;padding:8px 11px;border:1px solid #e8fce24a;border-radius:14px;background:#10312fac;min-width:99px}.speed strong{font-size:39px}.speed-hud .meter{height:2px}.speed-hud small{font-size:7px}.camera-controls{bottom:calc(221px + env(safe-area-inset-bottom));right:12px;gap:4px}.camera-controls button{min-height:36px;padding:7px 10px;border-radius:10px;background:#163833a6;border-color:#e8fce239;font-size:9px;backdrop-filter:none}.dispatch{position:fixed;bottom:calc(188px + env(safe-area-inset-bottom));left:17px;right:17px;z-index:6;min-height:0;padding:3px 8px;background:#12312ca6;border:0;border-radius:7px;pointer-events:none}.dispatch span:last-child{font-size:8px;-webkit-line-clamp:1}.dispatch .lamp{width:6px;height:6px;min-width:6px;box-shadow:none}.routebar{position:fixed;top:calc(148px + env(safe-area-inset-top));left:12px;right:12px;z-index:5;width:calc(100% - 24px);min-height:26px;padding:5px 8px;background:#163c354f;border:1px solid #eefce424;border-radius:8px;font-size:8px}.progress{position:fixed;left:20px;right:20px;top:calc(176px + env(safe-area-inset-top));height:2px;z-index:6;background:#103c3629}.progress div{background:#d0ee91}.collapse-controls{position:fixed;right:14px;bottom:calc(190px + env(safe-area-inset-bottom));z-index:8;min-height:23px;padding:0 12px;background:#173b36b3;border:0;border-radius:9px;font-size:19px}.overlay{padding:10px;align-items:flex-end;background:#0b202a72;backdrop-filter:blur(3px)}.modal{border-radius:24px 24px 14px 14px;max-height:89dvh;width:min(900px,100%);padding:23px 19px;box-shadow:0 0 60px #08242b44}button,input,select{-webkit-tap-highlight-color:transparent}.modal h1{font-size:29px}.modal h2{font-size:24px}.modal .notice{font-size:11px}.modal .lead{font-size:13px}button:focus-visible{outline:2px solid #e3ffae;outline-offset:2px}.rain3d{position:absolute;inset:0;z-index:1;pointer-events:none;background-image:repeating-linear-gradient(104deg,transparent 0 23px,#d8eef549 24px,transparent 25px 89px);background-size:173px 111px;opacity:.5}.cab-overlay{border-bottom-width:24px}.cab-overlay:after{display:none}.world-label{font-size:9px;border-radius:6px;background:#163a39b0}.controls-collapsed .controls3d .levers,.controls-collapsed .controls3d .contract3d{display:none}.controls-collapsed .drive-actions{margin:0}.controls-collapsed .speed-hud{bottom:calc(102px + env(safe-area-inset-bottom))}.controls-collapsed .camera-controls{bottom:calc(103px + env(safe-area-inset-bottom))}.controls-collapsed .dispatch{bottom:calc(73px + env(safe-area-inset-bottom))}.controls-collapsed .collapse-controls{bottom:calc(76px + env(safe-area-inset-bottom))}.traffic-list{padding:12px 0;border-bottom:1px solid #c3dcc52c}.traffic-list b{color:#e4efc8}.traffic-list small{display:block;margin-top:5px;color:#aac7bd}.settingsgrid label{font-size:12px}@media(min-width:850px){.controls3d{left:50%;right:auto;transform:translateX(-50%);width:570px}.dispatch{left:calc(50% - 270px);right:calc(50% - 230px)}.collapse-controls{right:calc(50% - 280px)}.speed-hud{bottom:27px;left:25px}.camera-controls{bottom:27px;right:25px}.stats{max-width:600px}.routebar{max-width:570px}.progress{right:auto;width:554px}.scene-label{font-size:15px}.signal-hud{right:20px;top:70px}.signal-hud b{font-size:13px}.signal-hud small{font-size:11px}.overlay{align-items:center}}@media(max-height:510px) and (orientation:landscape){.shell{display:block}.world{min-height:0}.controls3d{width:300px;left:auto;right:8px;padding:7px;max-height:60dvh;overflow:auto}.stats{display:flex;right:320px;top:46px}.scene-label{top:82px}.signal-hud{top:50px;right:9px}.routebar{top:120px;width:45%}.progress{top:149px;right:55%}.dispatch{left:12px;right:330px;bottom:17px}.camera-controls{right:330px;bottom:45px}.speed-hud{bottom:46px}.collapse-controls{right:10px;bottom:200px}.drive-actions{flex-wrap:nowrap}.drive-actions button{flex:1}.contract3d{display:flex}.contract3d .job-actions{margin:0}}
 
 /* 0.5 atmosphere pass: cold railway palette, vignette, restrained filmic contrast. */
 canvas{filter:saturate(.90) contrast(1.055) brightness(.97)}
@@ -257,7 +257,7 @@ body.main-menu-open4 .overlay:not(.perm-home){background:#101d24;backdrop-filter
 
 
 /* mobile in-game HUD: keep all information in reserved safe zones */
-@media(max-width:600px){.toast{top:calc(178px + env(safe-area-inset-top))!important;bottom:auto!important;max-width:86%!important;font-size:11px!important;padding:9px 13px!important}.route-telemetry4{display:none!important}.collapse-controls{display:none!important}.scene-label{top:calc(112px + env(safe-area-inset-top))!important;max-width:54%!important}.signal-hud{top:calc(105px + env(safe-area-inset-top))!important;right:10px!important;max-width:42%!important}.speed-hud{bottom:calc(216px + env(safe-area-inset-bottom))!important;left:10px!important}.camera-controls{bottom:calc(224px + env(safe-area-inset-bottom))!important;right:10px!important;max-width:58%!important}.camera-controls button{min-height:36px!important}.dispatch{min-height:26px!important;padding:5px 10px!important}.controls3d{bottom:calc(7px + env(safe-area-inset-bottom))!important;left:7px!important;right:7px!important;padding:9px!important;border-radius:18px!important}}
+@media(max-width:600px){.route-telemetry4{display:none!important}.collapse-controls{display:none!important}.scene-label{top:calc(112px + env(safe-area-inset-top))!important;max-width:54%!important}.signal-hud{top:calc(105px + env(safe-area-inset-top))!important;right:10px!important;max-width:42%!important}.speed-hud{bottom:calc(216px + env(safe-area-inset-bottom))!important;left:10px!important}.camera-controls{bottom:calc(224px + env(safe-area-inset-bottom))!important;right:10px!important;max-width:58%!important}.camera-controls button{min-height:36px!important}.dispatch{min-height:26px!important;padding:5px 10px!important}.controls3d{bottom:calc(7px + env(safe-area-inset-bottom))!important;left:7px!important;right:7px!important;padding:9px!important;border-radius:18px!important}}
 
 
 /* EA 0.12 live-dispatch polish */
@@ -348,7 +348,7 @@ main.shell .controls3d .job-actions #endTrip035{background:#232b2e;border-color:
 .garage-palette161{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
 .garage-palette161 select{width:100%;margin-top:5px}.garage-palette161 label{font-size:12px}
 .garage-work161{padding:9px 0;border-top:1px solid #554f43}.garage-work161 summary{cursor:pointer;color:#ecd5a7}
-.garage-work161 .depot-grid{gap:7px}.garage-modal.order-open162 .garage-hero{position:sticky;top:0;z-index:5;height:clamp(177px,42dvh,350px)}.garage-orders162{padding:9px 0}.garage-orders162 summary{font-weight:750;color:#e9cf9d;cursor:pointer;padding:9px 0}.garage-secondary162{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.garage-secondary162 button{min-height:37px}.garage-home162 .garage-hero{height:clamp(337px,61dvh,620px)}body:has(.garage-modal) .toast{top:auto!important;bottom:calc(18px + env(safe-area-inset-bottom))!important}.garage-shift161{color:#ddd3bf;margin-top:8px;font-size:11px}
+.garage-work161 .depot-grid{gap:7px}.garage-modal.order-open162 .garage-hero{position:sticky;top:0;z-index:5;height:clamp(177px,42dvh,350px)}.garage-orders162{padding:9px 0}.garage-orders162 summary{font-weight:750;color:#e9cf9d;cursor:pointer;padding:9px 0}.garage-secondary162{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.garage-secondary162 button{min-height:37px}.garage-home162 .garage-hero{height:clamp(337px,61dvh,620px)}.garage-shift161{color:#ddd3bf;margin-top:8px;font-size:11px}
 .garage-unavailable161{display:grid;place-items:center;position:absolute;inset:0;text-align:center;padding:35px;color:#eddfca;background:#282727}
 .garage-unavailable161[hidden]{display:none}
 @media(max-width:520px){.garage-hero{height:clamp(320px,57dvh,539px)}.garage-tool161{column-gap:3px}.garage-tool161 button{padding-inline:6px;min-height:34px}}
@@ -388,7 +388,7 @@ main.shell .controls3d .job-actions #endTrip035{background:#232b2e;border-color:
 #modal.garage-modal .garage-body .choice{background:#15232ae8;border-color:#59707b66}
 #modal.garage-modal #garageViewport163{position:absolute;z-index:4;right:calc(var(--garageSafeRight163) + 8px);top:calc(var(--garageSafeTop163) + 7px);min-height:33px;padding:4px 8px;line-height:1;background:#10191de6}
 #modal.garage-modal:has(.garage-sticks163:not([hidden])) .garage-scene-loco{display:none}
-body:has(.garage-modal) #toast{bottom:calc(14px + var(--perm-tg-bottom,0px))!important}
+
 @media (max-height:590px) and (orientation:landscape){
  #modal.garage-modal .garage-body{max-height:44%;width:min(580px,72vw);padding-inline:8px}
  #modal.garage-modal .garage-top{min-height:20px}
@@ -396,6 +396,8 @@ body:has(.garage-modal) #toast{bottom:calc(14px + var(--perm-tg-bottom,0px))!imp
  #modal.garage-modal .garage-status,#modal.garage-modal .garage-meter{display:none}
  #modal.garage-modal .garage-tool161 button{min-height:31px}
 }
+
+.garage-pa164{position:absolute;z-index:2;pointer-events:none;top:calc(var(--garageSafeTop163,0px) + 35px);left:calc(var(--garageSafeLeft163,0px) + 11px);max-width:70%;padding:5px 8px;border-radius:6px;border:1px solid #c5b88e38;background:#111b20d9;color:#eadcc0;font-size:10px;letter-spacing:.04em}
 </style><link rel="stylesheet" href="assets/menu-alpha02.css"><link rel="stylesheet" href="assets/telegram-safe-021.css"><link rel="stylesheet" href="assets/cockpit-alpha03.css"><script id="telegramSdk065" src="https://telegram.org/js/telegram-web-app.js?63" async></script><style>#railRadio034[data-radio-role=dispatcher] b{color:#8ce3ff}#railRadio034[data-radio-role=driver] b{color:#f4c888}#railRadio034[data-radio-role=line] b{color:#c6cddd}</style>
 <style>.perm-avatar-art147,.perm-avatar-art147 *{pointer-events:none!important}</style>
 <style>.audio-mix155{margin:12px 0 16px;padding:12px;border:1px solid #ffffff27;border-radius:12px;background:#0a1a22aa}.audio-mix155 h3{margin:0 0 5px}.audio-mix155 .notice{margin:3px 0 7px}.audio-mix-row155{display:grid;grid-template-columns:1fr max-content;gap:0 8px;align-items:center;margin-top:8px}.audio-mix-row155 label{padding:0;margin:0;font-size:13px}.audio-mix-row155 output{color:#c4eafb;font-variant-numeric:tabular-nums}.audio-mix-row155 input[type=range]{grid-column:1/-1;width:100%;height:34px;margin:0;padding:0;accent-color:#6bc8e0;touch-action:pan-y}.audio-mix-row155 input:focus-visible{outline:2px solid #d6f1ff;outline-offset:2px}</style>
@@ -403,6 +405,29 @@ body:has(.garage-modal) #toast{bottom:calc(14px + var(--perm-tg-bottom,0px))!imp
 #signalReason150:not([hidden]){display:block;color:#ffdfbd;font:inherit;font-size:clamp(8px,2.4vw,12px);line-height:1.13;margin-top:3px;overflow-wrap:anywhere}
 .signal-hud>div{min-width:0}
 </style><style>.settings-chooser151{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:9px;margin:12px 0 6px}.settings-chooser151 button{display:flex;flex-direction:column;justify-content:center;text-align:left;min-height:80px;padding:12px;gap:4px}.settings-chooser151 strong{font-size:15px}.settings-chooser151 span{font-size:11px;color:#cadadf;font-weight:400}.settings-subbar151{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}.settings-subbar151 h3{margin:0}.settings-subbar151 button{min-height:40px}.settings-switches151{margin-bottom:8px}.settings-chooser151 button:focus-visible,.settings-subbar151 button:focus-visible{outline:2px solid #d5f3fd;outline-offset:2px}</style>
+<style id="hudNotifications164">
+main.shell .controls3d .drive-actions #autoBtn[aria-pressed=true],
+body.perm-driver-3d148 main.shell .controls3d .drive-actions #autoBtn[aria-pressed=true]{
+ background:#d8efad!important; border-color:#eff9d7!important; color:#203528!important; text-shadow:none!important;
+}
+#toast{
+ position:fixed; z-index:40; pointer-events:none; user-select:none;
+ inset:calc(118px + max(env(safe-area-inset-top,0px),var(--perm-tg-top,0px))) auto auto calc(12px + max(env(safe-area-inset-left,0px),var(--perm-tg-left,0px)));
+ width:max-content; max-width:min(310px,calc(100vw - 32px - max(env(safe-area-inset-left,0px),var(--perm-tg-left,0px)) - max(env(safe-area-inset-right,0px),var(--perm-tg-right,0px)))); height:auto;
+ padding:7px 10px; border:1px solid #6c968f; border-left:3px solid #a6d9bb; border-radius:8px;
+ background:#102a2af5; color:#f1f8ef; box-shadow:0 3px 14px #0005;
+ font:600 12px/1.35 system-ui,sans-serif; text-align:left; overflow-wrap:anywhere;
+}
+#toast[data-tone="warning"]{border-color:#e4a462;color:#fff4d8;background:#32221cf7}
+#toast[data-tone="brief"]{max-width:min(260px,calc(100vw - 42px));font-size:11px;padding:5px 8px;box-shadow:none}
+body:has(#overlay:not([hidden])) #toast{
+ inset:auto auto calc(14px + max(env(safe-area-inset-bottom,0px),var(--perm-tg-bottom,0px))) calc(12px + max(env(safe-area-inset-left,0px),var(--perm-tg-left,0px)))
+}
+@media (orientation:landscape) and (max-height:510px){
+ #toast{top:calc(58px + max(env(safe-area-inset-top,0px),var(--perm-tg-top,0px)));max-width:min(285px,42vw)}
+ body:has(#overlay:not([hidden])) #toast{top:auto}
+}
+</style>
 </head><body><section id="programBoot146" aria-labelledby="programBootTitle146">
  <style>#programBoot146[hidden]{display:none}#programBoot146{position:fixed;inset:0;display:grid;place-items:center;box-sizing:border-box;z-index:3000;padding:16px;background:#0d1417;color:#e5ebe8}#programBoot146 .boot-card{box-sizing:border-box;width:min(410px,100%);padding:26px;border:1px solid #3c5052;border-radius:20px;background:#172225}#programBoot146 .boot-eyebrow{font-size:.77rem;letter-spacing:.13em;color:#a6c4ac}#programBoot146 h1{margin:.5rem 0 1rem;font:700 clamp(1.7rem,6vw,2.1rem)/1.1 system-ui,sans-serif}#programBootMeter146{display:block;width:100%;height:.65rem;accent-color:#b8d596}#programBootStatus146{margin:.65rem 0 0;min-height:2.6em;color:#bacbca}</style>
  <div class="boot-card"><div class="boot-eyebrow">PERM VL · УРАЛЬСКАЯ СМЕНА</div><h1 id="programBootTitle146">Подготовка графики</h1><progress id="programBootMeter146" value="0" max="4" aria-label="Подготовка графики"></progress><p id="programBootStatus146" role="status">Запускаем игру…</p></div>
@@ -419,12 +444,12 @@ body:has(.garage-modal) #toast{bottom:calc(14px + var(--perm-tg-bottom,0px))!imp
 </section>
 <div id="pauseBadge" class="pausebadge" hidden>ПАУЗА</div><div id="renderError" class="render-error" hidden></div></section>
 <div class="dispatch"><i class="lamp"></i><span id="dispatch">Получите задание в депо.</span></div><div class="progress"><div id="progress"></div></div><button id="miniMapBtn" class="routebar"><span id="routeStart">ПЕРМЬ II</span><span id="routeDistance">Карта маршрута ↗</span><span id="routeEnd">ЕКАТЕРИНБУРГ</span></button>
-<section class="controls3d" aria-label="Пульт машиниста"><div class="drive-actions"><button id="pauseBtn">Ⅱ Пауза</button><button id="autoBtn" aria-label="Автоведение" aria-pressed="false">Авто: выкл</button><button id="hornBtn">Гудок</button><button id="reverseBtn">Реверс</button><button id="emergencyBtn" class="danger" aria-label="Экстренное торможение" title="Экстренное торможение">Экстр. стоп</button></div><div class="levers"><div class="lever"><label for="throttle">Тяга <b id="throttleValue">0 / 8</b></label><div class="lever-row"><button id="powerMinus" aria-label="Уменьшить тягу">−</button><input id="throttle" type="range" min="0" max="8" value="0"><button id="powerPlus" aria-label="Добавить тягу">+</button></div></div><div class="lever"><label for="brake">Тормоз <b id="brakeValue">0%</b></label><div class="lever-row"><button id="brakeMinus" aria-label="Отпустить тормоз">−</button><input id="brake" type="range" min="0" max="100" value="0"><button id="brakePlus" aria-label="Затормозить">+</button></div></div></div><div class="status3d"><span id="physics">ТМ 5.0 бар</span><span id="reverserLabel">ВПЕРЁД</span><button id="coastBtn">Тяга 0</button></div><div class="contract3d"><div><small id="jobNumber"></small><div class="route-name" id="destination">Первый рейс</div><div class="jobline" id="cargoLine">Выберите груз в депо</div><div class="jobline" id="arrivalLine"></div></div><div class="job-actions"><button id="depotBtn" class="primary">Депо</button><button id="unloadBtn" class="primary" hidden>Сдать груз</button><button id="endTrip035" class="end-trip035" hidden>Отказаться от груза</button></div></div></section></main><div id="overlay" class="overlay" hidden><div id="modal" class="modal" role="dialog" aria-modal="true" aria-label="Меню игры"></div></div><div id="toast" class="toast" hidden></div><div id="railRadio034" class="radio-caption034" role="status" aria-live="polite" hidden></div>
+<section class="controls3d" aria-label="Пульт машиниста"><div class="drive-actions"><button id="pauseBtn">Ⅱ Пауза</button><button id="autoBtn" aria-label="Автоведение" aria-pressed="false">Авто: выкл</button><button id="hornBtn">Гудок</button><button id="reverseBtn">Реверс</button><button id="emergencyBtn" class="danger" aria-label="Экстренное торможение" title="Экстренное торможение">Экстр. стоп</button></div><div class="levers"><div class="lever"><label for="throttle">Тяга <b id="throttleValue">0 / 8</b></label><div class="lever-row"><button id="powerMinus" aria-label="Уменьшить тягу">−</button><input id="throttle" type="range" min="0" max="8" value="0"><button id="powerPlus" aria-label="Добавить тягу">+</button></div></div><div class="lever"><label for="brake">Тормоз <b id="brakeValue">0%</b></label><div class="lever-row"><button id="brakeMinus" aria-label="Отпустить тормоз">−</button><input id="brake" type="range" min="0" max="100" value="0"><button id="brakePlus" aria-label="Затормозить">+</button></div></div></div><div class="status3d"><span id="physics">ТМ 5.0 бар</span><span id="reverserLabel">ВПЕРЁД</span><button id="coastBtn">Тяга 0</button></div><div class="contract3d"><div><small id="jobNumber"></small><div class="route-name" id="destination">Первый рейс</div><div class="jobline" id="cargoLine">Выберите груз в депо</div><div class="jobline" id="arrivalLine"></div></div><div class="job-actions"><button id="depotBtn" class="primary">Депо</button><button id="unloadBtn" class="primary" hidden>Сдать груз</button><button id="endTrip035" class="end-trip035" hidden>Отказаться от груза</button></div></div></section></main><div id="overlay" class="overlay" hidden><div id="modal" class="modal" role="dialog" aria-modal="true" aria-label="Меню игры"></div></div><div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div><div id="railRadio034" class="radio-caption034" role="status" aria-live="polite" hidden></div>
 <script>
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-1.5.13';
+const PERM_VL_ALPHA_BUILD='beta-1.5.14';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -834,11 +859,11 @@ function localAutovod044(){
   }
   if(S.reverse===1){S.throttle=0;S.brake=100;if(S.speed>.10)return;S.reverse=-1;}
   if(signed>0){S.throttle=0;S.brake=100;if(S.speed<=.10)S.reverse=1;return;}
-  freightAutoBrake043(gap<=.065&&!alignment?Math.max(.030,gap-.018):Math.max(0,gap-.018),7,-j.dir);
+  freightAutoBrake043(gap<=.065&&!alignment?Math.max(.030,gap-.018):Math.max(0,gap-.018),7,-j.dir,true);
   return;
  }
  const limit=signed<.30?Math.min(22,S.limit):signed<1.4?Math.min(43,S.limit):Math.max(22,S.limit-4);
- freightAutoBrake043(signed<=.065&&!alignment?Math.max(.030,signed-.018):Math.max(0,signed-.018),limit,j.dir);
+ freightAutoBrake043(signed<=.065&&!alignment?Math.max(.030,signed-.018):Math.max(0,signed-.018),limit,j.dir,true);
 }
 function localSignalFence044(){
  if(!localPax044(S.job)||!S.auto)return null;
@@ -1048,7 +1073,12 @@ let volatileSave4=null,storageAvailable4=true;
 try{const data=localStorage.getItem('permvl-3d-v1');if(data)restore(JSON.parse(data))}catch(e){storageAvailable4=false}
 let modalKind='',toastTimer=0,last=0,uiTimer=0,saveTimer=0,accumulator=0,storageWarned=false;const c=$('world');
 function save(){const payload=JSON.stringify({...S,version:2});volatileSave4=payload;try{localStorage.setItem('permvl-3d-v1',payload);storageAvailable4=true;return true}catch(e){storageAvailable4=false;storageWarned=true;return false}}
-function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3500)}
+function toast(t,tone='info'){
+ const node=$('toast');
+ if(tone==='brief'&&!node.hidden&&node.dataset.tone==='warning')return;
+ node.dataset.tone=tone;node.textContent=t;node.hidden=false;clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>{node.hidden=true},tone==='warning'?5400:tone==='brief'?2400:3500)
+}
 let previousFocus=null;
 function frontMenuStatic065(kind=modalKind){return kind==='mainmenu'||kind==='newgame_setup'||!!menuReturn4||(!S.job&&kind==='depot')}
 function openModal(kind,html){discardPermMenuAvatar147();const rp=$('cabRadioPanel'),rt=$('cabRadioToggle');if(rp&&!rp.hidden){rp.hidden=true;rt?.setAttribute('aria-expanded','false')}garageCloseCanvas4();save();if(!modalKind)previousFocus=document.activeElement;modalKind=kind;menuPreview4=false;document.body.classList.toggle('main-menu-open4',frontMenuStatic065(kind));$('modal').className='modal';$('overlay').className='overlay';$('modal').innerHTML=html;$('modal').scrollTop=0;$('overlay').hidden=false;document.body.style.overflow='hidden';$('modal').querySelector('button:not([disabled]),select:not([disabled]),input:not([disabled])')?.focus({preventScroll:true});if(!frontMenuStatic065(kind))updateUI()}
@@ -1701,16 +1731,18 @@ function freightAutoRecovery043(st,allowInside=false){
  const rear=front-consist,reverseSignal=nextSignal4(rear,-1);
  return reverseSignal.aspect!=='red'||reverseSignal.distance>Math.max(0,back)+12;
 }
-function freightAutoBrake043(distanceKm,limit,dir){
+function freightAutoBrake043(distanceKm,limit,dir,servicePassenger=false){
  const v=S.speed/3.6;
  const downhill=Math.max(0,-routeGrade4(S.pos)*9.81*dir);
  const fullDec=Math.max(.08,brakingDecel()/3.6-downhill);
  // In-game distance uses accelerated travel. Allow pneumatic filling time before assuming braking force.
- const ahead=Math.max(0,distanceKm)*1000/TRAVEL_RATE,lag=3.1;
- const dec=fullDec*.67,slow=3.6*(Math.sqrt((dec*lag)**2+2*dec*ahead)-dec*lag);
+ const ahead=Math.max(0,distanceKm)*1000/TRAVEL_RATE,lag=servicePassenger?4.1:3.1;
+ const dec=servicePassenger?Math.max(.06,brakingDecel()/3.6*.57-downhill):fullDec*.67,slow=3.6*(Math.sqrt((dec*lag)**2+2*dec*ahead)-dec*lag);
  const desired=Math.min(limit,distanceKm>.028?Math.max(2.4,slow):0);
  if(S.speed>desired+.35||desired===0){
-  S.throttle=0;S.brake=clamp(23+(S.speed-desired)*12,22,100);
+  // The normal passenger braking curve uses service pressure and
+  // starts earlier. Red/obstacle protection can still request emergency pressure.
+  S.throttle=0;S.brake=clamp(23+(S.speed-desired)*(servicePassenger?9:12),22,servicePassenger&&S.speed>18?82:100);
  }else if(S.speed<desired-.5){
   S.brake=0;S.throttle=desired<8?1:(desired<24?3:(S.season===3&&S.speed<20?5:8));
  }else{S.brake=0;S.throttle=0}
@@ -1754,7 +1786,7 @@ function advanceDayClock154(dt){
 }
 function update(dt){if(isFrozen())return;updateTraffic(dt);S.visualTime+=dt;advanceDayClock154(dt);
  if(S.mode==='turnaround'){S.turnaround+=dt;S.speed=0;S.throttle=0;S.brake=100;S.air=100;if(S.turnaround>=TURNAROUND_DURATION4){const passenger=passengerJob033(S.job);S.turnaround=TURNAROUND_DURATION4;S.mode=passenger?'coupling':'running';S.couple=passenger?0:3.5;S.brake=0;S.air=0;setControls(0,0);if(S.audio){tone(68,.28,.095,'triangle');tone(43,.42,.075,'triangle',.12)}toast(passenger?'Перецепка завершена. Идёт посадка пассажиров.':'Перецепка завершена. Машинист перешёл в другую кабину — состав готов к отправлению обратно.');save()}return}
- if(S.mode==='coupling'){S.couple+=dt;if(S.couple>=passengerBoardTime033(S.job)){S.mode='running';S.couple=passengerBoardTime033(S.job);if(S.audio){tone(70,.3,.1,'triangle');tone(45,.4,.08,'triangle',.1)}toast(passengerJob033(S.job)?'Посадка завершена. Двери закрыты.':'Сцеплено. Тормоз отпущен — добавьте тягу!');save()}return}
+ if(S.mode==='coupling'){S.couple+=dt;if(S.couple>=passengerBoardTime033(S.job)){S.mode='running';S.couple=passengerBoardTime033(S.job);if(S.audio){tone(70,.3,.1,'triangle');tone(45,.4,.08,'triangle',.1)}toast(passengerJob033(S.job)?'Посадка завершена. Двери закрыты.':'Сцеплено. Тормоз отпущен — добавьте тягу!','brief');save()}return}
  if(S.mode!=='running'||!S.job)return;
  if(passengerJob033(S.job)&&S.passengerAlight>0){
   const st=stops[S.passengerStopId],j=S.job,doors=st?playerBoardingDoors061(st):[];
@@ -2101,32 +2133,92 @@ const locoPrototype111={
 function locoSmooth111(mesh,col,points){
  const a=points[0];for(let i=1;i<points.length-1;i++)mesh.tri(a,points[i],points[i+1],col);
 }
+/* Reference-guided visual detail only: no changed shell length, rail gauge or rolling poses.
+   Pairs describe different louvre / access-panel rhythms across the engine room. */
+const locoDetailStyle164={
+ 'ВЛ10': {panels:[[-4.5,.71],[-2.58,.65],[.42,.78]],w:.41,bogie:'#5d6460',roof:[-.52,1.94],edge:'#a19b83'},
+ 'ВЛ11': {panels:[[-4.51,.91],[-1.85,.56],[1.75,.54]],w:.33,bogie:'#50585d',roof:[-.86,.60,2.38],edge:'#adb1a6'},
+ 'ВЛ8':{panels:[[-4.60,.70],[-1.0,.62],[1.8,.72]],w:.37,bogie:'#60564d',roof:[-.47,2.56],edge:'#afa08a'},
+ 'ВЛ23':{panels:[[-2.56,.60],[0,.66],[2.56,.60]],w:.39,bogie:'#4f5b52',roof:[-.88,.95],edge:'#9f947b'},
+ '2ТЭ10В':{panels:[[-4.13,1.43],[-1.65,.91],[1.45,.59]],w:.55,bogie:'#636056',roof:[-3.98,-.28],edge:'#8c8a77'},
+ '2ТЭ116':{panels:[[-4.34,1.11],[-2.33,1.23],[-.38,1.03]],w:.62,bogie:'#4a5758',roof:[-3.91,-2.52,1.02],edge:'#9c9b8f'},
+ '2ЭС6':{panels:[[-3.63,.66],[-1.63,.52],[1.09,.49]],w:.38,bogie:'#525c60',roof:[-.44,1.18],edge:'#969a9a'},
+ '2ЭС10':{panels:[[-5.20,.88],[-2.02,.58],[-.32,.62],[2.46,.60]],w:.33,bogie:'#4c565f',roof:[.16,2.16],edge:'#9a9b97'}
+};
+function decorateLoco164(m,loco,front,low){
+ const model=locoDetailStyle164[loco];if(!model)return;
+ const d=front?1:-1,modern=Object.hasOwn(modernElectric053,loco),old=locoPrototype111[loco],single=loco==='ВЛ23',
+   end=modern?7.65:old[4]*.5,top=modern?4.46:old[7],diesel=isDiesel4(loco);
+ const span=(v,w)=>[Math.min(d*(v-w/2),d*(v+w/2)),Math.max(d*(v-w/2),d*(v+w/2))];
+ const slab=(s,x,y,hi,z,w,c)=>{const [a,b]=span(z,w);sidePanel052(m,s,x,y,hi,a,b,c)};
+ for(const s of [-1,1]){
+  for(const [z,len] of model.panels){
+   slab(s,1.574,2.24,2.24+model.w,z,len,'#3b4643');
+   if(!low){slab(s,1.579,2.27,2.301,z,len*.84,model.edge);slab(s,1.579,2.36,2.383,z-len*.21,len*.25,'#77796c')}
+  }
+  for(const z of [-4.26,4.26]){
+   // A narrow bogie frame rail and contrasting axlebox tie, not a brake disc "body".
+   slab(s,1.125,.78,.99,z,single||diesel?3.13:2.55,model.bogie);
+   if(!low)slab(s,1.133,1.035,1.073,z,single||diesel?2.45:1.55,'#73796d');
+  }
+  if(!low){
+   for(const v of (single?[-end+1.79,end-1.79]:[end-1.75])){
+    const [z0,z1]=span(v,.075);
+    sidePanel052(m,s,1.566,2.27,2.77,z0,z1,model.edge);
+   }
+  }
+ }
+ if(!low)for(const z of model.roof) {
+  m.box(diesel?.43:0,top+.035,d*z,diesel?.29:.56,.065,.63,diesel?'#4c5655':'#687570');
+  const zz=d*z;m.beam([-.43,top+.072,zz],[.42,top+.072,zz],.031,'#748078')
+ }
+}
+
 function loco3D(mesh,center,front,local=false,paint=locomotivePaintKey032(),low=false){
- if(Object.hasOwn(modernElectric053,S.loco))return modernLoco3D053(mesh,center,front,local,paint,low);
+ if(Object.hasOwn(modernElectric053,S.loco)){modernLoco3D053(mesh,center,front,local,paint,low);decorateLoco164(mesh,S.loco,front,low);return}
  const v=locoPrototype111[S.loco]||locoPrototype111.ВЛ10;
  let [body,stripe,roof,lower,L,round,slope,top,pan,shape]=v;
  if(paint!=='factory'&&Object.hasOwn(locomotivePaint032,paint)){const p=locomotivePaint032[paint];body=p.body||body;stripe=p.stripe||stripe;roof=p.roof||roof;lower=p.lower||lower}
  const vl10=S.loco==='ВЛ10', f=front?1:-1,end=L*.5,diesel=shape>=4,single=shape===3;
  mesh.transform(local?0:trackX(center),local?0:trackHeight(center),local?0:center,local?0:trackYaw(center));
  const skin=(z,nose)=>{
-  const w=nose?1.55-(vl10?.135:round):1.55,h=nose?top-(vl10?.09:.14):top,s=nose?slope:0,c=vl10?(nose?.22:.35):nose?.18:.30;
-  return [[-w+.17,1.50,z],[w-.17,1.50,z],[w,1.71,z],[w,2.42,z],[w,2.57,z],[w,3.86,z-f*s*.68],[w-c*.48,h-.21,z-f*s],[w-c,h,z-f*s],[-w+c,h,z-f*s],[-w+c*.48,h-.21,z-f*s],[-w,3.86,z-f*s*.68],[-w,2.57,z],[-w,2.42,z],[-w,1.71,z]]
+  const w=nose?1.55-(vl10?.135:round):1.55,h=nose?top-(vl10?.09:.14):top,s=nose?slope:0,tip=z<0?-1:1,c=vl10?(nose?.22:.35):nose?.18:.30;
+  return [[-w+.17,1.50,z],[w-.17,1.50,z],[w,1.71,z],[w,2.42,z],[w,2.57,z],[w,3.86,z-tip*s*.68],[w-c*.48,h-.21,z-tip*s],[w-c,h,z-tip*s],[-w+c,h,z-tip*s],[-w+c*.48,h-.21,z-tip*s],[-w,3.86,z-tip*s*.68],[-w,2.57,z],[-w,2.42,z],[-w,1.71,z]]
  };
- const core=[skin(-end,false),skin(f>0?-end+.40:-end+.80,false),skin(f>0?end-.80:end-.40,false),skin(end,false)];
+ const core=[skin(-end,false),skin(single?-end+1.15:f>0?-end+.40:-end+.80,false),skin(single?end-1.15:f>0?end-.80:end-.40,false),skin(end,false)];
  core[f>0?3:0]=skin(f*end,true);
  if(single)core[f>0?0:3]=skin(-f*end,true);if(mesh.captureCabShell077)mesh.cabShell077=core;
  const band=[lower,lower,body,stripe,body,roof,roof,roof,roof,roof,body,stripe,body,lower];
  for(let k=1;k<core.length;k++)for(let i=0;i<14;i++){const j=(i+1)%14,a=core[k-1],b=core[k];mesh.quad(a[i],a[j],b[j],b[i],band[i])}
- for(let k of [0,3]){const pol=core[k],d=k===3?1:-1;for(let i=1;i<pol.length-1;i++){
-  const p=pol[i],q=pol[i+1],c=Math.max(p[1],q[1])>top-.04?roof:body;
-  if(d>0)mesh.tri(pol[0],p,q,c);else mesh.tri(pol[0],q,p,c)
- }}
+ for(const k of [0,3]){
+  const r=core[k],pairs=[[0,1],[13,2],[12,3],[11,4],[10,5],[9,6],[8,7]];
+  for(let i=1;i<pairs.length;i++){
+   const [a,b]=pairs[i-1],[c,d]=pairs[i],q=[r[a],r[b],r[d],r[c]];
+   mesh.quad(...(k===3?q:q.reverse()),i===6?roof:body)
+  }
+ }
  mesh.box(0,1.27,0,3.02,.52,L-.13,lower);
  const face=(d,closed=false)=>{
-  const z=(y,near=.018)=>d*(end+near-slope*(vl10?(y<=3.86?clamp((y-2.57)/1.29,0,1)*.68:.68+clamp((y-3.86)/.31,0,1)*.32):(y>3.1?Math.min(1,(y-3.1)/.92):0)));
-  const q=(poly,col,near)=>{const a=poly.map(([x,y])=>[x,y,z(y,near)]);locoSmooth111(mesh,col,d>0?a:a.reverse())};
+  const cap=core[d===1?3:0],edge=[cap[1],cap[2],cap[3],cap[4],cap[5],cap[6],cap[7]];
+  const z=(y,near=.018)=>{
+   const k=Math.max(1,edge.findIndex(p=>p[1]>=y));
+   return lerp(edge[k-1][2],edge[k][2],clamp((y-edge[k-1][1])/(edge[k][1]-edge[k-1][1]),0,1))+d*near
+  };
+  const q=(poly,col,near)=>{
+   const split=(a,y,sign)=>{const out=[];for(let i=0;i<a.length;i++){
+    const p=a[i],q=a[(i+1)%a.length],inP=(p[1]-y)*sign>=0,inQ=(q[1]-y)*sign>=0;
+    if(inP)out.push(p);if(inP!==inQ)out.push([lerp(p[0],q[0],(y-p[1])/(q[1]-p[1])),y]);
+   }return out};
+   const ys=poly.map(p=>p[1]),min=Math.min(...ys),max=Math.max(...ys);
+   if(max-min<.00001)return;
+   const cuts=[min,...edge.map(v=>v[1]).filter(v=>v>min&&v<max),max];
+   for(let i=1;i<cuts.length;i++){
+    const section=split(split(poly,cuts[i-1],1),cuts[i],-1),a=section.map(([x,y])=>[x,y,z(y,near)]);
+    if(a.length>=3)locoSmooth111(mesh,col,d>0?a:a.reverse())
+   }
+  };
   if(closed){mesh.box(0,2.73,d*(end-.015),1.01,2.37,.13,'#273b37');mesh.box(0,2.63,d*(end+.054),.66,1.97,.11,'#3f4b43');if(!low)for(let y of [2.4,2.9,3.25])mesh.box(.25,y,d*(end+.12),.20,.04,.05,'#91998a');return}
-  const pane=vl10?.54:shape===2?.37:shape===4?.42:.43,middle=vl10?.075:shape===3?.055:.10;
+  const pane=vl10?.54:shape===2?.37:shape===3?.48:shape===4?.42:shape===5?.46:.43,middle=vl10?.075:shape===3?.055:.10;
   for(const s of [-1,1]){
    const pg=[[middle,3.30],[middle+pane*2,3.30],[middle+pane*1.78,4.03],[middle+.04,4.06]].map(([x,y])=>[s*x,y]);
    q(s>0?pg:pg.reverse(),'#202f32',.033);
@@ -2139,7 +2231,16 @@ function loco3D(mesh,center,front,local=false,paint=locomotivePaintKey032(),low=
   }
   mesh.cylinder(0,4.23,d*(end-slope+.053),shape===4?.28:.235,.22,'#303a32',low?6:10,'z');
   mesh.cylinder(0,4.23,d*(end-slope+.169),.173,.042,'#fff0c1',low?6:10,'z');
-  if(shape===2||shape===3||shape===4)q([[-1.21,2.63],[0,2.39],[1.21,2.63],[1.21,2.80],[0,2.59],[-1.21,2.80]],stripe,.043);
+  if(single){
+   const red=paint==='factory'?'#9b4134':stripe;
+   q([[-1.19,2.44],[1.19,2.44],[1.19,2.65],[-1.19,2.65]],red,.044);
+   for(const dy of [2.44,2.65])q([[-1.19,dy-.015],[1.19,dy-.015],[1.19,dy+.015],[-1.19,dy+.015]],stripe,.047);
+   if(!low){
+    mesh.cylinder(0,2.949,d*(end+.045),.146,.050,'#9b5745',9,'z');
+    mesh.cylinder(0,2.949,d*(end+.074),.075,.026,'#ba9c67',8,'z');
+   }
+  }
+  else if(shape===2||shape===4)q([[-1.21,2.63],[0,2.39],[1.21,2.63],[1.21,2.80],[0,2.59],[-1.21,2.80]],stripe,.043);
   else if(vl10&&paint==='factory'){
    const red='#a94338',linen='#e0c587';
    q([[-1.36,2.36],[1.36,2.36],[1.36,2.66],[-1.36,2.66]],red,.043);
@@ -2232,6 +2333,7 @@ function loco3D(mesh,center,front,local=false,paint=locomotivePaintKey032(),low=
    mesh.box(0,y,z-.18,1.85,.055,.14,'#2e403a');
   }
  }
+ decorateLoco164(mesh,S.loco,front,low);
 }
 
 // Original low-poly rolling stock silhouettes; dimensions stay on the existing game envelope.
@@ -2537,7 +2639,7 @@ function trainProxy065(type,tail=false){
  let model=modelCache3D.get(key);if(model)return model;
  const m=new Mesh3D(4200),emu=type.startsWith('emu'),loco=type.startsWith('eng'),coach=emu||type==='passenger',motor=type==='emu-motor',
   nose=type==='emu-head'||type==='emu-rear',lead=type==='emu-head'||type==='emu-motor-lead',
-  h=loco?7.53:lead?7.83:emu?6.73:6.24,steel='#303839';
+  h=type==='eng-vl23'?7.10:loco?7.53:lead?7.83:emu?6.73:6.24,steel='#303839';
  const box=(...a)=>m.box(...a);
  box(0,1.42,0,2.77,.27,h*1.98,steel);
  for(const z of[-h*.63,h*.63]){
@@ -2553,7 +2655,15 @@ function trainProxy065(type,tail=false){
    sidePanel052(m,s,1.485,2.52,2.68,-h+.26,h-.26,cabRed);
    if(emu||type==='eng-modern')for(const z of[-h+.84,h-.88])sidePanel052(m,s,1.489,1.62,3.87,z-.48,z+.48,cabRed)
   }
-  if(nose||loco)box(0,3.44,h+.014,2.26,.66,.041,'#59737c');
+  if(nose||loco){
+   if(type==='eng-vl23'){
+    for(const d of[-1,1]){
+     for(const x of[-.53,.53])box(x,3.43,d*(h+.016),.91,.56,.038,'#59737c');
+     box(0,2.52,d*(h+.019),2.40,.17,.034,'#9b4134');
+     box(0,4.045,d*(h+.014),.29,.22,.051,'#c7c1a8');
+    }
+   }else box(0,3.44,h+.014,2.26,.66,.041,'#59737c');
+  }
   if(motor||type==='emu-motor-lead'){m.beam([0,4.30,-1.7],[0,6.53,-.53],.07,steel);box(0,6.54,-.54,1.54,.065,.13,steel)}
  }else if(type==='tank'){
   m.cylinder(0,2.77,0,1.22,11.93,'#3b70a0',7,'z');
@@ -2568,7 +2678,7 @@ function trainProxy065(type,tail=false){
  const buffer=GL.createBuffer();m.data=m.data.slice(0,m.count);upload3D(buffer,m);
  model={mesh:m,buffer,proxy065:true};modelCache3D.set(key,model);return model;
 }
-function proxyTrainEngine065(loco){return trainProxy065(loco==='2ЭС6'||loco==='2ЭС10'?'eng-modern':isDiesel4(loco)?'eng-diesel':'eng-electric')}
+function proxyTrainEngine065(loco){return trainProxy065(loco==='ВЛ23'?'eng-vl23':loco==='2ЭС6'||loco==='2ЭС10'?'eng-modern':isDiesel4(loco)?'eng-diesel':'eng-electric')}
 function queueTrainProxy065(model,x,y,z,yaw){
  if(!model.proxy065||!trainView065||!railInst065)return false;
  let group=railGroups065.get(model);if(!group){group=[];railGroups065.set(model,group)}
@@ -2761,7 +2871,7 @@ function couplerAnchor070(front,dir,slot,atFront,bot=null,lateral=0,hoseSide=0,h
 function conventionalCouplerSlots070(loco,count,slide=0,mode='all'){
  const single=loco==='ВЛ23',half=locoCouplerHalf070(loco),slots=[];
  if(mode!=='wagons'){
-  slots.push({dist:8,half,y:1.19});if(!single)slots.push({dist:24,half,y:1.19})
+  slots.push({dist:8,half,y:1.19,unit164:!single});if(!single)slots.push({dist:24,half,y:1.19,unit164:true})
  }
  if(mode!=='loco')for(let i=0;i<count;i++)slots.push({dist:(single?23:39)+i*13.8+slide,half:6.25,y:1.24,detached:slide>.42&&i===0&&mode==='all'});
  return slots
@@ -2782,6 +2892,37 @@ function flexibleHose070(mesh,a,b,sag,shade,segments=5){
  const span=Math.min(.09,.07/Math.hypot(b[0]-a[0],b[2]-a[2])),join=trim(mid,knots[Math.ceil(n*.5)],span*6);
  mesh.beam(mid,join,.104,'#67716e')
 }
+/* A compact folded gangway on these two-section units. It is rendered from actual end poses,
+   so it follows horizontal/vertical bending without moving any traction or collision reference. */
+function flexibleGangway164(mesh,a,b,half=.46){
+ // Endpoint arrays are bottom-left, bottom-right, top-right and top-left in each body plane.
+ let old=null;
+ for(const [t,flare] of [[0,0],[.18,.025],[.38,-.015],[.62,.02],[.82,-.015],[1,0]]){
+  const ring=a.map((p,i)=>{
+   const q=p.map((v,k)=>lerp(v,b[i][k],t));
+   const width=[i===0||i===3?-1:1, i<2?-.7:.7];
+   q[0]+=width[0]*flare*(half/.46);q[1]+=width[1]*flare;return q
+  });
+  if(old)for(let k=0;k<4;k++){const next=(k+1)%4;mesh.quad(old[k],ring[k],ring[next],old[next],flare<0?'#394445':'#30393a')}
+  old=ring;
+ }
+}
+function drawGarageJoint164(mesh,half,gap,emu){
+ const end=-half,back=end-gap;
+ const floor=emu?1.64:1.75,top=emu?3.70:3.64,w=emu?.54:.46;
+ const ring=z=>[[-w,floor,z],[w,floor,z],[w,top,z],[-w,top,z]];
+ flexibleGangway164(mesh,ring(end+.022),ring(back-.022),w);
+ mesh.beam([0,1.19,end-.12],[0,1.19,back+.12],.19,'#465052');
+ for(const x of [-.32,.32])flexibleHose070(mesh,[x,1.19,end-.04],[x,1.19,back+.04],.13,'#343c3e',4);
+}
+function garageStockSlots164(){
+ const emu=garageEmu162();
+ if(S.loco==='ВЛ23'&&!emu)return [[1,4.6]];
+ const h=emu?7.83:locoCouplerHalf070(S.loco),gap=emu?.46:.91;
+ // Keep the leading vehicle where the cab camera, lamps and controls were authored.
+ return [[1,9.2],[2,9.2-2*h-gap]]
+}
+
 function appendCouplers070(mesh,front,dir,slots,bot=null,lateral=0){
  const v=trainView065,eyeZ=v?v.front+v.eye[2]:front,
   range=S.quality==='high'?228:148,near=S.quality==='high'?112:76;
@@ -2795,6 +2936,11 @@ function appendCouplers070(mesh,front,dir,slots,bot=null,lateral=0){
   if(distance>range)continue;
   mesh.transform(0,0,0);
   mesh.beam(a,b,.136,'#454e51');
+  if(p.unit164&&q.unit164&&distance<near*.78){
+   const ring=(slot,face)=>[[-.46,1.75],[.46,1.75],[.46,3.64],[-.46,3.64]].map(([x,y])=>
+    couplerAnchor070(front,dir,{...slot,half:slot.half-.02,y},face,bot,lateral,x));
+   flexibleGangway164(mesh,ring(p,false),ring(q,true));
+  }
   if(distance<near){
    // The yokes move with the drawbars; their interlocking heads meet at the joint centre.
    const f=Math.min(.48,.26/gap),l=a.map((n,k)=>lerp(n,b[k],.50-f)),r=a.map((n,k)=>lerp(n,b[k],.50+f));
@@ -3303,7 +3449,9 @@ function applyDynamicLights155(front){
 function draw(){if(camera3D.mode===COACH_CAM074&&!coachCameraOffered074()){camera3D.mode=0;if(coachOutsideZoom074!==null){camera3D.zoom=coachOutsideZoom074;coachOutsideZoom074=null;}$('cameraBtn').textContent='Камера: '+cameraNames[0];}if(!coachCameraActive074()){const status=$('coachCameraStatus074');if(status?.textContent)status.textContent='';}if(menuPreview4&&!menuPreviewActive4){const snap={pos:S.pos,station:S.station,season:S.season,time:S.time,loco:S.loco,job:S.job,quality:S.quality,weather:S.weather,weatherMode:S.weatherMode},cam={mode:camera3D.mode,azimuth:camera3D.azimuth,elevation:camera3D.elevation,zoom:camera3D.zoom};menuPreviewActive4=true;try{S.pos=0;S.station=0;S.season=3;S.time=780;S.loco='ВЛ11';S.job={from:0,to:5,dir:1,cargo:2,count:6,km:19.3};S.quality=LOW_END_4?'low':'auto';S.weather=true;S.weatherMode='snow';camera3D.mode=0;camera3D.zoom=.88;if(!menuPreviewReady4&&GL){buildEnvironment3D(0,1);upload3D(envBuffer,environment3D);envCell=0;menuPreviewReady4=true}lastRenderSignature='';draw()}finally{Object.assign(S,snap);Object.assign(camera3D,cam);menuPreviewActive4=false}return}if(useFallbackCamera4()){updateFallbackScene4();driftFallbackSky334();return}if(!GL){if(!contextBroken)init3D();if(!GL){updateFallbackScene4();return}}if(contextBroken){updateFallbackScene4();return}const gl=GL,rect=c.getBoundingClientRect(),ratio=scenePixelRatio031(rect.width,rect.height,window.devicePixelRatio,S.quality,LOW_END_4),w=Math.max(1,Math.round(rect.width*ratio)),h=Math.max(1,Math.round(rect.height*ratio));$('fallbackScene').hidden=true;if(c.width!==w||c.height!==h){c.width=w;c.height=h}gl.viewport(0,0,w,h);renderAspect=w/h;const streamDir=S.job?.dir||1;drainScenery4(S.pos*WORLD_PER_KM*streamDir,streamDir);const signature=[S.pos,S.season,S.time,S.loco,S.passengerAlight,S.passengerStopId,S.job?.cargo,S.job?.count,S.job?.to,S.couple,S.turnaround,S.locoFacing,S.visualTime,camera3D.mode,camera3D.azimuth,camera3D.elevation,camera3D.zoom,coachPan074,coachPitch074,w,h,S.weather,S.weatherMode,S.quality,traffic4.bots?.length||0].join('|');if(signature===lastRenderSignature)return;lastRenderSignature=signature;
  const dir=S.job?.dir||1,front=S.pos*WORLD_PER_KM*dir;if(sceneryRefreshNeeded146(front,dir)){refreshScenery4(front,dir)}
  const solar=railSolar032(S.time,S.season,S.pos,dir),day=solar.day,sky=skyColor4(day,solar.twilight),view=cameraView3D(front,renderAspect);lastMatrix3D=view.matrix;wagonEyeZ052=front+view.eye[2];beginTrainBudget065(front,view);trainView065.routeDir071=dir;trainView065.sunNight071=solar.elevation< -2;
+ const worldPost=prepareWorldEdges164(gl,w,h);
  gl.useProgram(program3D);gl.uniform1f(loc3D.uCoachNight151,trainView065.sunNight071?1:0);gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(loc3D.uMatrix,false,view.matrix);gl.uniform3fv(loc3D.uOrigin,[0,0,front]);gl.uniform3fv(loc3D.uSky,sky);gl.uniform3fv(loc3D.uEye,view.eye);gl.uniform3fv(loc3D.uLamp,playerHeadlightOrigin1212(front));applyDynamicLights155(front);gl.uniform1f(loc3D.uDay,day);gl.uniform4f(loc3D.uSun,...solar.vector,cloudCover4());gl.uniform1f(loc3D.uTwilight,solar.twilight);gl.uniform1f(loc3D.uFog,weatherFog());gl.uniform3fv(loc3D.uTranslate,[0,0,0]);gl.uniform2fv(loc3D.uRotation,[1,0]);drawSceneryStream4(front,dir,view.matrix);drawPlatformPeople334(front,dir);renderTrain3D(front);renderPlayerBoarding061(front);renderTraffic3D(front,dir);drawTrainCouplers070(front);flushTrainBudget065();renderCrossings125(front,dir);renderTrainLights11(front);if(!sceneryChunkClose4(sceneryActive4,front,dir))renderAIRailGuarantee1212(front);renderDieselSmoke1212(front);renderWeatherParticles11(front);drawDriverCab148(front,view,solar);drawLivingSky334(view,sky,solar);drawCoachGlass074();drawCoachInterior074(front,view);
+ if(worldPost)finishWorldEdges164(gl,w,h);
  updateWorldLabels3D(front,dir,view.matrix);$('cabOverlay').hidden=camera3D.mode!==2;
 }
 let labelTick=0;
@@ -3689,8 +3837,18 @@ function stationSpawnLane125(st,dir,slot){
  const valid=stationOffsetsFor4(st.id);if(!valid.some(v=>Math.abs(v-lane)<.05)){const pool=valid.filter(v=>dir>0?v<PLAYER_LANE4-.2:v>OPPOSITE_LANE4+.2);lane=pool.length?pool[Math.abs(slot)%pool.length]:baseLaneForDir4(dir)}
  return lane
 }
+// A stationary birth has no movement authority. Its whole train must fit
+// inside the platform/yard core, behind its outbound signal. If this slot
+// does not fit, station spawning tries another; no existing train is moved.
+function stationSpawnBerth165(bot){
+ const st=stops[bot.departStation],d=bot.dir;
+ if(!st||st.op||!(d===1||d===-1)||!Number.isFinite(bot.z))return false;
+ const r=botRange4(bot),left=throatCenter4(st,-1)+68,right=throatCenter4(st,1)-68;
+ if(r[0]<left||r[1]>right)return false;
+ return (stationExitSignalZ4(st,d)-bot.z)*d>=8;
+}
 function stationSpawnClear125(bot){
- if(!trafficPortalAllowed037(bot))return false;
+ if(!stationSpawnBerth165(bot)||!trafficPortalAllowed037(bot))return false;
  const r=botRange4(bot),lane=laneAt4(bot,bot.z);
  if(!Number.isFinite(lane)||!Number.isFinite(bot.z))return false;
  if(bot.departStation===0&&!perm2LaneClear4(lane))return false;
@@ -3756,7 +3914,52 @@ function throatKey4(stationId,side){return stationId+':'+side}
 function playerWorldDir4(){return S.reverse>=0?1:-1}
 function playerRange4(){return interval4(playerFront4(),1,S.job?length4(S.job.count,S.loco):32)}
 function routeInterlockOwner4(stationId,side){return traffic4.interlocks?.[throatKey4(stationId,side)]?.owner||null}
-function refreshInterlocks4(){if(!S.job){traffic4.interlocks={};return}const next={};const front=playerFront4(),pdir=playerWorldDir4(),pr=playerRange4();for(const st of stops){if(st.op)continue;for(const side of[-1,1]){const tc=throatCenter4(st,side),key=throatKey4(st.id,side),zone=[tc-62,tc+62],pInside=overlaps4(pr,zone),pAhead=(tc-front)*pdir;const botInside=traffic4.bots.filter(b=>!b.done&&overlaps4(botRange4(b),zone)).sort((a,b)=>Math.abs(a.z-tc)-Math.abs(b.z-tc));let owner=null;if(pInside)owner='player';else if(botInside.length)owner=botInside[0].id;else{const prev=traffic4.interlocks?.[key]?.owner;const candidates=[];if(pAhead>-18&&pAhead<220&&(S.speed>.15||S.throttle>0||S.auto)&&!(freightJob035(S.job)&&st.id===S.job.to&&side===-1&&!freightReceptionSignal035({kind:'entry',route:'player',stationId:st.id,direction:1})))candidates.push({owner:'player',d:Math.max(0,pAhead)});for(const b of traffic4.bots){if(b.done||b.wait>0)continue;const ahead=(tc-b.z)*b.dir;if(ahead>-18&&ahead<220)candidates.push({owner:b.id,d:Math.max(0,ahead)})}if(prev!=null){const keep=candidates.find(c=>c.owner===prev);if(keep)owner=prev}if(owner==null&&candidates.length){candidates.sort((a,b)=>a.d-b.d||(a.owner==='player'?-1:1));owner=candidates[0].owner}}if(owner!=null)next[key]={owner,tc,stationId:st.id,side}}}traffic4.interlocks=next}
+function refreshInterlocks4(){
+ const job=S.job;
+ if(!job){traffic4.interlocks={};return}
+ const next={},previous=traffic4.interlocks,front=playerFront4(),pdir=playerWorldDir4(),pr=playerRange4();
+ // Ranges are a snapshot of *this* fixed simulation tick only. Do not retain
+ // reservations, route geometry, occupancy or positions between calls.
+ const live=[],frontReady=S.speed>.15||S.throttle>0||S.auto;
+ for(const b of traffic4.bots)if(!b.done)live.push([b,botRange4(b)]);
+ const freight=freightJob035(job);
+ for(const st of stops){
+  if(st.op)continue;
+  for(const side of [-1,1]){
+   const tc=throatCenter4(st,side),lo=tc-62,hi=tc+62,key=throatKey4(st.id,side);
+   let owner=null;
+   if(pr[0]<hi&&pr[1]>lo)owner='player';
+   else{
+    let insideDistance=Infinity;
+    for(const [b,r] of live)if(r[0]<hi&&r[1]>lo){
+     const d=Math.abs(b.z-tc);
+     if(d<insideDistance){insideDistance=d;owner=b.id}
+    }
+    if(owner===null){
+     // The old sorted list was effectively a stable minimum, with the player
+     // first on equal distance. Preserve incumbent reservation if still eligible.
+     const prev=previous?.[key]?.owner,pAhead=(tc-front)*pdir;
+     let nearest=Infinity,keep=false;
+     if(pAhead>-18&&pAhead<220&&frontReady&&!(freight&&st.id===job.to&&side===-1&&!freightReceptionSignal035({kind:'entry',route:'player',stationId:st.id,direction:1}))){
+      owner='player';nearest=Math.max(0,pAhead);keep=prev==='player'
+     }
+     for(const [b] of live){
+      if(b.wait>0)continue;
+      const ahead=(tc-b.z)*b.dir;
+      if(ahead>-18&&ahead<220){
+       const d=Math.max(0,ahead);
+       if(d<nearest){nearest=d;owner=b.id}
+       if(b.id===prev)keep=true
+      }
+     }
+     if(keep)owner=prev;
+    }
+   }
+   if(owner!=null)next[key]={owner,tc,stationId:st.id,side}
+  }
+ }
+ traffic4.interlocks=next
+}
 function nearestThroatForBot4(bot){let best=null;for(const sid of [bot.departStation,bot.arriveStation]){const st=stops[sid];if(!st||st.op)continue;for(const side of[-1,1]){const tc=throatCenter4(st,side),ahead=(tc-bot.z)*bot.dir;if(ahead<-90||ahead>430)continue;const d=Math.abs(ahead);if(!best||d<best.d)best={st,side,tc,d,ahead}}}return best}
 function stationSignalConflict4(z){for(const st of stops){if(st.op)continue;const routeDir=S.job?.dir||1,center=st.km*WORLD_PER_KM*routeDir,sd=stationSignalDistance4(st);for(const side of[-1,1]){for(const q of[center+side*sd,stationExitSignalZ4(st,side)]){if(Math.abs(q-z)<=3){const owner=routeInterlockOwner4(st.id,side);if(owner!=null&&owner!=='player')return true}}}}return false}
 function botInterlockLimit4(bot,desired){desired=botLineSignalLimit127(bot,desired);const t=nearestThroatForBot4(bot);if(!t)return desired;const owner=routeInterlockOwner4(t.st.id,t.side);if(owner==null||owner===bot.id)return desired;const stop=t.tc-bot.dir*78,gap=(stop-bot.z)*bot.dir;if(gap<=2)return 0;if(gap<320)return Math.min(desired,Math.sqrt(Math.max(0,gap-2)*.72));return desired}
@@ -5409,6 +5612,14 @@ settings=function(){
   slider.addEventListener('change',saveAudioVolume155);
  }
 };
+const cameraInvertKey164='permvl-look-vertical-invert';
+let cameraVerticalInverted164=false;
+try{cameraVerticalInverted164=localStorage.getItem(cameraInvertKey164)==='1'}catch(_){}
+function cameraVertical164(value){return cameraVerticalInverted164?-value:value}
+function setCameraVertical164(on){
+ cameraVerticalInverted164=!!on;
+ try{localStorage.setItem(cameraInvertKey164,on?'1':'0')}catch(_){}
+}
 const categorizedSettingsBase151=settings;
 settings=function(initial){
  categorizedSettingsBase151();
@@ -5420,7 +5631,7 @@ settings=function(initial){
  const nav=document.createElement('nav');nav.className='settings-chooser151';nav.setAttribute('aria-label','Разделы настроек');
  const groups={
   sound:['Звук','Громкость, локомотив, окружение и музыка'],
-  image:['Изображение','Качество, погода, сезон и время суток'],
+  image:['Изображение','Качество, погода, сезон и управление взглядом'],
   game:['Игра','Сохранения, журнал и данные об ошибке']
  };
  const panels=Object.create(null),buttons=Object.create(null),title=Object.create(null);
@@ -5453,7 +5664,10 @@ settings=function(initial){
  if(visualCredits.childNodes.length)panels.image.append(visualCredits);
  const visualHint=document.createElement('p');visualHint.className='notice';
  visualHint.textContent='Проведите по сцене, чтобы повернуть камеру. Щипок меняет расстояние. Снизьте качество, если игра на телефоне тормозит.';
- panels.image.append(visualHint);
+ const lookChoice=document.createElement('div');lookChoice.className='settingsgrid';
+ lookChoice.innerHTML='<div><label for="invertVertical164">Инверсия по вертикали</label><select id="invertVertical164" aria-describedby="invertVerticalNote164"><option value="0">Выкл. · вверх смотришь вверх</option><option value="1">Вкл. · вверх смотришь вниз</option></select><p class="notice" id="invertVerticalNote164">Кабина поезда, кабина в депо и взгляд в режиме «Пешком».</p></div>';
+ panels.image.append(lookChoice,visualHint);
+ const invert=$('invertVertical164');invert.value=cameraVerticalInverted164?'1':'0';invert.onchange=()=>setCameraVertical164(invert.value==='1');
  for(const n of existing)if(n!==close&&n!==heading&&n!==mixer&&n!==firstGrid&&n!==extra&&!n.classList.contains('eyebrow'))panels.game.append(n);
  extra.remove();
  function show(key,returnTo){
@@ -6764,7 +6978,7 @@ function loop(t){
 $('menuBtn').onclick=()=>{S.paused=true;save();mainMenu4()};$('depotBtn').onclick=()=>depot();$('unloadBtn').onclick=unload;$('endTrip035').onclick=confirmTripEnd035;$('helpBtn').onclick=help;$('mapBtn').onclick=()=>routeMap();$('miniMapBtn').onclick=()=>routeMap();$('settingsBtn').onclick=settings;$('hornBtn').onclick=horn;
 $('pauseBtn').onclick=()=>{S.paused=!S.paused;startAudio();save();updateUI()};$('autoBtn').onclick=()=>{if(S.mode!=='running')return;startAudio();S.auto=!S.auto;toast(S.auto?'Автоведение включено. Автоматика управляет тягой и тормозом.':'Ручное управление. Положение тяги и тормоза сохранено — автоматика больше не вмешивается.');syncControls();save();updateUI()};
 $('throttle').oninput=e=>action(()=>S.throttle=+e.target.value);$('brake').oninput=e=>action(()=>S.brake=+e.target.value);
-$('powerPlus').onclick=()=>action(()=>S.throttle=clamp(S.throttle+1,0,8));$('powerMinus').onclick=()=>action(()=>S.throttle=clamp(S.throttle-1,0,8));$('brakePlus').onclick=()=>action(()=>S.brake=clamp(S.brake+20,0,100));$('brakeMinus').onclick=()=>action(()=>S.brake=clamp(S.brake-20,0,100));$('coastBtn').onclick=()=>action(()=>S.throttle=0);$('emergencyBtn').onclick=()=>action(()=>{S.throttle=0;S.brake=100;toast('Экстренное торможение')});$('reverseBtn').onclick=()=>action(()=>{if(S.speed>.1){toast('Полностью остановитесь перед сменой реверса');return}const near=stops.reduce((a,b)=>Math.abs(a.km-S.pos)<Math.abs(b.km-S.pos)?a:b);const recovery=freightJob035(S.job)&&freightAutoRecovery043(stops[S.job.to]);if(S.job&&Math.abs(near.km-S.pos)>.20&&!recovery){toast('Реверс разрешён только в пределах станции — линия защищена от встречного движения');return}S.reverse*=-1;S.throttle=0;S.slip=false;if(recovery){toast('Маневровый реверс на закреплённом пути. Следуйте сигналам.');save();return}resetTraffic4();toast(S.reverse===1?'Реверс: вперёд · график движения перестроен':'Маневровый реверс · попутный трафик на вашем пути снят')});
+$('powerPlus').onclick=()=>action(()=>S.throttle=clamp(S.throttle+1,0,8));$('powerMinus').onclick=()=>action(()=>S.throttle=clamp(S.throttle-1,0,8));$('brakePlus').onclick=()=>action(()=>S.brake=clamp(S.brake+20,0,100));$('brakeMinus').onclick=()=>action(()=>S.brake=clamp(S.brake-20,0,100));$('coastBtn').onclick=()=>action(()=>S.throttle=0);$('emergencyBtn').onclick=()=>action(()=>{S.throttle=0;S.brake=100;toast('Экстренное торможение','warning')});$('reverseBtn').onclick=()=>action(()=>{if(S.speed>.1){toast('Полностью остановитесь перед сменой реверса');return}const near=stops.reduce((a,b)=>Math.abs(a.km-S.pos)<Math.abs(b.km-S.pos)?a:b);const recovery=freightJob035(S.job)&&freightAutoRecovery043(stops[S.job.to]);if(S.job&&Math.abs(near.km-S.pos)>.20&&!recovery){toast('Реверс разрешён только в пределах станции — линия защищена от встречного движения');return}S.reverse*=-1;S.throttle=0;S.slip=false;if(recovery){toast('Маневровый реверс на закреплённом пути. Следуйте сигналам.');save();return}resetTraffic4();toast(S.reverse===1?'Реверс: вперёд · график движения перестроен':'Маневровый реверс · попутный трафик на вашем пути снят')});
 $('fullscreenBtn').setAttribute('aria-label','Полный экран');
 $('fullscreenBtn').onclick=async()=>{try{const tg=window.Telegram?.WebApp;if(/^(android|android_x|ios)$/i.test(tg?.platform||'')&&typeof tg.requestFullscreen==='function'){if(tg.isFullscreen)tg.exitFullscreen?.();else tg.requestFullscreen();return}if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){toast('Полный экран недоступен в этом браузере')}};
 // Hotkeys remain available after touching a slider. Keep typing in menus native.
@@ -7233,7 +7447,7 @@ let garageVisit4=false,garageCanvas4=null,garageScene4=null,garageObserve4=null,
 function garageReturn4(){if(garageVisit4&&!S.job)stationGarage4();else depot()}
 function garageCloseCanvas4(){
  if(typeof garageLook161!=='undefined')resetGarageSticks163(true);
- if(modalKind==='garage'&&ac)stopRecordedShot4('garageHorn161');
+ if(modalKind==='garage'&&ac){stopRecordedShot4('garageHorn161');endGarageSound164()}
  garageObserve4?.disconnect();garageObserve4=null;
  if(typeof garageLook161!=='undefined'){garageLook161.points.clear();garageLook161.keys.clear()}
  if(garageFrame4){cancelAnimationFrame(garageFrame4);garageFrame4=0}
@@ -7242,7 +7456,7 @@ const garageStick163={nodes:null,last:null,x:0,z:0,yaw:0,pitch:0};
 const garageWalkKeys163={
  ArrowUp:[0,1,0,0],KeyW:[0,1,0,0],ArrowDown:[0,-1,0,0],KeyS:[0,-1,0,0],
  ArrowLeft:[-1,0,0,0],KeyA:[-1,0,0,0],ArrowRight:[1,0,0,0],KeyD:[1,0,0,0],
- KeyJ:[0,0,1,0],KeyL:[0,0,-1,0],KeyI:[0,0,0,-1],KeyK:[0,0,0,1]
+ KeyJ:[0,0,1,0],KeyL:[0,0,-1,0],KeyI:[0,0,0,1],KeyK:[0,0,0,-1]
 };
 function garageStickInput163(dx,dy,radius){
  const raw=Math.hypot(dx,dy);
@@ -7309,8 +7523,8 @@ function garageMeshBounds163(mesh){
  return Number.isFinite(x0)?{x0,x1,z0,z1}:null
 }
 function garageWalkObstacles163(){
- const scene=garageScene4,bounds=scene?.walkBounds163,pad=.37,single=S.loco==='ВЛ23'&&!garageEmu162();
- const slots=[[1,single?4.6:9.2],[2,-8.4]],out=[{x0:-1.22,x1:1.22,z0:-28.75,z1:23.24}];
+ const scene=garageScene4,bounds=scene?.walkBounds163,pad=.37;
+ const slots=garageStockSlots164(),out=[{x0:-1.22,x1:1.22,z0:-28.75,z1:23.24}];
  for(const [i,z] of slots){
   if(!scene?.counts?.[i])continue;
   const b=bounds?.[i]||{x0:-1.71,x1:1.71,z0:-11,z1:11};
@@ -7320,7 +7534,7 @@ function garageWalkObstacles163(){
 }
 function moveGarageWalk163(forward,side){
  const v=garageLook161;if(v.mode!=='walk')return;
- const s=Math.sin(v.yaw),c=Math.cos(v.yaw),dx=s*forward+c*side,dz=c*forward-s*side,
+ const s=Math.sin(v.yaw),c=Math.cos(v.yaw),dx=s*forward-c*side,dz=c*forward+s*side,
        n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.14)),obstacles=garageWalkObstacles163();
  const clear=(x,z)=>!obstacles.some(b=>x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1);
  for(let i=0;i<n;i++){
@@ -7333,10 +7547,11 @@ function stepGarageWalk163(t){
  const q=garageStick163;if(!garageWalkReady163()){q.last=null;return}
  const dt=q.last===null?0:clamp((t-q.last)/1000,0,.052);q.last=t;
  if(!(dt>0))return;
- const [move,look]=q.nodes||[],target=[move?.x||0,-(move?.y||0),-(look?.x||0),look?.y||0];
+ const [move,look]=q.nodes||[],target=[move?.x||0,-(move?.y||0),-(look?.x||0),-(look?.y||0)];
  for(const key of garageLook161.keys){
   const add=garageWalkKeys163[key];if(add)for(let k=0;k<4;k++)target[k]+=add[k]
  }
+ target[3]=cameraVertical164(target[3]);
  const length=Math.max(1,Math.hypot(target[0],target[1]));
  let moving=false;
  for(const [i,name] of ['x','z','yaw','pitch'].entries()){
@@ -7396,6 +7611,93 @@ function pickGarageCamera161(mode){
  if($('garageHint161'))$('garageHint161').textContent=mode==='cab'?'Проведи пальцем, чтобы осмотреть кабину.':mode==='walk'?'Левый стик — шаг, правый — обзор. По сцене можно провести пальцем. Стрелки или WASD — шаг, IJKL — обзор.':'Проведи пальцем, чтобы обойти локомотив. Щипок или +/− меняют масштаб.';
  garageLast161=-Infinity;
 }
+// Depot audio is a separate, local environment. It never advances the route
+// PA queue or reuses another station's name when a player opens the menu.
+let garagePlace164=0,garageSound164=null,garageSoundBuffers164=null;
+function garageStationFor164(home){
+ const saved=stops[S.station]||stops[0];if(!home||!S.job||S.speed>.15)return saved;
+ let homeStation=null,score=Infinity;
+ for(const st of stops){
+  const gap=Math.abs(st.km-S.pos)*WORLD_PER_KM;
+  if(st.op||gap>stationYardLength4(st.id)+8||gap>=score)continue;
+  score=gap;homeStation=st;
+ }
+ return homeStation||saved
+}
+function garageSoundTextures164(){
+ if(garageSoundBuffers164?.ctx===ac)return garageSoundBuffers164;
+ const rate=ac.sampleRate,idle=ac.createBuffer(1,Math.floor(rate*3.1),rate),tap=ac.createBuffer(1,Math.floor(rate*.22),rate),
+  scrape=ac.createBuffer(1,Math.floor(rate*.63),rate),a=idle.getChannelData(0),b=tap.getChannelData(0),c=scrape.getChannelData(0);
+ let seed=81478,slow=0,band=0;
+ const noise=()=>{seed=(Math.imul(seed,1664525)+1013904223)|0;return seed/2147483648};
+ for(let i=0;i<a.length;i++){const t=i/rate;slow=.985*slow+.015*noise();a[i]=.45*slow+.07*Math.sin(t*2*Math.PI*50)+.023*Math.sin(t*2*Math.PI*100)}
+ for(let i=0;i<b.length;i++){const t=i/rate,v=2*Math.PI*t;
+  b[i]=Math.exp(-t*27)*(.26*Math.sin(v*420)+.29*Math.sin(v*913)+.22*Math.sin(v*1532)+.18*noise())*Math.min(1,t/.003)
+ }
+ for(let i=0;i<c.length;i++){const t=i/rate,r=t/(c.length/rate),n=noise();band=.79*band+.21*n;
+  c[i]=(n-band)*.36*Math.pow(Math.sin(Math.PI*r),1.3)*(.72+.28*Math.sin(t*71))
+ }
+ return garageSoundBuffers164={ctx:ac,idle:seamlessTractionBed156(ac,idle),tap,scrape}
+}
+function endGarageSound164(){
+ const old=garageSound164;garageSound164=null;
+ stopRecordedShot4('garagePA164');
+ if(old){
+  const t=ac?.currentTime||0;
+  try{old.gain.gain.setTargetAtTime(0,t,.045);old.idle.stop(t+.17)}catch(_){}
+ }
+ const label=$('garagePA164');if(label)label.hidden=true
+}
+function beginGarageSound164(){
+ if(modalKind!=='garage'||document.hidden||!S.ambientSound||ac?.state==='running')return;
+ // A browser may wait for a real tap before starting its AudioContext.
+ startAudio()
+}
+function garageToolSound164(q,view,st,t){
+ const b=garageSoundTextures164(),ctx=ac,scene=garageScene4,info=scene?.info||garageLayout161(st),pan=ctx.createStereoPanner?.();
+ const source=ctx.createBufferSource(),gain=ctx.createGain(),x=info.toolSide*7.9,z=6+info.variant*1.7;
+ const dx=view.target[0]-view.eye[0],dz=view.target[2]-view.eye[2],flat=Math.hypot(dx,dz)||1;
+ const spatial=trainSpatial155({x:view.eye[0],y:view.eye[1],z:view.eye[2],rx:-dz/flat,rz:dx/flat},x,1.05,z,22,10);
+ source.buffer=rnd(q.serial*15+st.id*27)<.37?b.scrape:b.tap;
+ source.playbackRate.value=.78+rnd(q.serial*91+st.id)*.48;
+ gain.gain.value=(source.buffer===b.tap?.21:.12)*(.17+.83*spatial.gain);
+ source.connect(gain);if(pan){gain.connect(pan);pan.pan.value=spatial.pan;pan.connect(q.gain)}else gain.connect(q.gain);
+ source.onended=()=>{source.disconnect();gain.disconnect();pan?.disconnect()};source.start(t)
+}
+function tickGarageSound164(view){
+ if(!view||modalKind!=='garage'||!S.ambientSound||document.hidden||ac?.state!=='running')return;
+ const st=stops[garagePlace164];if(!st)return;const t=ac.currentTime;
+ let q=garageSound164;
+ if(!q||q.station!==st.id){
+  endGarageSound164();const bank=garageSoundTextures164(),idle=ac.createBufferSource(),gain=ac.createGain(),level=ac.createGain();
+  idle.buffer=bank.idle;idle.loop=true;idle.playbackRate.value=.87+(st.id%6)*.035;
+  idle.connect(level);level.gain.value=.29;level.connect(gain);gain.gain.value=0;gain.connect(audioVolumeBus155('environment'));
+  gain.gain.setTargetAtTime(.32,t,.17);idle.onended=()=>{idle.disconnect();level.disconnect();gain.disconnect()};
+  idle.start(t,st.id%3*.45);
+  q=garageSound164={station:st.id,idle,gain,serial:0,toolAt:t+.83,paAt:t+1.9,paBusy:false,captionUntil:0}
+ }
+ if(t>=q.toolAt){q.serial++;q.toolAt=t+1.17+rnd(st.id*53+q.serial*71)*3.1;garageToolSound164(q,view,st,t)}
+ const label=$('garagePA164');if(label&&t>=q.captionUntil)label.hidden=true;
+ if(t<q.paAt||q.paBusy||recordedShots4.garagePA164)return;
+ const clip=stationPAFiles034.get(st.id);if(!clip){q.paAt=t+50;return}
+ q.paAt=t+37+rnd(131+st.id)*12;q.paBusy=true;
+ loadStationPA032(clip).then(buffer=>{
+  q.paBusy=false;
+  if(garageSound164!==q||garagePlace164!==st.id||modalKind!=='garage'||document.hidden||!S.ambientSound||ac.state!=='running'||!buffer)return;
+  const output=trainVoiceBus155(audioVolumeBus155('station')),filter=ac.createBiquadFilter();
+  const way=garageScene4?.info?.toolSide||1;
+  output.input.gain.value=.88;if(output.pan)output.pan.pan.value=way*.27;
+  // Indoor listening to an existing loudspeaker outdoors, softer than a route-side announcement.
+  filter.type='lowpass';filter.frequency.value=1660;filter.Q.value=.4;
+  const source=ac.createBufferSource(),gain=ac.createGain(),start=ac.currentTime;
+  source.buffer=buffer;source.connect(filter);filter.connect(gain);gain.gain.setValueAtTime(.19,start);gain.connect(output.input);
+  recordedShots4.garagePA164={source,gain,station:st.id,clip};
+  source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect();output.input.disconnect();output.pan?.disconnect();if(recordedShots4.garagePA164?.source===source)delete recordedShots4.garagePA164};
+  source.start(start);q.captionUntil=start+Math.min(8,buffer.duration);
+  if(label){label.textContent='Громкоговоритель · '+st.name;label.hidden=false}
+ }).catch(()=>{q.paBusy=false})
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&modalKind==='garage')endGarageSound164()});
 function garageHorn161(){
  startAudio();if(!ac||!S.audio)return;
  const t=ac.currentTime;if(t-garageHornLast161<.86)return;garageHornLast161=t;
@@ -7409,12 +7711,13 @@ function garageHorn161(){
 }
 function stationGarage4(config={}){
  const home=config.home===true;if(S.job&&!home)return;garageVisit4=true;garageHome162=home;
- const st=stops[S.station]||stops[0],info=garageLayout161(st),condition=clamp(S.condition,0,100),fresh=!hasCareer4();
+ const st=garageStationFor164(home),info=garageLayout161(st),condition=clamp(S.condition,0,100),fresh=!hasCareer4();
  openModal('garage',`<section class="service-garage" aria-labelledby="garageTitle">
  <div class="garage-hero" id="garagePreview">
   <div class="garage-unavailable161" id="garageFallback">Подготавливаем 3D-бокс…</div>
   <button id="garageViewport163" type="button" hidden aria-label="На весь экран" title="На весь экран">⛶</button>
   <div class="garage-caption"><span class="garage-signal" aria-hidden="true"></span><span>${esc(info.name.toUpperCase())} · ${esc(st.name.toUpperCase())}</span></div>
+  <div id="garagePA164" class="garage-pa164" hidden aria-live="polite"></div>
   <span class="garage-scene-loco"><span id="garageSceneLabel161">${esc(locoLabel053(S.loco))}</span> <small>НА СМОТРОВОМ ПУТИ</small></span>
   <div class="garage-sticks163" id="garageSticks163" hidden aria-hidden="true">
    <div class="garage-stick163"><span class="garage-stick-label163">Движение</span><i class="garage-stick-thumb163"></i></div>
@@ -7446,7 +7749,10 @@ function stationGarage4(config={}){
   <details id="garageOrders162" class="garage-orders162" ${config.orders?'open':''}><summary>Заказы · выбрать рейс</summary>${depotOrders162(config.preselect)}</details>
   <div class="garage-actions"><button id="garageContract" class="primary">Выбрать заказ</button><button id="garageMenu">Главное меню</button><button id="garageSettings162">Настройки</button></div>`}
  </div></section>`);
+ garagePlace164=st.id;
+ if(S.job&&ac){audioUpdate(0,true);for(const k of ['radio034','stationPA','onboard067','joint','brake'])stopRecordedShot4(k)}
  $('modal').classList.add('garage-modal');$('toast').hidden=true;
+ $('garagePreview').addEventListener('pointerup',beginGarageSound164,{passive:true});
  if(home){
   $('modal').classList.add('garage-home162');
   $('menuNew').onclick=()=>{if(hasCareer4())newGameSetup4();else{S.station=0;S.pos=0;S.careerStarted=true;save();stationGarage4()}};
@@ -7501,7 +7807,7 @@ function installGarageCamera161(canvas){
    if(before>8&&after>8)zoomGarage161(before/after);
   }else{
    const dx=e.clientX-b[0],dy=e.clientY-b[1];
-   q.yaw-=dx*.009;q.pitch=clamp(q.pitch+dy*.006,q.mode==='orbit'?.02:-.73,q.mode==='orbit'?.56:.63);
+   q.yaw-=dx*.009;q.pitch=clamp(q.pitch+(q.mode==='orbit'?dy:cameraVertical164(-dy))*.006,q.mode==='orbit'?.02:-.73,q.mode==='orbit'?.56:.63);
    if(q.mode==='cab')q.yaw=clamp(q.yaw,-1.56,1.56);
    garageLast161=-Infinity;
   }
@@ -7515,7 +7821,7 @@ function installGarageCamera161(canvas){
   }
   const move={ArrowUp:[.65,0],ArrowDown:[-.65,0],ArrowLeft:[0,-.55],ArrowRight:[0,.55]}[e.key];if(!move)return;
   e.preventDefault();e.stopPropagation();
-  if(q.mode!=='walk'){q.yaw+=move[1]*.19;q.pitch=clamp(q.pitch+move[0]*.1,q.mode==='orbit'?.02:-.73,q.mode==='orbit'?.56:.63);garageLast161=-Infinity}
+  if(q.mode!=='walk'){const orbit=q.mode==='orbit';q.yaw=orbit?q.yaw+move[1]*.19:clamp(q.yaw-move[1]*.19,-1.56,1.56);q.pitch=clamp(q.pitch+(orbit?move[0]:cameraVertical164(move[0]))*.1,orbit?.02:-.73,orbit?.56:.63);garageLast161=-Infinity}
  });
 }
 function bakeGarageStatic161(m,info){
@@ -7699,6 +8005,27 @@ function finishGarageEdgeAA163(scene,w,h){
  gl.enableVertexAttribArray(a.p);gl.vertexAttribPointer(a.p,2,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,3);
  gl.bindTexture(gl.TEXTURE_2D,null);a.passes++;
 }
+let worldEdgesContext164=null,worldEdges164=null;
+function prepareWorldEdges164(gl,w,h){
+ if(worldEdgesContext164!==gl){
+  worldEdgesContext164=gl;worldEdges164=null;
+  if(!gl.getContextAttributes()?.antialias){
+   const shader=(type,text)=>{
+    const sh=gl.createShader(type);gl.shaderSource(sh,text);gl.compileShader(sh);
+    if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){gl.deleteShader(sh);throw Error('World edge pass unavailable')}
+    return sh
+   };
+   worldEdges164=makeGarageEdgeAA163(gl,shader)
+  }
+ }
+ return bindGarageEdgeAA163(gl,worldEdges164,w,h)
+}
+function finishWorldEdges164(gl,w,h){
+ if(!worldEdges164)return;
+ gl.disable(gl.BLEND);
+ for(const a of [loc3D.aWheelPivot,loc3D.aRailBatch065])if(a>=0&&a!==worldEdges164.p)gl.disableVertexAttribArray(a);
+ finishGarageEdgeAA163({gl,edgeAA:worldEdges164,loc:{p:loc3D.aPosition,n:loc3D.aNormal,c:loc3D.aColor}},w,h);
+}
 function garagePixelScale163(w,h){
  const dpr=window.devicePixelRatio||1,max=S.quality==='high'?1850000:S.quality==='low'?940000:1410000;
  const limit=S.quality==='high'?2.04:S.quality==='low'?1.40:1.67;
@@ -7728,15 +8055,14 @@ function loadGarageLocomotive4(scene){
  if(garageEmu162()){
   for(const [i,kind] of [[1,'head'],[2,'motor']]){
    const m=new Mesh3D(58000);m.captureCabShell077=kind==='head';emuGeometry040(m,kind,true,false);
-   if(m.captureCabShell077)makeLocoCab071(m,'ЭД4М',true,{lead:true});loadGarageMesh4(scene,i,m)
+   if(m.captureCabShell077){makeLocoCab071(m,'ЭД4М',true,{lead:true});m.transform(0,0,0);drawGarageJoint164(m,7.83,.46,true)}
+   loadGarageMesh4(scene,i,m)
   }
   return
  }
  const front=new Mesh3D(98000);loco3D(front,0,true,true,locomotivePaintKey032(),false);front.transform(0,0,0);garageUpgradeMesh161(front);
  if(S.loco!=='ВЛ23'){
-  const end=-locoLength125(S.loco)*.5,gap=17.6+end*2;
-  front.box(0,1.26,end-gap*.50,.24,.21,gap+.08,'#353c3b');
-  for(const x of [-.26,.26]){front.beam([x,1.18,end],[x,1.01,end-gap*.45],.047,'#333b3d');front.beam([x,1.01,end-gap*.45],[x,1.18,end-gap],.047,'#333b3d')}
+  drawGarageJoint164(front,locoCouplerHalf070(S.loco),.91,false);
  }
  loadGarageMesh4(scene,1,front);
  if(S.loco!=='ВЛ23'){
@@ -7772,14 +8098,14 @@ function buildGarageCrew161(info,t,mesh){
  return m;
 }
 function refreshGarageScene161(scene){
- const info=scene.info?.id===S.station?scene.info:garageLayout161();
+ const info=scene.info?.id===garagePlace164?scene.info:garageLayout161(stops[garagePlace164]);
  if(!scene.info||scene.info.id!==info.id||!scene.counts[0]){
   scene.info=info;loadGarageMesh4(scene,0,buildGarageShell4(info));garageCrewTick161=-1;
  }
  const emu=garageEmu162(),k=[emu?'ЭД4М':S.loco,locomotivePaintKey032(),S.upgrades.motor,S.upgrades.brakes,S.condition>=99.999].join(':');
  if(scene.locoKey!==k){scene.locoKey=k;loadGarageLocomotive4(scene);if($('garageSceneLabel161'))$('garageSceneLabel161').textContent=emu?'ЭД4М · пригородный':locoLabel053(S.loco)}
- if(garageLook161.mode==='cab'&&!scene.counts[4]){
-  loadGarageMesh4(scene,4,buildDriverCab148());
+ if(garageLook161.mode==='cab'&&(!scene.counts[4]||scene.cabModel164!==driverCabModel164())){
+  scene.cabModel164=driverCabModel164();loadGarageMesh4(scene,4,buildDriverCab148(scene.cabModel164));
   const face=new Mesh3D(14000);buildDriverFaces148(face,0,'red',0,8,8);loadGarageMesh4(scene,5,face);
  }
 }
@@ -7813,13 +8139,13 @@ function drawGarageCanvas4(t=performance.now()){
    loadGarageMesh4(scene,3,buildGarageCrew161(info,garageTime161,scene.crewMesh??(scene.crewMesh=new Mesh3D(18000))));
   }
   const gl=scene.gl,{program,loc,buffers,counts}=scene,aspect=w/h,view=garageCameraPose161(aspect);
-  scene.view=view;
+  scene.view=view;try{tickGarageSound164(view)}catch(_){endGarageSound164()}
   const post=bindGarageEdgeAA163(gl,scene.edgeAA,w,h);
   gl.viewport(0,0,w,h);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(.09,.084,.085,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.useProgram(program);gl.uniformMatrix4fv(loc.m,false,multiply(perspective(view.fov,aspect,.075,100),lookAt(view.eye,view.target)));
   gl.uniform3fv(loc.amber,info.warm);gl.uniform3fv(loc.mist,info.cool);gl.uniform2f(loc.rows,info.lightShift,info.posts);
-  const cab=garageLook161.mode==='cab',single=S.loco==='ВЛ23'&&!garageEmu162();
-  for(const [i,z] of [[0,0],...(cab?[]:[[1,single?4.6:9.2]]),[2,-8.4],[3,0],...(cab?[[4,view.frontZ],[5,view.frontZ]]:[])]){
+  const cab=garageLook161.mode==='cab';
+  for(const [i,z] of [[0,0],...garageStockSlots164().filter(([i])=>!cab||i!==1),[3,0],...(cab?[[4,view.frontZ],[5,view.frontZ]]:[])]){
    if(!counts[i])continue;
    gl.bindBuffer(gl.ARRAY_BUFFER,buffers[i]);
    for(const [k,offset] of [['p',0],['n',12],['c',24]]){gl.enableVertexAttribArray(loc[k]);gl.vertexAttribPointer(loc[k],3,gl.FLOAT,false,36,offset)}
@@ -8326,9 +8652,27 @@ function playerFreightExitYield069(){
   key=throatKey4(st.id,1);const owner=routeInterlockOwner4(st.id,1);
   if(owner==null||owner==='player'||t.commuterThroats040?.[key])return;
   b=t.bots.find(o=>!o.done&&o.id===owner);
-  if(!b||b.servicePlan040||passengerJob033(b)||!b.forcedClear14||b.forcedClearStation14!==st.id||b.dir!==1||b.speed>.18)return;
+  if(!b||!b.forcedClear14||b.forcedClearStation14!==st.id||b.dir!==1||b.speed>.18)return;
   // Both locomotive and all wagons must be behind the player nose, with room to wait.
   if(botRange4(b)[1]>=f-18)return;
+  if(b.servicePlan040||passengerJob033(b)){
+   // Forced-clear assigned a reservation before this stopped commuter could
+   // obtain its departure permit. It cannot reach the empty points if the
+   // player's full consist is physically ahead on its projected path.
+   const dwell=b.serviceStop040===st.id;
+   const standingApproach=b.serviceStop040==null&&b.arriveStation===st.id&&
+    (b.routeState==='dispatch_release'||b.routeState==='departing');
+   if(!b.servicePlan040||b.terminal040||b.departureArmed040||!dwell&&!standingApproach)return;
+   const player=playerRange4(),lo=Math.max(player[0],b.z+3),hi=Math.min(player[1],tc+130);
+   if(lo>=hi)return;
+   let blocked=false;
+   const n=Math.max(1,Math.ceil((hi-lo)/6));
+   for(let i=0;i<=n;i++){
+    const z=lerp(lo,hi,i/n);
+    if(Math.abs(laneAt4(b,z)-playerRouteLane11(z))<1.78){blocked=true;break}
+   }
+   if(!blocked)return;
+  }
   sig=nextSignal4(f,1);
   if(sig.kind!=='exit'||sig.stationId!==st.id||sig.aspect!=='red'||!freightReceptionSignal035(sig))return;
  }
@@ -8888,7 +9232,7 @@ function startProgramBoot146(){
  requestAnimationFrame(next);
 }
 /* CAB148: original, schematic walk-around cab art. No drive state is changed here. */
-let driverYaw148=0,driverPitch148=-.125,driverCabGL148=null,driverCabStatic148=null,driverCabLive148=null,driverCabVBO148=null,driverCabLiveVBO148=null,driverCabFaceKey148='';
+let driverYaw148=0,driverPitch148=-.125,driverCabGL148=null,driverCabStatic148=null,driverCabLive148=null,driverCabVBO148=null,driverCabLiveVBO148=null,driverCabFaceKey148='',driverCabModelKey164='';
 const driverCabPointer148=new Map();
 function activeDriverCab148(){return camera3D.mode===2&&!!S.job&&S.mode!=='turnaround'&&!menuPreviewActive4&&!contextBroken}
 function cabAnchor148(front){
@@ -8918,7 +9262,7 @@ function syncDriverCabClass148(){
 }
 function changeDriverLook148(dx,dy){
  driverYaw148=clamp(driverYaw148+dx,-1.57,1.57);
- driverPitch148=clamp(driverPitch148+dy,-.70,.47);lastRenderSignature='';
+ driverPitch148=clamp(driverPitch148+cameraVertical164(dy),-.70,.47);lastRenderSignature='';
 }
 function installDriverCabControls148(){
  for(const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'])c.addEventListener(type,e=>{
@@ -8933,15 +9277,28 @@ function installDriverCabControls148(){
  c.addEventListener('dblclick',e=>{if(activeDriverCab148()){driverYaw148=0;driverPitch148=-.125;lastRenderSignature=''}});
  window.addEventListener('keydown',e=>{
   if(!activeDriverCab148()||modalKind||e.ctrlKey||e.altKey||e.metaKey||/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target?.tagName||''))return;
-  const d={Numpad4:[-.10,0],Numpad6:[.10,0],Numpad2:[0,-.08],Numpad8:[0,.08]}[e.code];
+  const d={Numpad4:[.10,0],Numpad6:[-.10,0],Numpad2:[0,-.08],Numpad8:[0,.08]}[e.code];
   if(d){e.preventDefault();changeDriverLook148(...d)}
   if(e.code==='Numpad5'){driverYaw148=0;driverPitch148=-.125;lastRenderSignature=''}
  });
 }
 const cabPanel148={z:-.81,y:3.602,screenX:.65,lampsX:.47};
-function buildDriverCab148(){
- const m=new Mesh3D(95000),cream='#a6afa7',paint='#738682',sills='#477174',trim='#36464a',
-   panel='#36464c',edge='#627778',rubber='#222d34',grey='#879594',salt='#b2bbb0',dark='#202b30';
+const cabThemes164={
+ 'ВЛ8':['#a99f83','#827c65','#667463','#51594c','round',2],
+ 'ВЛ10':['#a6afa7','#738682','#477174','#36464c','round',3],
+ 'ВЛ11':['#a5aca0','#69786d','#4c6257','#394c46','round',4],
+ 'ВЛ23':['#b2aa90','#7e8d75','#62745d','#455144','round',2],
+ '2ТЭ10В':['#a9977b','#8b7b62','#6d5750','#4c4a49','diesel',4],
+ '2ТЭ116':['#aaa69a','#7f8980','#55666c','#404b52','diesel',3],
+ '2ЭС6':['#bcc3c5','#818f97','#596b75','#36444e','screen',2],
+ '2ЭС10':['#d0d5d4','#8a9ca4','#586c79','#283944','screen',3],
+ 'ЭД4М':['#cbc8b9','#898f83','#617171','#4c5956','round',3]
+};
+function driverCabModel164(){return localPax044(S.job)||garageEmu162()?'ЭД4М':S.loco}
+function buildDriverCab148(model=driverCabModel164()){
+ const m=new Mesh3D(95000),theme=cabThemes164[model]||cabThemes164['ВЛ10'],
+  [cream,paint,sills,panel,type,instruments]=theme,trim='#36464a',
+   edge='#627778',rubber='#222d34',grey='#879594',salt='#b2bbb0',dark='#202b30';
  const b=(...a)=>m.box(...a),bar=(...a)=>m.beam(...a),tube=(...a)=>m.cylinder(...a);
  // The shell intentionally leaves real open view apertures in all three windows.
  b(0,2.44,-1.73,2.78,.13,3.55,dark);b(0,4.90,-1.73,2.84,.13,3.53,cream);
@@ -8983,6 +9340,24 @@ function buildDriverCab148(){
   b(x,3.64,z,.19,.076,.082,c)
  }
  b(.47,3.458,-.817,.60,.115,.045,'#202e34');b(-.012,3.321,-.826,.11,.12,.028,edge);
+ // Distinct switch banks and instruments, only on the panel, never in the windshield.
+ if(type==='screen'){
+  for(let i=0;i<instruments;i++){
+   const x=-1.0+i*.232,z=-.61;
+   b(x,3.54,z,.217,.078,.244,'#24323a');
+   b(x,3.585,z-.01,.184,.018,.194,model==='2ЭС10'?'#557885':'#547474');
+   for(let j=0;j<3;j++)b(x-.054+j*.048,3.598,z-.055+j*.018,.028,.005,.028,j%2?'#adbd9e':'#d2ba77');
+  }
+ }else{
+  for(let i=0;i<instruments;i++){
+   const x=-1.01+i*.218,z=-.65;
+   tube(x,3.531,z,.089,.079,'#263338',16,'y');
+   tube(x,3.575,z,.070,.012,type==='diesel'?'#7e825d':'#827f69',15,'y');
+   bar([x,3.586,z],[x+.038*(i%2?-1:1),3.590,z-.038],.010,'#dcceb1');
+   b(x-.015,3.589,z+.044,.022,.008,.012,'#b1b097');
+  }
+  if(type==='diesel')for(let i=0;i<4;i++)b(-.88+i*.13,3.504,-.329,.082,.022,.032,i===1?'#b88551':'#807f72');
+ }
  // Chairs and a visibly seated member of the crew, right of the immersed driver.
  for(const x of [-.73,.63]){
   if(x<0)m.transform(0,.24,.20);
@@ -9026,10 +9401,13 @@ function buildDriverFaces148(mesh,speed,aspect,throttle,brake,air){
 }
 function drawDriverCab148(front,view,solar){
  syncDriverCabClass148();if(!activeDriverCab148()||!GL)return;
- const gl=GL,a=cabAnchor148(front);
- if(driverCabGL148!==gl||!driverCabVBO148||!gl.isBuffer(driverCabVBO148)){
-  driverCabGL148=gl;driverCabStatic148=driverCabStatic148||buildDriverCab148();driverCabLive148=driverCabLive148||new Mesh3D(12000);
+ const gl=GL,a=cabAnchor148(front),model=driverCabModel164(),reuse=driverCabGL148===gl&&driverCabVBO148&&gl.isBuffer(driverCabVBO148);
+ if(!reuse){
+  driverCabGL148=gl;driverCabLive148=driverCabLive148||new Mesh3D(12000);
   driverCabVBO148=gl.createBuffer();driverCabLiveVBO148=gl.createBuffer();driverCabFaceKey148='';
+ }
+ if(!reuse||driverCabModelKey164!==model){
+  if(driverCabModelKey164!==model||!driverCabStatic148){driverCabModelKey164=model;driverCabStatic148=buildDriverCab148(model)}
   gl.bindBuffer(gl.ARRAY_BUFFER,driverCabVBO148);gl.bufferData(gl.ARRAY_BUFFER,driverCabStatic148.data.subarray(0,driverCabStatic148.count),gl.STATIC_DRAW)
  }
  const speed=clamp(Math.round(S.speed),0,999),aspect=nextSignal4().aspect,
