@@ -18,6 +18,8 @@ const url=process.env.PERM_URL||'http://127.0.0.1:8419/';
   let checked=0,ghosts=0,drawn=0;
   try {
    traffic4.bots=[];traffic4.interlocks={};
+   // Isolate signal direction and lock behavior from the separate freight-reception permission.
+   S.job.cargo=passengerCargoId033;
    for(const contractDir of [-1,1]){
     S.job.dir=contractDir;
     for(const st of stops.filter(st=>!st.op)){

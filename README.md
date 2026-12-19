@@ -46,3 +46,10 @@ The mobile tests use separate browser sessions, not the live Telegram save. The 
 - Watertight near/far terrain seams and grounded buildings around the station yards.
 - Two recorded, filtered approach beds for VL10 and VL11 complement their synthesized traction sounds.
 - The displayed version in the main menu and depot comes from the same source.
+
+## Beta 1.3
+
+- 2ЭС10 «Гранит» and 2ЭС6 «Синара» as selectable locomotives and AI freight stock. Technical sources and in-game scaling: [modern locomotive references](assets/modern-locomotives-sources.md).
+- Optional ED4M all-stops service, including minor stops. The ordinary passenger express is unchanged.
+- Near-station yard traffic uses real track occupancy and the common dispatcher. The exit signal explains a true lock or occupied path; it can release a reservation only when a stopped train behind the player physically cannot use it.
+- Fuller crossing barriers, consistent rails and ballast, small wayside details, and a field recording of braking friction; [audio attribution](assets/audio/brake-friction-field-credit.txt).
