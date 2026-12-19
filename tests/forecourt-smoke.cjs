@@ -10,7 +10,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
    await p.goto((test==='before'?process.env.PERM_BEFORE_URL:process.env.PERM_URL)||'http://127.0.0.1:8455/'+test+'/index.html',{waitUntil:'domcontentloaded'});
    await p.locator('#menuNew').click();await p.locator('#beginNewGame4').click();await p.locator('#acceptBtn').click();
    await p.waitForFunction(()=>S.mode==='running'&&sceneryActive4?.platforms?.length,undefined,{timeout:60000});
-   await p.locator('#settingsBtn').click();await p.locator('#qualitySelect4').selectOption('low');await p.locator('#weatherSelect4').selectOption('clouds');await p.locator('#closeSettings').click();
+   await p.locator('#settingsBtn').click();if(await p.locator('#settings151-image').count())await p.locator('#settings151-image').tap();await p.locator('#qualitySelect4').selectOption('low');await p.locator('#weatherSelect4').selectOption('clouds');await p.locator('#closeSettings').click();
    const q=await p.evaluate(()=>{
      S.season=3;S.time=921;S.paused=true;lastRenderSignature='';envCell=null;
      const y=trackHeight(0);

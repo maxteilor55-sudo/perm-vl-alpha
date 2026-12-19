@@ -13,7 +13,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
     };
    });
    await page.goto(url);
-   await page.locator('#menuSettings').tap();await page.locator('#qualitySelect4').selectOption('high');await page.locator('#closeSettings').tap();
+   await page.locator('#menuSettings').tap();if(await page.locator('#settings151-image').count())await page.locator('#settings151-image').tap();await page.locator('#qualitySelect4').selectOption('high');await page.locator('#closeSettings').tap();
    await page.locator('#menuNew').tap();await page.locator('#beginNewGame4').tap();await page.locator('#acceptBtn').tap();
    await page.waitForFunction(()=>!prepShift144&&sceneryActive4?.quality==='high',null,{timeout:20000});
    const result=await page.evaluate(async()=>{

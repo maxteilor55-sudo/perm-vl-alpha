@@ -6,7 +6,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   p.on('pageerror',e=>errors.push(String(e)));
   await p.route('https://telegram.org/**',r=>r.fulfill({contentType:'application/javascript',body:'window.Telegram={WebApp:{platform:"android",ready(){},expand(){},disableVerticalSwipes(){},setHeaderColor(){},setBackgroundColor(){},setBottomBarColor(){}}}'}));
   await p.goto(process.env.PERM_URL||'http://127.0.0.1:8558/',{waitUntil:'domcontentloaded'});
-  await p.locator('#menuSettings').tap();await p.locator('#qualitySelect4').selectOption('high');await p.locator('#closeSettings').tap();
+  await p.locator('#menuSettings').tap();if(await p.locator('#settings151-image').count())await p.locator('#settings151-image').tap();await p.locator('#qualitySelect4').selectOption('high');await p.locator('#closeSettings').tap();
   await p.locator('#menuNew').tap();await p.locator('#beginNewGame4').tap();await p.locator('#acceptBtn').tap();
   await p.locator('#shiftPreparation144').waitFor({state:'hidden',timeout:14500});
   const data=await p.evaluate(()=>{

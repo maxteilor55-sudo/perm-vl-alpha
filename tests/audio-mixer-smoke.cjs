@@ -12,7 +12,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  await p.goto(process.env.PERM_URL||'http://127.0.0.1:8515/');
  await p.locator('#menuNew').tap();await p.locator('#beginNewGame4').tap();await p.locator('#acceptBtn').tap();
  await p.waitForFunction(()=>ac?.state==='running'&&recordedBuffers4.brake&&recordedBuffers4.vlHorn);
- await p.locator('#settingsBtn').tap();
+ await p.locator('#settingsBtn').tap();if(await p.locator('#settings151-sound').count())await p.locator('#settings151-sound').tap();
  assert.equal(await p.locator('[data-mix-155]').count(),8);
  const orig=await p.evaluate(()=>({storage:localStorage.getItem('permvl-3d-v1'),cab:cabBroadcast.volume,flags:[S.audio,S.railSound,S.ambientSound,S.music]}));
  async function change(id,v){

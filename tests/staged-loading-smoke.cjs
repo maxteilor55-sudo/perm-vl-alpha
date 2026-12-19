@@ -34,7 +34,7 @@ const {chromium}=require('playwright'), strict=require('node:assert/strict');
   const {page,errors}=await fresh();
   await page.locator('#programBoot146').waitFor({state:'hidden'});
   strict(await page.evaluate(()=>!!GL&&!sceneryWorker4&&!sceneryActive4),'main menu warms WebGL without a terrain worker');
-  await page.locator('#menuSettings').tap();await page.locator('#qualitySelect4').selectOption('high');await page.locator('#closeSettings').tap();await install(page);await begin(page,true);
+  await page.locator('#menuSettings').tap();if(await page.locator('#settings151-image').count())await page.locator('#settings151-image').tap();await page.locator('#qualitySelect4').selectOption('high');await page.locator('#closeSettings').tap();await install(page);await begin(page,true);
   await page.locator('#shiftPreparation144').waitFor({state:'hidden',timeout:12000});
   const data=await page.evaluate(()=>({samples:window.samples144,sky:!!livingSky334,active:sceneryActive4?.quality,doors:!!boardingBuffer061,gl:GL?.getError(),quality:S.quality}));
   strict.deepEqual([...new Set(data.samples.map(s=>s.stage))],[0,1,2,3,4],JSON.stringify(data));

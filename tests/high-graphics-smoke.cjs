@@ -14,7 +14,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
   await p.waitForFunction(()=>S.mode==='running'&&sceneryActive4?.platforms?.length,undefined,{timeout:60000});
   const all={};
   for(const name of ['low','high','auto']){
-   await p.locator('#settingsBtn').click();
+   await p.locator('#settingsBtn').click();if(await p.locator('#settings151-image').count())await p.locator('#settings151-image').tap();
    await p.locator('#qualitySelect4').selectOption(name);await p.locator('#weatherSelect4').selectOption('clear');
    await p.locator('#closeSettings').click();
    await p.waitForFunction(name=>S.quality===name&&sceneryActive4?.quality===name&&sceneryActive4?.platforms?.length,name,{timeout:60000});

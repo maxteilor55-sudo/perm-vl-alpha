@@ -6,12 +6,13 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   p.on('pageerror',e=>errors.push(String(e)));
   await p.route('https://telegram.org/**',r=>r.fulfill({contentType:'application/javascript',body:'window.Telegram={WebApp:{platform:"android",ready(){},expand(){},disableVerticalSwipes(){},setHeaderColor(){},setBackgroundColor(){},setBottomBarColor(){}}}'}));
   await p.goto(process.env.PERM_URL||'http://127.0.0.1:8552/',{waitUntil:'domcontentloaded'});
-  await p.locator('#menuSettings').tap();await p.locator('#qualitySelect4').selectOption('high');await p.locator('#closeSettings').tap();
+  await p.locator('#menuSettings').tap();if(await p.locator('#settings151-image').count())await p.locator('#settings151-image').tap();await p.locator('#qualitySelect4').selectOption('high');await p.locator('#closeSettings').tap();
   await p.locator('#menuNew').tap();await p.locator('#startLoco4').selectOption('2ЭС10');await p.locator('#beginNewGame4').tap();await p.locator('#acceptBtn').tap();
   await p.locator('#shiftPreparation144').waitFor({state:'hidden',timeout:15000});
   const geom=await p.evaluate(()=>{
    let platforms=0,painted=0;
    for(const s of stops)for(const dir of [-1,1])for(const slab of paxSlabs061(s,dir)){
+    if(slab.berth150)continue; // Curved grade-following berths are checked in platform-berth-smoke.
     const all=[],m={transform(){},quad(a,b,c,d){if([a,b,c,d].every(p=>p[1]===slab.slabTop))all.push([Math.min(a[0],b[0],c[0],d[0]),Math.max(a[0],b[0],c[0],d[0]),Math.min(a[2],b[2],c[2],d[2]),Math.max(a[2],b[2],c[2],d[2])])}};
     platformDeck145(m,slab);
     for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){

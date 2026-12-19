@@ -33,7 +33,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await p.waitForTimeout(100);
   assert.equal(await p.evaluate(()=>bootCounts.workerStarts),0);
   await p.evaluate(()=>{window.programRefs=[GL,program3D,livingSky334.program,garageScene4.program];});
-  await p.locator('#menuSettings').tap();await p.locator('#qualitySelect4').selectOption('high');await p.locator('#closeSettings').tap();
+  await p.locator('#menuSettings').tap();if(await p.locator('#settings151-image').count())await p.locator('#settings151-image').tap();await p.locator('#qualitySelect4').selectOption('high');await p.locator('#closeSettings').tap();
   async function newGame(p){
    await p.locator('#menuNew').tap();if(await p.locator('#confirmReset4').count())await p.locator('#confirmReset4').check();await p.locator('#beginNewGame4').tap();await p.locator('#acceptBtn').tap();
   }

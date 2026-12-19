@@ -7,7 +7,7 @@ const path=require('node:path');
  const page=await browser.newPage({viewport:{width:393,height:873},isMobile:true,hasTouch:true});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(process.env.PERM_URL||'file://'+path.resolve(process.argv[2]||'/tmp/perm-season-test.html'));
- await page.locator('#menuSettings').tap();
+ await page.locator('#menuSettings').tap();if(await page.locator('#settings151-image').count())await page.locator('#settings151-image').tap();
  const labels=id=>page.locator(id+' option').allTextContents();
  const details=(id,season,km)=>page.evaluate(({id,season,km})=>{
   const names={380:'Рассвет',1110:'Закат',780:'День'};
