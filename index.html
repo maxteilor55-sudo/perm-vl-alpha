@@ -333,6 +333,12 @@ main.shell .controls3d .job-actions #endTrip035{background:#232b2e;border-color:
 .modal.garage-modal{width:min(980px,100%);background:#151919}
 .garage-hero{height:clamp(335px,60dvh,590px);background:#242626}
 .garage-canvas{pointer-events:auto!important;touch-action:none;cursor:grab}
+.garage-sticks163{position:absolute;z-index:4;inset:auto max(14px,5vw,env(safe-area-inset-right,0px)) var(--garage-stick-row163,calc(var(--garageDock163,17px) + 52px)) max(14px,5vw,env(safe-area-inset-left,0px));display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+.garage-sticks163[hidden]{display:none}
+.garage-stick163{position:relative;width:clamp(65px,18vw,91px);aspect-ratio:1;border:1px solid #d5dad57d;border-radius:50%;background:#17242bb3;box-shadow:0 0 0 3px #0e171c38,inset 0 0 0 11px #d5dad513;color:#faf4db;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.garage-stick163.is-held163{background:#263c49e0}
+.garage-stick-thumb163{position:absolute;left:34%;top:34%;width:32%;height:32%;border-radius:50%;background:#d7c581e0;border:1px solid #f4e3a9;box-shadow:0 2px 6px #0008;pointer-events:none}
+.garage-stick-label163{position:absolute;left:50%;top:-19px;transform:translateX(-50%);white-space:nowrap;letter-spacing:.045em;font-size:10px;font-weight:700;text-shadow:0 1px 3px #071014;pointer-events:none}
 .garage-canvas:active{cursor:grabbing}
 .garage-caption{max-width:90%;pointer-events:none}
 .garage-scene-loco{bottom:59px;font-size:clamp(15px,4vw,25px);pointer-events:none}
@@ -346,6 +352,50 @@ main.shell .controls3d .job-actions #endTrip035{background:#232b2e;border-color:
 .garage-unavailable161{display:grid;place-items:center;position:absolute;inset:0;text-align:center;padding:35px;color:#eddfca;background:#282727}
 .garage-unavailable161[hidden]{display:none}
 @media(max-width:520px){.garage-hero{height:clamp(320px,57dvh,539px)}.garage-tool161{column-gap:3px}.garage-tool161 button{padding-inline:6px;min-height:34px}}
+
+/* The depot is the viewport. Only light controls sit above the real 3D world. */
+#overlay:has(.garage-modal):not([hidden]){display:block!important;position:fixed;inset:0!important;padding:0!important;margin:0!important;background:#101719!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:hidden}
+#modal.garage-modal{position:absolute!important;inset:0!important;margin:0!important;padding:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+ border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:hidden!important}
+#modal.garage-modal .service-garage{position:absolute;inset:0;overflow:hidden;isolation:isolate;
+ --garageSafeTop163:max(env(safe-area-inset-top,0px),var(--perm-tg-top,0px));--garageSafeLeft163:max(0px,env(safe-area-inset-left,0px),var(--perm-tg-left,0px));--garageSafeRight163:max(0px,env(safe-area-inset-right,0px),var(--perm-tg-right,0px));--garageSafeBottom163:max(0px,env(safe-area-inset-bottom,0px),var(--perm-tg-bottom,0px));--garage-stick-row163:calc(var(--garageDock163,132px) + 52px)}
+#modal.garage-modal .garage-hero,#modal.garage-modal.order-open162 .garage-hero{position:absolute;inset:0;width:100%;height:100%;min-height:0;max-height:none;z-index:0;border:0;border-radius:0;touch-action:none}
+#modal.garage-modal .garage-canvas{display:block;position:absolute;inset:0;width:100%;height:100%;max-height:none;image-rendering:auto;outline-offset:-3px}
+#modal.garage-modal .garage-canvas[hidden]{display:none}
+#modal.garage-modal .garage-hero:after{background:linear-gradient(180deg,#0a131aa3 0%,transparent 24%,transparent 66%,#10181785 100%)}
+#modal.garage-modal .garage-caption{top:calc(var(--garageSafeTop163) + 10px);left:calc(var(--garageSafeLeft163) + 14px);right:calc(var(--garageSafeRight163) + 14px);max-width:85%;overflow-wrap:anywhere}
+#modal.garage-modal .garage-scene-loco{left:calc(var(--garageSafeLeft163) + 12px);bottom:calc(var(--garageDock163,132px) + 55px);max-width:85%;font-size:clamp(14px,4vw,25px)}
+#modal.garage-modal .garage-scene-loco small{font-size:8px}
+#modal.garage-modal .garage-tool161{bottom:calc(var(--garageDock163,132px) + 5px);left:calc(var(--garageSafeLeft163) + 7px);right:calc(var(--garageSafeRight163) + 7px);z-index:3;flex-wrap:nowrap;pointer-events:none}
+#modal.garage-modal .garage-tool161 button{pointer-events:auto;font-size:clamp(10px,2.6vw,13px);padding-inline:7px;min-height:36px;border-color:#b4a07b88}
+#modal.garage-modal .garage-body{position:absolute;z-index:2;left:var(--garageSafeLeft163);right:var(--garageSafeRight163);bottom:0;margin:0 auto;width:min(760px,100%);max-width:calc(100% - var(--garageSafeLeft163) - var(--garageSafeRight163));
+ max-height: min(52%,483px);padding:4px 12px calc(7px + var(--garageSafeBottom163));overflow:auto;overscroll-behavior:contain;color:#eff4e8;background:linear-gradient(0deg,#101820fc 0%,#101820e6 71%,#10182000 100%);border:0;border-radius:0;scrollbar-width:thin}
+#modal.garage-modal .garage-top{min-height:30px}
+#modal.garage-modal .garage-top h1{font-size:clamp(18px,5vw,27px);margin:0;line-height:1.04}
+#modal.garage-modal .garage-top .eyebrow{display:none}
+#modal.garage-modal .garage-cash{font-size:clamp(12px,3vw,16px)}
+#modal.garage-modal .garage-status{margin:4px 0 3px;font-size:10px;line-height:1.2}
+#modal.garage-modal .garage-meter{height:3px}
+#modal.garage-modal .garage-shift161{display:none}
+#modal.garage-modal .garage-palette161{margin:5px 0;gap:6px;max-width:100%}
+#modal.garage-modal .garage-palette161 select{min-height:33px;margin-top:3px;padding:5px 7px;font-size:12px}
+#modal.garage-modal .garage-palette161 label{font-size:10px}
+#modal.garage-modal .garage-actions{margin-top:5px;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#modal.garage-modal .garage-actions button,#modal.garage-modal .garage-actions #garageMenu{grid-column:auto;min-height:38px;padding:6px 5px;font-size:clamp(11px,3vw,14px)}
+#modal.garage-modal .garage-work161,#modal.garage-modal .garage-orders162{padding:3px 0;font-size:11px;border-color:#82939242}
+#modal.garage-modal .garage-orders162 summary{padding:6px 0;font-size:12px}
+#modal.garage-modal .garage-work161 summary{padding:3px 0;font-size:11px}
+#modal.garage-modal .garage-body .choice{background:#15232ae8;border-color:#59707b66}
+#modal.garage-modal #garageViewport163{position:absolute;z-index:4;right:calc(var(--garageSafeRight163) + 8px);top:calc(var(--garageSafeTop163) + 7px);min-height:33px;padding:4px 8px;line-height:1;background:#10191de6}
+#modal.garage-modal:has(.garage-sticks163:not([hidden])) .garage-scene-loco{display:none}
+body:has(.garage-modal) #toast{bottom:calc(14px + var(--perm-tg-bottom,0px))!important}
+@media (max-height:590px) and (orientation:landscape){
+ #modal.garage-modal .garage-body{max-height:44%;width:min(580px,72vw);padding-inline:8px}
+ #modal.garage-modal .garage-top{min-height:20px}
+ #modal.garage-modal .garage-top h1{font-size:17px}
+ #modal.garage-modal .garage-status,#modal.garage-modal .garage-meter{display:none}
+ #modal.garage-modal .garage-tool161 button{min-height:31px}
+}
 </style><link rel="stylesheet" href="assets/menu-alpha02.css"><link rel="stylesheet" href="assets/telegram-safe-021.css"><link rel="stylesheet" href="assets/cockpit-alpha03.css"><script id="telegramSdk065" src="https://telegram.org/js/telegram-web-app.js?63" async></script><style>#railRadio034[data-radio-role=dispatcher] b{color:#8ce3ff}#railRadio034[data-radio-role=driver] b{color:#f4c888}#railRadio034[data-radio-role=line] b{color:#c6cddd}</style>
 <style>.perm-avatar-art147,.perm-avatar-art147 *{pointer-events:none!important}</style>
 <style>.audio-mix155{margin:12px 0 16px;padding:12px;border:1px solid #ffffff27;border-radius:12px;background:#0a1a22aa}.audio-mix155 h3{margin:0 0 5px}.audio-mix155 .notice{margin:3px 0 7px}.audio-mix-row155{display:grid;grid-template-columns:1fr max-content;gap:0 8px;align-items:center;margin-top:8px}.audio-mix-row155 label{padding:0;margin:0;font-size:13px}.audio-mix-row155 output{color:#c4eafb;font-variant-numeric:tabular-nums}.audio-mix-row155 input[type=range]{grid-column:1/-1;width:100%;height:34px;margin:0;padding:0;accent-color:#6bc8e0;touch-action:pan-y}.audio-mix-row155 input:focus-visible{outline:2px solid #d6f1ff;outline-offset:2px}</style>
@@ -374,7 +424,7 @@ main.shell .controls3d .job-actions #endTrip035{background:#232b2e;border-color:
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-1.5.12';
+const PERM_VL_ALPHA_BUILD='beta-1.5.13';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -7182,11 +7232,128 @@ function railStabilityAudit1213(){
 let garageVisit4=false,garageCanvas4=null,garageScene4=null,garageObserve4=null,garageFrame4=0;
 function garageReturn4(){if(garageVisit4&&!S.job)stationGarage4();else depot()}
 function garageCloseCanvas4(){
+ if(typeof garageLook161!=='undefined')resetGarageSticks163(true);
  if(modalKind==='garage'&&ac)stopRecordedShot4('garageHorn161');
  garageObserve4?.disconnect();garageObserve4=null;
  if(typeof garageLook161!=='undefined'){garageLook161.points.clear();garageLook161.keys.clear()}
  if(garageFrame4){cancelAnimationFrame(garageFrame4);garageFrame4=0}
 }
+const garageStick163={nodes:null,last:null,x:0,z:0,yaw:0,pitch:0};
+const garageWalkKeys163={
+ ArrowUp:[0,1,0,0],KeyW:[0,1,0,0],ArrowDown:[0,-1,0,0],KeyS:[0,-1,0,0],
+ ArrowLeft:[-1,0,0,0],KeyA:[-1,0,0,0],ArrowRight:[1,0,0,0],KeyD:[1,0,0,0],
+ KeyJ:[0,0,1,0],KeyL:[0,0,-1,0],KeyI:[0,0,0,-1],KeyK:[0,0,0,1]
+};
+function garageStickInput163(dx,dy,radius){
+ const raw=Math.hypot(dx,dy);
+ if(!raw||!(radius>0))return {x:0,y:0,dx:0,dy:0};
+ const along=Math.min(raw,radius),n=along/radius,zone=.14,v=n<=zone?0:Math.pow((n-zone)/(1-zone),1.23);
+ return {x:dx/raw*v,y:dy/raw*v,dx:dx/raw*along,dy:dy/raw*along}
+}
+function paintGarageStick163(q,dx=0,dy=0){
+ q.knob.style.transform='translate3d('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px,0)';
+ q.node.classList.toggle('is-held163',q.id!==null)
+}
+function releaseGarageStick163(q){
+ const id=q.id;q.id=null;q.x=q.y=0;paintGarageStick163(q);
+ if(id!==null)try{if(q.node.hasPointerCapture(id))q.node.releasePointerCapture(id)}catch(_){}
+}
+function resetGarageSticks163(clear=false){
+ if(garageStick163.nodes){
+  for(const q of garageStick163.nodes)releaseGarageStick163(q);
+  const el=garageStick163.nodes[0]?.node.parentNode;if(el)el.hidden=true;
+ }
+ Object.assign(garageStick163,{last:null,x:0,z:0,yaw:0,pitch:0});
+ if(clear)garageStick163.nodes=null
+}
+function garageWalkReady163(){
+ return modalKind==='garage'&&garageLook161.mode==='walk'&&!!garageCanvas4&&!garageCanvas4.hidden&&!document.hidden
+}
+function syncGarageSticks163(){
+ const ready=garageWalkReady163(),host=$('garageSticks163');
+ if(!host)return;
+ if(host.hidden===ready)host.hidden=!ready
+}
+function installGarageSticks163(){
+ const host=$('garageSticks163');if(!host)return;
+ garageStick163.nodes=[...host.querySelectorAll('.garage-stick163')].map(node=>{
+  const q={node,knob:node.querySelector('.garage-stick-thumb163'),id:null,x:0,y:0,cx:0,cy:0,radius:1};
+  const move=e=>{
+   const d=garageStickInput163(e.clientX-q.cx,e.clientY-q.cy,q.radius);
+   q.x=d.x;q.y=d.y;paintGarageStick163(q,d.dx,d.dy)
+  };
+  node.addEventListener('pointerdown',e=>{
+   if(!garageWalkReady163()||q.id!==null||e.button>0)return;
+   e.preventDefault();e.stopPropagation();
+   const box=node.getBoundingClientRect();
+   q.id=e.pointerId;q.cx=box.left+box.width*.5;q.cy=box.top+box.height*.5;q.radius=Math.min(box.width,box.height)*.32;
+   try{node.setPointerCapture(e.pointerId)}catch(_){}
+   move(e)
+  });
+  node.addEventListener('pointermove',e=>{if(q.id===e.pointerId){e.preventDefault();e.stopPropagation();move(e)}});
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])node.addEventListener(type,e=>{
+   if(q.id!==e.pointerId)return;
+   e.stopPropagation();releaseGarageStick163(q)
+  });
+  node.addEventListener('contextmenu',e=>e.preventDefault());
+  return q
+ });
+}
+function garageMeshBounds163(mesh){
+ let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;
+ for(let a=0;a<mesh.count;a+=9){
+  const y=mesh.data[a+1];if(y<.08||y>2.65)continue;
+  const x=mesh.data[a],z=mesh.data[a+2];
+  x0=Math.min(x,x0);x1=Math.max(x,x1);z0=Math.min(z,z0);z1=Math.max(z,z1)
+ }
+ return Number.isFinite(x0)?{x0,x1,z0,z1}:null
+}
+function garageWalkObstacles163(){
+ const scene=garageScene4,bounds=scene?.walkBounds163,pad=.37,single=S.loco==='ВЛ23'&&!garageEmu162();
+ const slots=[[1,single?4.6:9.2],[2,-8.4]],out=[{x0:-1.22,x1:1.22,z0:-28.75,z1:23.24}];
+ for(const [i,z] of slots){
+  if(!scene?.counts?.[i])continue;
+  const b=bounds?.[i]||{x0:-1.71,x1:1.71,z0:-11,z1:11};
+  out.push({x0:b.x0-pad,x1:b.x1+pad,z0:b.z0+z-pad,z1:b.z1+z+pad})
+ }
+ return out
+}
+function moveGarageWalk163(forward,side){
+ const v=garageLook161;if(v.mode!=='walk')return;
+ const s=Math.sin(v.yaw),c=Math.cos(v.yaw),dx=s*forward+c*side,dz=c*forward-s*side,
+       n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.14)),obstacles=garageWalkObstacles163();
+ const clear=(x,z)=>!obstacles.some(b=>x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1);
+ for(let i=0;i<n;i++){
+  const x=clamp(v.walkX+dx/n,-9.41,9.41),z=clamp(v.walkZ+dz/n,-36.5,23.5);
+  if(clear(x,v.walkZ))v.walkX=x;
+  if(clear(v.walkX,z))v.walkZ=z
+ }
+}
+function stepGarageWalk163(t){
+ const q=garageStick163;if(!garageWalkReady163()){q.last=null;return}
+ const dt=q.last===null?0:clamp((t-q.last)/1000,0,.052);q.last=t;
+ if(!(dt>0))return;
+ const [move,look]=q.nodes||[],target=[move?.x||0,-(move?.y||0),-(look?.x||0),look?.y||0];
+ for(const key of garageLook161.keys){
+  const add=garageWalkKeys163[key];if(add)for(let k=0;k<4;k++)target[k]+=add[k]
+ }
+ const length=Math.max(1,Math.hypot(target[0],target[1]));
+ let moving=false;
+ for(const [i,name] of ['x','z','yaw','pitch'].entries()){
+  const want=i<2?target[i]/length*2.85:clamp(target[i],-1,1)*(i===2?2.16:1.46);
+  q[name]+=(want-q[name])*(1-Math.exp(-dt*(want?10.5:15)));
+  if(Math.abs(q[name])<.001&&!want)q[name]=0;
+  if(q[name])moving=true
+ }
+ if(!moving)return;
+ garageLook161.yaw=garageLook161.yaw+q.yaw*dt;
+ garageLook161.pitch=clamp(garageLook161.pitch+q.pitch*dt,-.73,.63);
+ if(q.x||q.z)moveGarageWalk163(q.z*dt,q.x*dt)
+}
+window.addEventListener('keyup',e=>garageLook161.keys.delete(e.code));
+window.addEventListener('blur',()=>{garageLook161.keys.clear();resetGarageSticks163();syncGarageSticks163()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){garageLook161.keys.clear();resetGarageSticks163()}else syncGarageSticks163()});
+
 const garageViews161=['orbit','cab','walk'];
 const garageLook161={mode:'orbit',yaw:.65,pitch:.20,zoom:1,walkX:6.4,walkZ:18,walking:false,keys:new Set(),points:new Map()};
 let garageHome162=false,garageTime161=0,garageLast161=-Infinity,garageCrewTick161=-1,garageHornLast161=-Infinity;
@@ -7219,13 +7386,14 @@ function garageUpdatePanel161(){
 }
 function pickGarageCamera161(mode){
  if(!garageViews161.includes(mode))return;
- garageLook161.mode=mode;garageLook161.keys.clear();garageLook161.points.clear();
- if(mode==='cab'){garageLook161.yaw=0;garageLook161.pitch=-.10}
- else if(mode==='walk'){garageLook161.yaw=-.48;garageLook161.pitch=-.02;garageLook161.walkX=6.4;garageLook161.walkZ=19}
+ resetGarageSticks163();garageLook161.mode=mode;garageLook161.keys.clear();garageLook161.points.clear();
+ if(mode==='cab'){garageLook161.yaw=0;garageLook161.pitch=-.10;garageLook161.zoom=garageCabMaxZoom163}
+ else if(mode==='walk'){garageLook161.zoom=1;garageLook161.yaw=-2.56;garageLook161.pitch=-.02;garageLook161.walkX=6.4;garageLook161.walkZ=19}
  else{garageLook161.yaw=.65;garageLook161.pitch=.20;garageLook161.zoom=1}
  $('garagePreview')?.querySelectorAll('[data-garage-view161]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.garageView161===mode)));
- for(const b of ['garageForward161','garageBack161'])if($(b))$(b).hidden=mode!=='walk';
- if($('garageHint161'))$('garageHint161').textContent=mode==='cab'?'Проведи пальцем, чтобы осмотреть кабину.':mode==='walk'?'Проведи пальцем, чтобы оглядеться. Стрелки или кнопки — шагать.':'Проведи пальцем, чтобы обойти локомотив. Щипок или +/− меняют масштаб.';
+ syncGarageSticks163();
+ if(mode==='walk')garageCanvas4?.focus({preventScroll:true});
+ if($('garageHint161'))$('garageHint161').textContent=mode==='cab'?'Проведи пальцем, чтобы осмотреть кабину.':mode==='walk'?'Левый стик — шаг, правый — обзор. По сцене можно провести пальцем. Стрелки или WASD — шаг, IJKL — обзор.':'Проведи пальцем, чтобы обойти локомотив. Щипок или +/− меняют масштаб.';
  garageLast161=-Infinity;
 }
 function garageHorn161(){
@@ -7245,12 +7413,16 @@ function stationGarage4(config={}){
  openModal('garage',`<section class="service-garage" aria-labelledby="garageTitle">
  <div class="garage-hero" id="garagePreview">
   <div class="garage-unavailable161" id="garageFallback">Подготавливаем 3D-бокс…</div>
+  <button id="garageViewport163" type="button" hidden aria-label="На весь экран" title="На весь экран">⛶</button>
   <div class="garage-caption"><span class="garage-signal" aria-hidden="true"></span><span>${esc(info.name.toUpperCase())} · ${esc(st.name.toUpperCase())}</span></div>
   <span class="garage-scene-loco"><span id="garageSceneLabel161">${esc(locoLabel053(S.loco))}</span> <small>НА СМОТРОВОМ ПУТИ</small></span>
+  <div class="garage-sticks163" id="garageSticks163" hidden aria-hidden="true">
+   <div class="garage-stick163"><span class="garage-stick-label163">Движение</span><i class="garage-stick-thumb163"></i></div>
+   <div class="garage-stick163"><span class="garage-stick-label163">Обзор</span><i class="garage-stick-thumb163"></i></div>
+  </div>
   <div class="garage-tool161" aria-label="Управление камерой">
    <button data-garage-view161="orbit" aria-pressed="true">Вокруг</button><button data-garage-view161="cab">Кабина</button><button data-garage-view161="walk">Пешком</button>
    <button id="garageZoomOut161" aria-label="Отдалить">−</button><button id="garageZoomIn161" aria-label="Приблизить">+</button>
-   <button id="garageForward161" hidden aria-label="Шаг вперёд">↑</button><button id="garageBack161" hidden aria-label="Шаг назад">↓</button>
    <button id="garageHorn161">Гудок</button>
   </div>
  </div>
@@ -7296,9 +7468,11 @@ function stationGarage4(config={}){
   fit();
  }
  $('garageHorn161').onclick=garageHorn161;
+ const full=$('garageViewport163'),hostFull=$('fullscreenBtn');
+ if(full&&hostFull){full.hidden=false;full.onclick=()=>hostFull.click();}
  $('garagePreview').querySelectorAll('[data-garage-view161]').forEach(b=>b.onclick=()=>pickGarageCamera161(b.dataset.garageView161));
  $('garageZoomOut161').onclick=()=>zoomGarage161(1.16);$('garageZoomIn161').onclick=()=>zoomGarage161(.86);
- $('garageForward161').onclick=()=>stepGarage161(1.3,0);$('garageBack161').onclick=()=>stepGarage161(-1.3,0);
+ installGarageSticks163();
  if(!home)$('workshopLoco032').onchange=e=>{
   const loco=e.target.value;if(S.job||!Object.hasOwn(specs,loco)||(loco==='ВЛ11'&&!S.vl11))return;
   S.loco=loco;$('workshopPaint032').value=locomotivePaintKey032();contractPreview();save();garageUpdatePanel161();garageLast161=-Infinity;
@@ -7309,16 +7483,11 @@ function stationGarage4(config={}){
  };
  garageUpdatePanel161();pickGarageCamera161('orbit');if(!config.defer)mountGarageCanvas4();
 }
-function zoomGarage161(factor){garageLook161.zoom=clamp(garageLook161.zoom*factor,.62,1.48);garageLast161=-Infinity}
-function stepGarage161(forward,side){
- const v=garageLook161;if(v.mode!=='walk')return;
- let x=clamp(v.walkX+Math.sin(v.yaw)*forward+Math.cos(v.yaw)*side,-9.41,9.41);
- const z=clamp(v.walkZ+Math.cos(v.yaw)*forward-Math.sin(v.yaw)*side,-36.5,23.5);
- if(z>-23.2&&z<15.2&&Math.abs(x)<2.13)x=(Math.sign(v.walkX)||1)*2.13;
- v.walkX=x;v.walkZ=z;garageLast161=-Infinity;
-}
+const garageCabMaxZoom163=1.48/1.17;
+function zoomGarage161(factor){garageLook161.zoom=clamp(garageLook161.zoom*factor,.62,garageLook161.mode==='cab'?garageCabMaxZoom163:1.48);garageLast161=-Infinity}
 function installGarageCamera161(canvas){
  canvas.tabIndex=0;
+ canvas.addEventListener('blur',()=>garageLook161.keys.clear());
  canvas.addEventListener('pointerdown',e=>{
   if(modalKind!=='garage')return;garageLook161.points.set(e.pointerId,[e.clientX,e.clientY]);try{canvas.setPointerCapture(e.pointerId)}catch(_){}
  });
@@ -7340,10 +7509,13 @@ function installGarageCamera161(canvas){
  canvas.addEventListener('wheel',e=>{e.preventDefault();zoomGarage161(Math.exp(clamp(e.deltaY,-150,150)*.0029))},{passive:false});
  canvas.addEventListener('dblclick',()=>pickGarageCamera161(garageLook161.mode));
  canvas.addEventListener('keydown',e=>{
-  const q=garageLook161,move={ArrowUp:[.65,0],ArrowDown:[-.65,0],ArrowLeft:[0,-.55],ArrowRight:[0,.55]}[e.key];if(!move)return;
+  const q=garageLook161;
+  if(q.mode==='walk'&&garageWalkKeys163[e.code]){
+   e.preventDefault();e.stopPropagation();q.keys.add(e.code);return
+  }
+  const move={ArrowUp:[.65,0],ArrowDown:[-.65,0],ArrowLeft:[0,-.55],ArrowRight:[0,.55]}[e.key];if(!move)return;
   e.preventDefault();e.stopPropagation();
-  if(q.mode==='walk')stepGarage161(...move);
-  else{q.yaw+=move[1]*.19;q.pitch=clamp(q.pitch+move[0]*.1,q.mode==='orbit'?.02:-.73,q.mode==='orbit'?.56:.63);garageLast161=-Infinity}
+  if(q.mode!=='walk'){q.yaw+=move[1]*.19;q.pitch=clamp(q.pitch+move[0]*.1,q.mode==='orbit'?.02:-.73,q.mode==='orbit'?.56:.63);garageLast161=-Infinity}
  });
 }
 function bakeGarageStatic161(m,info){
@@ -7456,7 +7628,7 @@ function buildGarageShell4(info=garageLayout161()){
  return m;
 }
 function makeGarageGL4(canvas){
- const gl=canvas.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power',preserveDrawingBuffer:true});
+ const gl=canvas.getContext('webgl',{alpha:false,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:true});
  if(!gl)return null;
  const vertex=`attribute vec3 p;attribute vec3 n;attribute vec3 c;uniform mat4 m;uniform float z;varying vec3 world;varying vec3 color;varying vec3 normal;void main(){world=p+vec3(0.,0.,z);color=c;normal=n;gl_Position=m*vec4(world,1.);}`;
  const fragment=`precision mediump float;varying vec3 world;varying vec3 color;varying vec3 normal;uniform vec3 amber,mist;uniform vec2 rows;uniform float fixedLight;
@@ -7472,9 +7644,68 @@ function makeGarageGL4(canvas){
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  const loc={};for(const k of['p','n','c'])loc[k]=gl.getAttribLocation(program,k);for(const k of['m','z','amber','mist','rows','fixedLight'])loc[k]=gl.getUniformLocation(program,k);
  const buffers=Array.from({length:6},()=>gl.createBuffer()),counts=[0,0,0,0,0,0];
- return{gl,program,loc,buffers,counts,ready:false};
+ const nativeAA=gl.getContextAttributes()?.antialias===true;
+ return{gl,program,loc,buffers,counts,ready:false,nativeAA,edgeAA:nativeAA?null:makeGarageEdgeAA163(gl,shader)};
+}
+// If Android's WebView declines multisampling, smooth only high-contrast
+// edges in one fullscreen pass. The scene itself and its textures stay intact.
+function makeGarageEdgeAA163(gl,shader){
+ try{
+  const vs=`attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
+  const fs=`precision mediump float;uniform sampler2D tex;uniform vec2 px;varying vec2 uv;
+  float lum(vec3 c){return dot(c,vec3(.299,.587,.114));}
+  void main(){
+   vec3 m=texture2D(tex,uv).rgb;float c=lum(m);
+   float nw=lum(texture2D(tex,uv+vec2(-1.,1.)*px).rgb),ne=lum(texture2D(tex,uv+px).rgb);
+   float sw=lum(texture2D(tex,uv-px).rgb),se=lum(texture2D(tex,uv+vec2(1.,-1.)*px).rgb);
+   float low=min(c,min(min(nw,ne),min(sw,se))),high=max(c,max(max(nw,ne),max(sw,se)));
+   if(high-low<max(.04,high*.14)){gl_FragColor=vec4(m,1.);return;}
+   vec2 d=vec2(ne+nw-sw-se,nw+sw-ne-se);
+   float compact=max((nw+ne+sw+se)*.025,.015);
+   d=clamp(d/(min(abs(d.x),abs(d.y))+compact),-3.5,3.5)*px;
+   vec3 a=.5*(texture2D(tex,uv-d/6.).rgb+texture2D(tex,uv+d/6.).rgb);
+   vec3 b=.5*a+.25*(texture2D(tex,uv-d*.47).rgb+texture2D(tex,uv+d*.47).rgb);
+   float q=lum(b);gl_FragColor=vec4(q<low||q>high?a:b,1.);
+  }`;
+  const v=shader(gl.VERTEX_SHADER,vs),f=shader(gl.FRAGMENT_SHADER,fs),program=gl.createProgram();
+  gl.attachShader(program,v);gl.attachShader(program,f);gl.linkProgram(program);gl.deleteShader(v);gl.deleteShader(f);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS)){gl.deleteProgram(program);return null}
+  const vertices=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vertices);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  return {program,vertices,p:gl.getAttribLocation(program,'p'),tex:gl.getUniformLocation(program,'tex'),px:gl.getUniformLocation(program,'px'),
+   texture:gl.createTexture(),depth:gl.createRenderbuffer(),frame:gl.createFramebuffer(),w:0,h:0,passes:0};
+ }catch(e){return null}
+}
+function bindGarageEdgeAA163(gl,a,w,h){
+ if(!a||a.bad)return false;
+ gl.bindFramebuffer(gl.FRAMEBUFFER,a.frame);
+ if(a.w===w&&a.h===h)return true;
+ a.w=w;a.h=h;
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,a.texture);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+ gl.bindRenderbuffer(gl.RENDERBUFFER,a.depth);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,w,h);
+ gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,a.texture,0);
+ gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,a.depth);
+ if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE){gl.bindTexture(gl.TEXTURE_2D,null);return true;}
+ a.bad=true;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,null);return false;
+}
+function finishGarageEdgeAA163(scene,w,h){
+ const gl=scene.gl,a=scene.edgeAA;
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.disable(gl.DEPTH_TEST);
+ gl.useProgram(a.program);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,a.texture);
+ gl.uniform1i(a.tex,0);gl.uniform2f(a.px,1/w,1/h);gl.bindBuffer(gl.ARRAY_BUFFER,a.vertices);
+ for(const i of [scene.loc.p,scene.loc.n,scene.loc.c])if(i!==a.p)gl.disableVertexAttribArray(i);
+ gl.enableVertexAttribArray(a.p);gl.vertexAttribPointer(a.p,2,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,3);
+ gl.bindTexture(gl.TEXTURE_2D,null);a.passes++;
+}
+function garagePixelScale163(w,h){
+ const dpr=window.devicePixelRatio||1,max=S.quality==='high'?1850000:S.quality==='low'?940000:1410000;
+ const limit=S.quality==='high'?2.04:S.quality==='low'?1.40:1.67;
+ return Math.min(Math.max(1,dpr),limit,Math.sqrt(max/Math.max(1,w*h)));
 }
 function loadGarageMesh4(scene,i,mesh){
+ if(i===1||i===2)(scene.walkBounds163??=[])[i]=garageMeshBounds163(mesh);
  const gl=scene.gl;gl.bindBuffer(gl.ARRAY_BUFFER,scene.buffers[i]);gl.bufferData(gl.ARRAY_BUFFER,mesh.data.subarray(0,mesh.count),i===3?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);scene.counts[i]=mesh.count/9;
 }
 function garageUpgradeMesh161(mesh){
@@ -7563,17 +7794,17 @@ function garageCameraPose161(aspect){
    zoom=q.zoom,eye=[side*Math.min(9.12,11.8*zoom),clamp(2.35+q.pitch*13.8*zoom,2.52,8.1),
    clamp(mid+along*(31.4+3.1/aspect)*zoom,-36.8,26.2)];
  const fov=clamp((aspect<1.1?1.36:1.12)*(.86+.14*zoom),.91,1.54);
- return {eye,target:[0,2.32,mid+along*6.4],fov,frontZ}
+ return {eye,target:[0,2.32,mid+along*(aspect<.76?15.6:aspect<1.10?11.2:6.4)],fov,frontZ}
 }
 function drawGarageCanvas4(t=performance.now()){
  garageFrame4=0;
  const host=$('garagePreview');if(modalKind!=='garage'||!host||!garageCanvas4)return;
  const c=garageCanvas4,scene=garageScene4;if(!scene?.gl||scene.gl.isContextLost())return;
- garageFrame4=requestAnimationFrame(drawGarageCanvas4);
+ garageFrame4=requestAnimationFrame(drawGarageCanvas4);stepGarageWalk163(t);
  if(document.hidden||t-garageLast161<31)return;garageLast161=t;
  try{
   refreshGarageScene161(scene);
-  const r=host.getBoundingClientRect(),scale=Math.min(window.devicePixelRatio||1,1.12,Math.sqrt(475000/Math.max(1,r.width*r.height))),
+  const r=host.getBoundingClientRect(),scale=garagePixelScale163(r.width,r.height),
    w=Math.max(1,Math.round(r.width*scale)),h=Math.max(1,Math.round(r.height*scale));
   if(c.width!==w||c.height!==h){c.width=w;c.height=h}
   const tick=Math.floor(t/48),info=scene.info;
@@ -7583,6 +7814,7 @@ function drawGarageCanvas4(t=performance.now()){
   }
   const gl=scene.gl,{program,loc,buffers,counts}=scene,aspect=w/h,view=garageCameraPose161(aspect);
   scene.view=view;
+  const post=bindGarageEdgeAA163(gl,scene.edgeAA,w,h);
   gl.viewport(0,0,w,h);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(.09,.084,.085,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.useProgram(program);gl.uniformMatrix4fv(loc.m,false,multiply(perspective(view.fov,aspect,.075,100),lookAt(view.eye,view.target)));
   gl.uniform3fv(loc.amber,info.warm);gl.uniform3fv(loc.mist,info.cool);gl.uniform2f(loc.rows,info.lightShift,info.posts);
@@ -7593,17 +7825,18 @@ function drawGarageCanvas4(t=performance.now()){
    for(const [k,offset] of [['p',0],['n',12],['c',24]]){gl.enableVertexAttribArray(loc[k]);gl.vertexAttribPointer(loc[k],3,gl.FLOAT,false,36,offset)}
    gl.uniform1f(loc.z,z);gl.uniform1f(loc.fixedLight,i>=4?.9:i===0?0:.45);gl.drawArrays(gl.TRIANGLES,0,counts[i]);
   }
-  c.hidden=false;$('garageFallback').hidden=true;scene.ready=true;
+  if(post)finishGarageEdgeAA163(scene,w,h);
+  c.hidden=false;$('garageFallback').hidden=true;scene.ready=true;syncGarageSticks163();
  }catch(e){
   if(garageFrame4)cancelAnimationFrame(garageFrame4);garageFrame4=0;
-  c.hidden=true;const fallback=$('garageFallback');if(fallback){fallback.hidden=false;fallback.textContent='Не удалось открыть 3D-бокс. Настройки локомотива доступны ниже.'}
+  c.hidden=true;resetGarageSticks163();const fallback=$('garageFallback');if(fallback){fallback.hidden=false;fallback.textContent='Не удалось открыть 3D-бокс. Настройки локомотива доступны ниже.'}
   console.warn('[PERM-VL garage]',e);
  }
 }
 function createGarageCanvas146(){
   if(!garageCanvas4){
    garageCanvas4=document.createElement('canvas');garageCanvas4.className='garage-canvas';garageCanvas4.setAttribute('aria-label','Локомотив в ремонтном боксе: проведите пальцем для обзора');installGarageCamera161(garageCanvas4);
-   garageCanvas4.addEventListener('webglcontextlost',e=>{e.preventDefault();garageCanvas4.hidden=true;const w=$('garageFallback');if(w)w.hidden=false});
+   garageCanvas4.addEventListener('webglcontextlost',e=>{e.preventDefault();garageCanvas4.hidden=true;resetGarageSticks163();const w=$('garageFallback');if(w)w.hidden=false});
    garageCanvas4.addEventListener('webglcontextrestored',()=>{
     try{garageScene4=null;if(modalKind==='garage')mountGarageCanvas4()}catch(e){}
    });
@@ -7620,7 +7853,10 @@ function mountGarageCanvas4(){
   garageLast161=-Infinity;garageCrewTick161=-1;
   refreshGarageScene161(garageScene4);
   const draw=()=>{if(!garageFrame4)garageFrame4=requestAnimationFrame(drawGarageCanvas4)};
-  if(typeof ResizeObserver==='function'){garageObserve4=new ResizeObserver(draw);garageObserve4.observe(host)}
+  const stage=host.closest('.service-garage'),dock=stage?.querySelector('.garage-body');
+  const fit=()=>{if(dock&&stage)stage.style.setProperty('--garageDock163',Math.round(dock.getBoundingClientRect().height)+'px');draw()};
+  if(typeof ResizeObserver==='function'){garageObserve4=new ResizeObserver(fit);garageObserve4.observe(host);if(dock)garageObserve4.observe(dock)}
+  fit();
   draw();
  }catch(e){}
 }
