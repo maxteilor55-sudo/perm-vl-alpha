@@ -459,7 +459,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-3.0.4';
+const PERM_VL_ALPHA_BUILD='beta-3.0.5';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -1742,10 +1742,20 @@ function audioUpdate(dt,frozen){
  }
 }
 
-function freightAutoRoute043(st){
+function freightAutoRoute043(st,advance=false){
  const q=S.job?.reception035;
- return !!q?.requested&&q.entered&&freightReceptionTrack035(st,q.lane)&&playerRoute11.assigned&&
-  playerRoute11.stationId===st.id&&Math.abs(playerRoute11.lane-q.lane)<.08&&freightTrackClear035(st,q.lane);
+ if(!q?.requested||!q.entered||!freightReceptionTrack035(st,q.lane)||!playerRoute11.assigned||
+    playerRoute11.stationId!==st.id||Math.abs(playerRoute11.lane-q.lane)>=.08)return false;
+ const center=st.km*WORLD_PER_KM*S.job.dir,front=playerFront4();
+ // After crossing a permitted entry, an AI train behind the whole consist
+ // must not revoke movement within the already assigned road. Check the
+ // swept corridor of this consist through its forward stopping marker.
+ if(advance&&S.reverse===1&&front>=center-stationYardLength4(st.id)-42&&front<=center){
+  const [rear]=playerRange4();
+  return freightTrackClear035(st,q.lane,[rear-12,center+12]);
+ }
+ // Keep the full-yard requirement for all reversing/recovery movements.
+ return freightTrackClear035(st,q.lane);
 }
 function freightAutoRecovery043(st,allowInside=false){
  if(!freightAutoRoute043(st))return false;
@@ -1774,7 +1784,7 @@ function freightAutoBrake043(distanceKm,limit,dir,servicePassenger=false){
  }else{S.brake=0;S.throttle=0}
 }
 function freightAutopilot043(){
- const j=S.job,st=stops[j.to],signed=(st.km-S.pos)*j.dir,m=Math.abs(signed),authorized=freightAutoRoute043(st);
+ const j=S.job,st=stops[j.to],signed=(st.km-S.pos)*j.dir,m=Math.abs(signed),authorized=freightAutoRoute043(st,true);
  // An accepted delivery remains a standing train until the player presses the cargo button.
  if(authorized&&m<=STOP_ZONE&&S.speed<=.15){S.throttle=0;S.brake=100;return}
  if(signed< -STOP_ZONE||S.reverse===-1){
@@ -4027,7 +4037,7 @@ function tryStationStockChange205(bot,apply){
  if(!accepted)Object.assign(bot,old);
  return accepted;
 }
-function addStationBot4(stationId,dir,wait=20,slot=0){const st=stops[stationId];if(!st||st.op)return null;const routeDir=S.job?.dir||1,open=stops.filter(s=>!s.op),targets=open.filter(s=>(s.km-st.km)*dir*routeDir>1.2).sort((a,b)=>Math.abs(a.km-st.km)-Math.abs(b.km-st.km));const to=targets[0];if(!to)return null;const id=++traffic4.serial,passengerPlan=slot%5===1&&traffic4.bots.filter(b=>!b.done&&b.emu==='ed4m').length<3?commuterPlan040(st.km,dir*routeDir,st.id):null,passenger=!!passengerPlan,count=passenger?(id%2?4:6):aiCountChoice14(id*53+slot*17+stationId),loco=['ВЛ8','ВЛ10','ВЛ23','ВЛ11','2ТЭ10В','2ТЭ116','2ЭС10','2ЭС6'][(id+slot)%8],bot={id,z:st.km*WORLD_PER_KM*routeDir,dir,speed:0,wait,count,cargo:passenger?passengerCargoId033:(id+slot)%passengerCargoId033,loco,from:st.id,to:to.id,done:false,delivered:false};if(passenger)configureCommuter040(bot,passengerPlan,true);else{configureBotRoute4(bot);bot.routeState='parked';}
+function addStationBot4(stationId,dir,wait=20,slot=0){const st=stops[stationId];if(!st||st.op)return null;const routeDir=S.job?.dir||1,open=stops.filter(s=>!s.op),targets=open.filter(s=>(s.km-st.km)*dir*routeDir>1.2).sort((a,b)=>Math.abs(a.km-st.km)-Math.abs(b.km-st.km));const to=targets[0];if(!to)return null;const id=++traffic4.serial,passengerPlan=slot%5===1&&traffic4.bots.filter(b=>!b.done&&b.emu==='ed4m').length<3?commuterPlan040(st.km,dir*routeDir,st.id):null,passenger=!!passengerPlan,count=passenger?(id%2?4:6):aiCountChoice14(id*53+slot*17+stationId),loco=['ВЛ8','ВЛ10','ВЛ23','ВЛ11','2ТЭ10В','2ТЭ116','2ЭС10','2ЭС6'][(id+slot)%8],bot={id,z:st.km*WORLD_PER_KM*routeDir,dir,speed:0,wait,count,cargo:passenger?passengerCargoId033:regionalFreightCargo304(st.km,id,slot),loco,from:st.id,to:to.id,done:false,delivered:false};if(passenger)configureCommuter040(bot,passengerPlan,true);else{configureBotRoute4(bot);bot.routeState='parked';}
  // Try multiple legal tracks and multiple longitudinal slots. If nothing is safe, skip the spawn.
  let ok=false;for(let attempt=0;attempt<16;attempt++){bot.departLane=stationSpawnLane125(st,dir,slot+id*2+attempt);bot.routeLane=bot.departLane;bot.z=safeStationBotPosition125(st,dir,slot+attempt*3,count,loco);if(stationSpawnClear125(bot)){ok=true;break}}
  if(!ok)return null;traffic4.bots.push(bot);return bot}
@@ -4453,7 +4463,7 @@ function aiFullTrainStep205(b,nextSpeed,dt){
 function updateTraffic(dt){if(!S.job)return;const key=`${S.job.from}:${S.job.to}:${S.completed}`;if(traffic4.key!==key)resetTraffic4();if((S.visualTime||0)>=(traffic4.nextPassing204||0)){traffic4.nextPassing204=(S.visualTime||0)+.35;offerIncomingPassing204()}refreshInterlocks4();const f=playerFront4();for(const b of traffic4.bots){if(b.done)continue;const correctBase=baseLaneForDir4(b.dir);if(!botRailInvariant4(b)){if(!botMayRelocate036(b)){b.speed=0;b.routeState='signal_wait';continue}const dep=stops[b.departStation]||stops[b.from];if(dep&&!dep.op){const snapLane=stationSpawnLane125(dep,b.dir,b.id+traffic4.incidents+3),snapZ=safeStationBotPosition125(dep,b.dir,b.id+traffic4.incidents+5,b.count,b.loco);b.departLane=snapLane;b.routeLane=snapLane;b.speed=0;b.wait=Math.max(b.wait||0,18);b.routeState='parked';if(Number.isFinite(snapZ)){const oldZ=b.z;b.z=snapZ;if(trafficPortalAllowed037(b)){traffic4.incidents++;continue}b.z=oldZ}}b.done=true;traffic4.incidents++;continue;}if((b.dir>0&&correctBase!==PLAYER_LANE4)||(b.dir<0&&correctBase!==OPPOSITE_LANE4)){b.done=true;traffic4.incidents++;continue}if(b.routeMode==='siding'){const expected=stationSideLane4(b.dir,b.id,b.routeStation);if((b.dir>0&&expected>=PLAYER_LANE4)||(b.dir<0&&expected<=OPPOSITE_LANE4)){b.routeMode='main';b.routeLane=correctBase;traffic4.incidents++}}
   if(yardDepartureHold045(b))continue;
   if(b.servicePlan040){if(trafficDistance037(b,f)>AI_VIEW4+TRAFFIC_DESPAWN_PAD037){b.done=true;continue}if(holdCommuter040(b))continue;}
-  if(b.wait>0){const stopping=passengerJob033(b)&&b.delivered;b.routeState=stopping?'passenger_stop':'parked';b.wait=Math.max(0,b.wait-dt);if(b.wait<=0){b.routeState='departing';if(b.finishedPassengerLine033)b.done=true;if(b.delivered&&!b.servicePlan040&&!b.done)b.stationDeparture300={stationId:b.from,z:b.z};b.delivered=false}continue}
+  if(b.wait>0){const stopping=passengerJob033(b)&&b.delivered;b.routeState=b.delivered?(stopping?'passenger_stop':'loading'):'parked';b.wait=Math.max(0,b.wait-dt);if(b.wait<=0){b.routeState='departing';if(b.finishedPassengerLine033)b.done=true;if(b.delivered&&!b.servicePlan040&&!b.done)b.stationDeparture300={stationId:b.from,z:b.z};b.delivered=false}continue}
   const target=stops[b.to].km*WORLD_PER_KM*(S.job?.dir||1),remaining=(target-b.z)*b.dir,distToStation=Math.abs(target-b.z);let desired=(passengerJob033(b)?24:b.dir>0?18.8:16.4)+(b.id%4)*.75;
   if(b.routeMode==='siding'&&distToStation<stationYardLength4(b.to)+30)desired=Math.min(desired,8.2);
   if(remaining>=0&&distToStation<130)desired=Math.min(desired,Math.sqrt(Math.max(0,distToStation-5)*1.12));
@@ -4470,7 +4480,7 @@ function updateTraffic(dt){if(!S.job)return;const key=`${S.job.from}:${S.job.to}
   if(remaining>=-1&&distToStation<=6.5&&b.speed<.68){const arrivalLane=b.arriveStation===b.to?b.arriveLane:baseLaneForDir4(b.dir),previousStation=b.departStation,previousLane=b.departLane;if(b.servicePlan040){arriveCommuter040(b,arrivalLane,previousStation,previousLane);traffic4.completed++;continue}b.speed=0;if(typeof recordStationMovement300==='function')recordStationMovement300(b,'arrival',b.to);b.wait=b.dwellTarget||16+(b.id%6)*3;b.routeState=passengerJob033(b)?'passenger_stop':'loading';b.delivered=true;traffic4.completed++;const future=stopNames4(b.z+b.dir*10,b.dir);b.from=b.to;b.to=future.to;if(b.to===b.from){if(passengerJob033(b))b.finishedPassengerLine033=true;else b.done=true}else{configureBotRoute4(b);b.departLane=arrivalLane;
    b.previousStation036=previousStation;b.previousLane036=previousLane;
    b.routeMode=(b.departLane!==baseLaneForDir4(b.dir)||b.arriveLane!==baseLaneForDir4(b.dir))?'siding':'main';
-  }if(passengerJob033(b))b.routeState='passenger_stop'}
+  }b.routeState=passengerJob033(b)?'passenger_stop':'loading'}
   if(trafficDistance037(b,f)>AI_VIEW4+TRAFFIC_DESPAWN_PAD037)b.done=true
  }
  enforceTrafficSeparation4();
@@ -6304,7 +6314,7 @@ function updatePlayerRoute11(){ensureStationScenario11();if(!S.job){playerRoute1
 
 
 // Diverse traffic and occasional occupied main track on larger stations.
-function spawnStationTraffic11(){if(!S.job)return;const open=stops.filter(s=>!s.op&&Math.abs(s.km-S.pos)<15).sort((a,b)=>Math.abs(a.km-S.pos)-Math.abs(b.km-S.pos));let made=0;for(const st of open){const meta=stationMetaFor4(st.id);if(meta.tracks<6||made>=5||st.id===S.job.from)continue;const seed=(traffic4.seed||1)+st.id*211;if(yardRand158(seed,275)<.36)continue;const qty=meta.tracks>=10?2+(rnd(seed)>.45?1:0):1;for(let q=0;q<qty&&traffic4.bots.length<15;q++){const dir=(q+st.id)%2?1:-1,b=addStationBot4(st.id,dir,48+Math.floor(rnd(seed+q*7)*90),q+5);if(!b)continue;if(!passengerJob033(b))tryStationStockChange205(b,()=>{b.count=aiCountChoice14(seed+q*13);b.cargo=Math.floor(rnd(seed+q*17)*passengerCargoId033);b.loco=['ВЛ8','ВЛ10','ВЛ11','ВЛ23','2ТЭ10В','2ТЭ116','2ЭС10','2ЭС6'][Math.floor(rnd(seed+q*19)*8)];});made++}if(meta.tracks>=7&&rnd(seed+91)>.55&&traffic4.bots.length<15){const b=addStationBot4(st.id,1,70+Math.floor(rnd(seed+101)*100),11);if(b){if(!b.servicePlan040)tryStationStockChange205(b,()=>{b.departLane=PLAYER_LANE4;b.arriveLane=PLAYER_LANE4;b.routeLane=PLAYER_LANE4;b.routeMode='main';b.routeState='parked'});made++}}}}
+function spawnStationTraffic11(){if(!S.job)return;const open=stops.filter(s=>!s.op&&Math.abs(s.km-S.pos)<15).sort((a,b)=>Math.abs(a.km-S.pos)-Math.abs(b.km-S.pos));let made=0;for(const st of open){const meta=stationMetaFor4(st.id);if(meta.tracks<6||made>=5||st.id===S.job.from)continue;const seed=(traffic4.seed||1)+st.id*211;if(yardRand158(seed,275)<.36)continue;const qty=meta.tracks>=10?2+(rnd(seed)>.45?1:0):1;for(let q=0;q<qty&&traffic4.bots.length<15;q++){const dir=(q+st.id)%2?1:-1,b=addStationBot4(st.id,dir,48+Math.floor(rnd(seed+q*7)*90),q+5);if(!b)continue;if(!passengerJob033(b))tryStationStockChange205(b,()=>{b.count=aiCountChoice14(seed+q*13);b.loco=['ВЛ8','ВЛ10','ВЛ11','ВЛ23','2ТЭ10В','2ТЭ116','2ЭС10','2ЭС6'][Math.floor(rnd(seed+q*19)*8)];});made++}if(meta.tracks>=7&&rnd(seed+91)>.55&&traffic4.bots.length<15){const b=addStationBot4(st.id,1,70+Math.floor(rnd(seed+101)*100),11);if(b){if(!b.servicePlan040)tryStationStockChange205(b,()=>{b.departLane=PLAYER_LANE4;b.arriveLane=PLAYER_LANE4;b.routeLane=PLAYER_LANE4;b.routeMode='main';b.routeState='parked'});made++}}}}
 const resetTrafficBase11=resetTraffic4;
 resetTraffic4=function(){resetTrafficBase11();spawnStationTraffic11();playerRoute11={stationId:-1,lane:null,trackNo:0,reason:'',assigned:false}};
 
@@ -7861,10 +7871,32 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S.job)S
 
 
 // ===== EARLY ACCESS 0.12.14: live dispatcher / station timetable / route locking =====
-const serviceKinds12=['грузовой','сборный','порожняк','вывозной','участковый'];
+// Regional cargo mixes describe the fictional economy, not real consignment data.
+// Sample once at birth: a consist keeps its cargo when it changes stations.
+const freightMix304={
+ perm:['tank','tank','tank','box','box','grain','coal','steel'],
+ kungur:['cement','cement','grain','grain','logs','rubble','box','coal'],
+ forest:['logs','logs','logs','grain','rubble','cement','coal','box'],
+ mountains:['rubble','rubble','ore','ore','logs','coal','cement','box'],
+ industry:['steel','steel','ore','ore','machinery','coal','cement','box'],
+ ekb:['box','box','steel','steel','machinery','machinery','tank','cement']
+};
+const freightCargoIds304=new Map(cargoTypes.slice(0,passengerCargoId033).map((c,i)=>[c.type,i]));
+const freightService304={
+ logs:'лесовозный',coal:'угольный',tank:'наливной',steel:'металлургический',box:'контейнерный',
+ rubble:'балластный',ore:'рудный',grain:'зерновой',cement:'цементный',machinery:'с оборудованием'
+};
+function regionalFreightCargo304(km,id,slot=0){
+ const seed=traffic4.seed||1,key=id*137+slot*73+Math.round(km*4)*17,
+  mix=freightMix304[routeZone4(km)]||freightMix304.perm;
+ // Preserve long-distance traffic: any freight type can cross any section.
+ if(yardRand158(seed,key+1)<.22)return Math.floor(yardRand158(seed,key+2)*passengerCargoId033);
+ return freightCargoIds304.get(mix[Math.floor(yardRand158(seed,key+3)*mix.length)]);
+}
+function freightServiceType304(b){return freightService304[cargoTypes[b.cargo]?.type]||'грузовой'}
 let dispatcher12={stationId:-1,trackNo:0,lane:null,reason:'',issuedAt:-1,serial:0};
-function decorateBot12(bot,seed=0){if(!bot)return bot;const s=(traffic4.seed||1)+bot.id*137+seed*19;if(bot.servicePlan040)return bot;if(passengerJob033(bot)){bot.serviceNo=String(6000+bot.id%900);bot.serviceType='пригородный пассажирский';bot.dwellTarget=14+bot.id%6;bot.priority='обычный';return bot}bot.serviceNo=bot.serviceNo||String(2100+Math.floor(rnd(s)*6800));bot.serviceType=bot.serviceType||serviceKinds12[Math.floor(rnd(s+1)*serviceKinds12.length)];bot.priority=bot.priority||(['обычный','обычный','повышенный'][Math.floor(rnd(s+2)*3)]);bot.dwellTarget=bot.dwellTarget||Math.round(22+rnd(s+3)*95);bot.scheduleOffset=Math.round((rnd(s+4)-.5)*18);return bot}
-const addBotBase12=addBot4;addBot4=function(z,dir,delay=0){return decorateBot12(addBotBase12(z,dir,delay),Math.floor(Math.abs(z)/200))};
+function decorateBot12(bot,seed=0){if(!bot)return bot;const s=(traffic4.seed||1)+bot.id*137+seed*19;if(bot.servicePlan040)return bot;if(passengerJob033(bot)){bot.serviceNo=String(6000+bot.id%900);bot.serviceType='пригородный пассажирский';bot.dwellTarget=14+bot.id%6;bot.priority='обычный';return bot}bot.serviceNo=bot.serviceNo||String(2100+Math.floor(rnd(s)*6800));bot.serviceType=freightServiceType304(bot);bot.priority=bot.priority||(['обычный','обычный','повышенный'][Math.floor(rnd(s+2)*3)]);bot.dwellTarget=bot.dwellTarget||Math.round(22+rnd(s+3)*95);bot.scheduleOffset=Math.round((rnd(s+4)-.5)*18);return bot}
+const addBotBase12=addBot4;addBot4=function(z,dir,delay=0){const b=addBotBase12(z,dir,delay);if(b&&!passengerJob033(b))b.cargo=regionalFreightCargo304(Math.abs(b.z)/WORLD_PER_KM,b.id,Math.floor(Math.abs(b.z)/200));return decorateBot12(b,Math.floor(Math.abs(z)/200))};
 const addStationBotBase12=addStationBot4;addStationBot4=function(stationId,dir,wait=20,slot=0){const b=decorateBot12(addStationBotBase12(stationId,dir,wait,slot),stationId*11+slot);if(b){if(!passengerJob033(b))b.dwellTarget=Math.round(28+rnd((traffic4.seed||1)+stationId*71+slot*13)*130);b.wait=Math.max(wait,b.wait||0)}return b};
 const configureBotRouteBase12=configureBotRoute4;configureBotRoute4=function(bot){configureBotRouteBase12(bot);decorateBot12(bot,bot.to||0);if(bot.routeMode==='siding')bot.routeState=bot.wait>0?'parked':'route_set';return bot};
 function stationPlayerLanes12(st){if(!st||st.op)return[];const offs=stationOffsetsFor4(st.id),main=st.id===0?PERM2_PLAYER_MAIN4:PLAYER_LANE4;const same=offs.filter(x=>x<=main+.15);same.sort((a,b)=>Math.abs(a-main)-Math.abs(b-main));return same}
@@ -7939,13 +7971,24 @@ function offerIncomingPassing204(){
  }
 }
 function choosePlayerRoute12(st){const lanes=stationPlayerLanes12(st),main=st.id===0?PERM2_PLAYER_MAIN4:PLAYER_LANE4,meta=stationMetaFor4(st.id),seed=(traffic4.seed||1)+st.id*991+(S.completed||0)*79;const occupied=lanes.filter(l=>routeLaneOccupied11(st,l)||approachingBotOnLane12(st,l)||passingRoadOccupied203(st,l));const mainBlocked=occupied.some(l=>Math.abs(l-main)<.2),free=lanes.filter(l=>!occupied.some(o=>Math.abs(o-l)<.2)&&(Math.abs(l-main)<.2||passingBerth203(st,l)));let lane=main,reason='главный путь свободен';if(mainBlocked&&free.length){const bypass=free.filter(l=>Math.abs(l-main)>.2);lane=(bypass.length?bypass:free)[Math.floor(rnd(seed+17)*(bypass.length?bypass.length:free.length))%(bypass.length?bypass.length:free.length)];reason='основной путь занят или назначен другому поезду — приём по соседнему пути'}else if(mainBlocked&&!free.length){lane=main;reason='маршрут занят — ожидать входной'}else if(meta.tracks>=7&&free.length>1&&rnd(seed+31)>.72){const side=free.filter(l=>Math.abs(l-main)>.2);if(side.length){lane=side[Math.floor(rnd(seed+41)*side.length)%side.length];reason='диспетчерский пропуск по боковому пути'}}return{lane,trackNo:routeTrackNumber11(st,lane),reason,mainBlocked,freeCount:free.length}}
-ensureStationScenario11=function(){if(!S.job||!traffic4.seen)return;const dir=netDir(),near=stops.filter(st=>!st.op&&(st.km-S.pos)*dir>0&&Math.abs(st.km-S.pos)<13.5).sort((a,b)=>Math.abs(a.km-S.pos)-Math.abs(b.km-S.pos))[0];if(!near)return;const key='ops12:'+near.id;if(traffic4.seen.has(key))return;traffic4.seen.add(key);const meta=stationMetaFor4(near.id),seed=(traffic4.seed||1)+near.id*607+(S.completed||0)*83,maxBots=Math.min(20,meta.tracks>=10?5:meta.tracks>=7?3:2);for(let q=0;q<maxBots&&traffic4.bots.length<20;q++){const dirBot=(q+near.id)%2?1:-1,b=addStationBot4(near.id,dirBot,35+Math.floor(rnd(seed+q*13)*150),30+q);if(!b)continue;if(!passengerJob033(b))tryStationStockChange205(b,()=>{b.count=aiCountChoice14(seed+q*19);b.cargo=Math.floor(rnd(seed+q*23)*passengerCargoId033);b.loco=['ВЛ8','ВЛ10','ВЛ11','ВЛ23','2ТЭ10В','2ТЭ116','2ЭС10','2ЭС6'][Math.floor(rnd(seed+q*29)*8)];});decorateBot12(b,q)}if(meta.tracks>=7&&rnd(seed+501)>.42&&traffic4.bots.length<20){const b=addStationBot4(near.id,1,80+Math.floor(rnd(seed+503)*150),90);if(b){tryStationStockChange205(b,()=>{const main=near.id===0?PERM2_PLAYER_MAIN4:PLAYER_LANE4;b.departLane=main;b.arriveLane=main;b.routeLane=main;b.routeMode='main';if(near.id===0&&!perm2LaneClear4(main)){b.departLane=PERM2_EAST_LANES4[0];b.arriveLane=PERM2_EAST_LANES4[0];b.routeLane=PERM2_EAST_LANES4[0];b.routeMode='siding'}b.routeState='parked'});b.dwellTarget=90+Math.floor(rnd(seed+509)*120);decorateBot12(b,99)}}};
+ensureStationScenario11=function(){if(!S.job||!traffic4.seen)return;const dir=netDir(),near=stops.filter(st=>!st.op&&(st.km-S.pos)*dir>0&&Math.abs(st.km-S.pos)<13.5).sort((a,b)=>Math.abs(a.km-S.pos)-Math.abs(b.km-S.pos))[0];if(!near)return;const key='ops12:'+near.id;if(traffic4.seen.has(key))return;traffic4.seen.add(key);const meta=stationMetaFor4(near.id),seed=(traffic4.seed||1)+near.id*607+(S.completed||0)*83,maxBots=Math.min(20,meta.tracks>=10?5:meta.tracks>=7?3:2);for(let q=0;q<maxBots&&traffic4.bots.length<20;q++){const dirBot=(q+near.id)%2?1:-1,b=addStationBot4(near.id,dirBot,35+Math.floor(rnd(seed+q*13)*150),30+q);if(!b)continue;if(!passengerJob033(b))tryStationStockChange205(b,()=>{b.count=aiCountChoice14(seed+q*19);b.loco=['ВЛ8','ВЛ10','ВЛ11','ВЛ23','2ТЭ10В','2ТЭ116','2ЭС10','2ЭС6'][Math.floor(rnd(seed+q*29)*8)];});decorateBot12(b,q)}if(meta.tracks>=7&&rnd(seed+501)>.42&&traffic4.bots.length<20){const b=addStationBot4(near.id,1,80+Math.floor(rnd(seed+503)*150),90);if(b){tryStationStockChange205(b,()=>{const main=near.id===0?PERM2_PLAYER_MAIN4:PLAYER_LANE4;b.departLane=main;b.arriveLane=main;b.routeLane=main;b.routeMode='main';if(near.id===0&&!perm2LaneClear4(main)){b.departLane=PERM2_EAST_LANES4[0];b.arriveLane=PERM2_EAST_LANES4[0];b.routeLane=PERM2_EAST_LANES4[0];b.routeMode='siding'}b.routeState='parked'});b.dwellTarget=90+Math.floor(rnd(seed+509)*120);decorateBot12(b,99)}}};
 updatePlayerRoute11=function(){ensureStationScenario11();if(!S.job){playerRoute11={stationId:-1,lane:null,trackNo:0,reason:'',assigned:false};dispatcher12={stationId:-1,trackNo:0,lane:null,reason:'',issuedAt:-1,serial:dispatcher12.serial};return}if(playerRoutePinned036())return;const dir=netDir(),candidates=stops.filter(st=>!st.op&&st.id!==0&&!(freightJob035(S.job)&&S.job.to===st.id)&&(st.km-S.pos)*dir>0&&Math.abs(st.km-S.pos)<7.5).sort((a,b)=>Math.abs(a.km-S.pos)-Math.abs(b.km-S.pos)),st=candidates[0];if(playerRoute11.stationId>=0){const old=stops[playerRoute11.stationId];if(!old||((old.km-S.pos)*dir<0&&Math.abs(S.pos-old.km)>3.6)){playerRoute11={stationId:-1,lane:null,trackNo:0,reason:'',assigned:false};dispatcher12={stationId:-1,trackNo:0,lane:null,reason:'',issuedAt:-1,serial:dispatcher12.serial}}}if(!st||playerRoute11.stationId===st.id)return;const pick=playerTouchesPoints036(st)?{lane:PLAYER_LANE4,trackNo:routeTrackNumber11(st,PLAYER_LANE4),reason:'Состав уже на главном пути'}:choosePlayerRoute12(st);playerRoute11={stationId:st.id,lane:pick.lane,trackNo:pick.trackNo,reason:pick.reason,assigned:true};dispatcher12={stationId:st.id,trackNo:pick.trackNo,lane:pick.lane,reason:pick.reason,issuedAt:S.pos,serial:dispatcher12.serial+1};envCell=null;lastRenderSignature='';};
 
 // Extra route signals on the selected station track.
 
 const updateUIBase12=updateUI;updateUI=function(){updateUIBase12();const routeBox=$('routeOrder12');if(routeBox){if(S.job&&dispatcher12.stationId>=0&&stops[dispatcher12.stationId]){const st=stops[dispatcher12.stationId],d=Math.abs(st.km-S.pos);routeBox.hidden=d>8;routeBox.innerHTML=`ДСП ${esc(st.name)}<br><b>маршрут на ${dispatcher12.trackNo}-й путь</b><br>${esc(dispatcherExitText069(st,dispatcher12.reason))}`}else routeBox.hidden=true}if($('cabPipe12'))$('cabPipe12').textContent=(5-S.air*.015).toFixed(1)+' бар';if($('cabCurrent12'))$('cabCurrent12').textContent=Math.round(Math.max(0,S.tractionPower)/3)+' А';if($('cabMass12'))$('cabMass12').textContent=Math.round(mass())+' т';if($('cabRoute12'))$('cabRoute12').textContent=playerRoute11.stationId>=0?`${playerRoute11.trackNo}-й путь · ${stops[playerRoute11.stationId].name}`:'главный путь'};
-trafficPanel4=function(){const near=stops.filter(s=>!s.op).slice().sort((a,b)=>Math.abs(a.km-S.pos)-Math.abs(b.km-S.pos))[0],locks=Object.values(traffic4.interlocks||{}),assigned=dispatcher12.stationId>=0?`<p class="notice">Ваш маршрут: <b>${esc(stops[dispatcher12.stationId].name)} · ${dispatcher12.trackNo}-й путь</b> — ${esc(dispatcher12.reason)}.</p>`:'';openModal('traffic',`<button id="closeTraffic" class="modalclose">Закрыть</button><div class="eyebrow">Диспетчерский пост · ${PERM_VL_RELEASE_LABEL}</div><h2>Живая железная дорога</h2>${assigned}<p>Действующих маршрутных блокировок: <b>${locks.length}</b>. Ближайшая станция: <b>${esc(near.name)}</b>. Конфликтующие горловины получают только один маршрут; остальные составы ждут разрешающий сигнал.</p><div class="row"><button id="trafficBoard304" class="primary">Табло прибытий и отправлений</button></div>${traffic4.bots.filter(b=>!b.done).map(b=>`<div class="traffic-list"><b>№ ${b.serviceNo||b.id} · ${b.emu==='ed4m'?'ЭД4М':b.loco} · ${Math.round(b.speed*3.6)} км/ч</b><small>${esc(stops[b.from].name)} → ${esc(stops[b.to].name)} · ${b.serviceType||'грузовой'} · ${cargoTypes[b.cargo].name} · ${b.count} ваг.</small><small>${b.wait>0?`${b.routeState==='passenger_stop'?'Посадка / высадка':'Стоянка'} ${Math.ceil(b.wait)} с`:b.routeState==='signal_wait'?'Ожидает маршрут':b.routeMode==='siding'?'Маршрут по боковому пути':b.dir>0?'Правый главный · попутный':'Левый главный · встречный'} · ${b.priority||'обычный'}</small>${commuterDispatch040(b)}${yardDispatch045(b)}</div>`).join('')||'<p>Примите рейс — диспетчер сформирует движение.</p>'}<p class="subline">Обслужено AI-рейсов: ${traffic4.completed}. Контроль маршрутов: ${traffic4.incidents?'исправлено '+traffic4.incidents:'нарушений не обнаружено'}.</p>`);$('closeTraffic').onclick=closeModal;$('trafficBoard304').onclick=showTrafficBoard304};
+trafficPanel4=function(){const near=stops.filter(s=>!s.op).slice().sort((a,b)=>Math.abs(a.km-S.pos)-Math.abs(b.km-S.pos))[0],locks=Object.values(traffic4.interlocks||{}),assigned=dispatcher12.stationId>=0?`<p class="notice">Ваш маршрут: <b>${esc(stops[dispatcher12.stationId].name)} · ${dispatcher12.trackNo}-й путь</b> — ${esc(dispatcher12.reason)}.</p>`:'';openModal('traffic',`<button id="closeTraffic" class="modalclose">Закрыть</button><div class="eyebrow">Диспетчерский пост · ${PERM_VL_RELEASE_LABEL}</div><h2>Живая железная дорога</h2>${assigned}<p>Действующих маршрутных блокировок: <b>${locks.length}</b>. Ближайшая станция: <b>${esc(near.name)}</b>. Конфликтующие горловины получают только один маршрут; остальные составы ждут разрешающий сигнал.</p><div class="row"><button id="trafficBoard304" class="primary">Табло прибытий и отправлений</button></div>${traffic4.bots.filter(b=>!b.done).map(b=>`<div class="traffic-list"><b>№ ${b.serviceNo||b.id} · ${b.emu==='ed4m'?'ЭД4М':b.loco} · ${Math.round(b.speed*3.6)} км/ч</b><small>${esc(stops[b.from].name)} → ${esc(stops[b.to].name)} · ${b.serviceType||'грузовой'} · ${cargoTypes[b.cargo].name} · ${b.count} ваг.</small><small>${trafficBotState304(b)} · ${b.priority||'обычный'}</small>${commuterDispatch040(b)}${yardDispatch045(b)}</div>`).join('')||'<p>Примите рейс — диспетчер сформирует движение.</p>'}<p class="subline">Обслужено AI-рейсов: ${traffic4.completed}. Контроль маршрутов: ${traffic4.incidents?'исправлено '+traffic4.incidents:'нарушений не обнаружено'}.</p>`);$('closeTraffic').onclick=closeModal;$('trafficBoard304').onclick=showTrafficBoard304};
+
+// Describe the actual state before falling back to the assigned road.
+function trafficBotState304(b){
+ if(b.routeState==='loading'&&b.wait>0)return 'Грузовая обработка · '+Math.ceil(b.wait)+' с';
+ if(b.routeState==='passenger_stop'||b.routeState==='terminal_dwell')
+  return 'Посадка / высадка'+(b.wait>0?' · '+Math.ceil(b.wait)+' с':'');
+ if(b.routeState==='signal_wait'||b.routeState==='awaiting_slot')return 'Ожидает маршрут';
+ if(b.wait>0)return 'Стоянка · '+Math.ceil(b.wait)+' с';
+ return b.routeMode==='siding'?'Маршрут по боковому пути':b.dir>0?'Правый главный · попутный':'Левый главный · встречный';
+}
+
 
 // Read-only snapshot of observed movement. No forecast, extra spawns or audio dependency.
 function trafficBoardRows304(stationId=-1,kind='all'){
@@ -9857,7 +9900,7 @@ function makeYardStock045(st,dir,cold,slot){
   express=!plan&&pick(2)<(stationTrackCount4(st.id)>=10?.23:.09),
   fleet=express?['ВЛ10','ВЛ11','ВЛ23','2ЭС6']:['ВЛ8','ВЛ10','ВЛ11','ВЛ23','2ЭС6','2ЭС10','2ТЭ116','2ТЭ10В'],
   b={id,z:center,dir,count:(plan||express?[4,6,8]:[4,4,6,8])[Math.floor(pick(3)*(plan||express?3:4))],
-   loco:fleet[Math.floor(pick(4)*fleet.length)],cargo:plan||express?passengerCargoId033:Math.floor(pick(5)*passengerCargoId033),
+   loco:fleet[Math.floor(pick(4)*fleet.length)],cargo:plan||express?passengerCargoId033:regionalFreightCargo304(st.km,id,slot),
    speed:0,wait:60,done:false,delivered:false,from:st.id,to:target.id};
  if(plan)configureCommuter040(b,plan,true);else{
   configureBotRoute4(b);decorateBot12(b,st.id);

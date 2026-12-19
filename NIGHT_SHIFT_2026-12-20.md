@@ -1,0 +1,34 @@
+# Night shift · 20 December 2026
+
+This checkpoint is for the PERM–VL Telegram Mini App. Beta 3.0.3 is the baseline. A candidate is not a verified production deployment.
+
+## Candidate 3.0.4
+
+- The dispatcher panel now has a movement board: actual arrivals/departures for the current simulated shift, with station and event filters. It reads event rings, logs nothing to a save and has no influence on route authority. It is not a timetable. UI tested with a parked train at Yekaterinburg Passenger and audio muted.
+- New Game offers all eight locomotives before entering the depot, including 2ТЭ10В and 2ТЭ116. ED4M remains a contract, not a locomotive entry.
+- Existing freight trains draw a regional mixture of commodities without increasing spawn counts; every cargo type can still be found in every area. Cargo and service classification agree. Freight remains in loading state during actual handling time, then departs under existing signal protection.
+
+## Verification coverage (read the counts literally)
+
+- Contract matrix: 913,920 requested quotes across 1,904 directed origin–destination combinations. All 28 stations and 41 change points as origins, all eight locomotives, ten freight commodities plus the two passenger modes, and all five requested lengths. This is not a count of complete rides.
+- Station world: 54 directional station starts and 82 directional restarts at minor stops. The night Kungur → Mulyanka scenario (VL10, 16 wagons of cement, winter 23:00) with real arrivals and departures at a standstill completed through actual freight receipt in mobile Chromium.
+- The recorded browser checks do not certify native Telegram Android performance or all full trajectories.
+
+## Pending high-priority investigation
+
+An infrequent long-haul halt on the westbound approach to Kukushtan was seen in one Beta 3.0.3 browser run of a Granite with 32 tank cars; another run of the same headline scenario completed as far as Perm II. Capture the precise seed and occupancy state and reproduce before attributing cause or claiming a fix. Keep hard red-signal/occupancy invariants. A separate morning report should distinguish published, tested but unreleased, and unresolved.
+
+A second recorded baseline stall was on the same broad westbound job near Mulyanka (seed 282229748, 30.668990858 km), with obstacle No. 4237 and a green ordinary block. Do not clear the obstacle signal merely because the ordinary mast is green: verify physical sweep, path clearance and holder progress.
+
+Diagnostic fixture: `node tests/night-mulyanka-merge-fixture.cjs`. It isolates a real saved-simulation state: no overlap at rest, physical body sweep intersects the player's nose after +0.025 to +4 m of AI travel, 1 m more player clearance makes the observed sweep safe. The player cab keeps red and manual handles are unmodified. An early-tail-distance experiment was intentionally **not merged**: it did not pass the full severe-seed replay. To continue, use `tests/night-full-rides-smoke.cjs` (mobile Chromium; `PERM_CASES=0` for the whole westbound route) and the standard smoke suite. This checkpoint does not label the stall fixed.
+
+## Split release and next pass
+
+The independently checked UI changes (movement board and two diesel starts) were moved to production 3.0.4, commit `8d2be18538e68d04b982572ce53a45410018b5cc`. It does not contain any of the freight traffic experiments and does not change train motion or signal authority.
+
+The night branch carries those shared changes plus regional freight under the next version number, 3.0.5. Do not fast-forward production from this branch directly after the split; create a commit based on live main that includes only the validated new changes. Exact current test evidence:
+
+- Combined candidate: the movement board did not invent entries, showed actual ED4M arrivals/departures at a parked train with sound off, and filters worked. Freight types/loading unit test and the all-station contract matrix passed. All level-crossing platform checks passed.
+- Browser candidate complete rides: 16 cement, VL10, Kungur → Mulyanka (71.4 km); ED4M with 4 cars, Yekaterinburg → Perm II (380.3 km). Both reached settlement without crash, persistent halt or script error.
+- The repeatable heavy westbound side-road merge stall remains on the diagnostics list; no tail-buffer or red-signal bypass was shipped.
+- A separate 2TE10V freight arrival at Kungur, recorded in `tests/night-kungur-freight-reception-fixture.json`, stopped 0.166 km short because a train **entirely behind** incorrectly revoked autopilot's already-authorized forward approach. In the 3.0.5 candidate, the forward reception check now uses the swept corridor of the full player consist to the stopping marker, only after entry has been authorized. Existing checks still hold an unentered train, a reversal and a real obstruction ahead. The snapshot went from power 0 / brake 100 to power 3 / brake 0 and reached unloading eligibility after 272 ticks. Full 2TE10V + 8 steel cars Perm II → Kungur (103.1 km, same seed 282229748), and VL10 + 16 cement Kungur → Mulyanka (71.4 km, seed 633411006) both settled in mobile Chromium without contact, stalls, or script errors.
