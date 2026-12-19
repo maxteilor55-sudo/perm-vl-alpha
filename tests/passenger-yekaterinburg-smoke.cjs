@@ -11,12 +11,17 @@ const path=require('node:path');
  if(Number.isFinite(seed))await page.addInitScript(s=>{let i=s>>>0;Math.random=()=>{i=(Math.imul(i,1664525)+1013904223)>>>0;return i/4294967296};},seed);
  await page.route('https://telegram.org/js/telegram-web-app.js*',r=>r.abort());
  await page.goto(process.env.PERM_URL||'file://'+path.resolve(process.argv[2]||'index.html'));
- await page.locator('#menuNew').tap();
+ const reverse=process.env.PERM_REVERSE==='1';
+ await page.locator('#menuNew').click();
+ if(reverse){
+  await page.locator('#garageMenu').click();await page.locator('#menuNew').click();
+  await page.locator('#startStation4').selectOption('68');await page.locator('#confirmReset4').check();
+ }
  console.error('postMenu',await page.evaluate(()=>({mode:modalKind,buttons:[...document.querySelectorAll('#modal button')].map(b=>b.id).filter(Boolean)})));
  if(await page.locator('#beginNewGame4').count())await page.locator('#beginNewGame4').tap();
  if(await page.locator('#garageContract').isVisible())await page.locator('#garageContract').tap();
  await page.locator('#cargoSelect').selectOption('local044');
- await page.locator('#destSelect').selectOption('68');
+ await page.locator('#destSelect').selectOption(reverse?'0':'68');
  await page.locator('#acceptBtn').tap();
  await page.waitForFunction(()=>!prepShift144&&!!S.job,{}, {timeout:30000});
  const result=await page.evaluate(({traffic,dt,stopAt})=>{
@@ -66,6 +71,6 @@ const path=require('node:path');
  assert.deepEqual(result.illegal,[]);
  assert.deepEqual(result.seen,result.expect);
  assert.deepEqual(result.departures,result.expect.slice(0,-1));
- assert.equal(result.terminal,68);assert.equal(result.completed,1);assert(Number.isFinite(result.payout)&&result.finished);
+ assert.equal(result.terminal,reverse?0:68);assert.equal(result.completed,1);assert(Number.isFinite(result.payout)&&result.finished);
  }finally{await browser.close()}
 })().catch(err=>{console.error(err.message);process.exit(1)});

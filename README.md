@@ -1,6 +1,15 @@
-# Perm VL · Beta 2.0
+# Perm VL · Beta 2.0.1
 
 Browser railway simulator: Perm II — Yekaterinburg. The production GitHub Pages site is also the entry point of the «Альфа Пермь» Telegram Mini App.
+
+## Beta 2.0.1
+
+- Removed synchronous WebGL queries from the driver cab and coach glazing. The software edge pass restores depth for subsequent frames.
+- Fully opaque indexed scenery uses a dedicated shader that preserves the lighting, fog and materials. The first view waits for an active scenery upload rather than always opening at nine seconds; skipping remains possible.
+- Reduced redundant nearby-train and turnout calculations. Preserved dispatch and obstruction decisions.
+- Refined exterior details of eight locomotive classes and the ED4M; fixed mechanically connected couplers vanishing on tight curves. See [visual references](locomotive-prototype-references.md).
+- Menus keep keyboard focus on visible controls, and local station announcements use the right station without replaying expired train departures.
+- [Performance and QA notes](PERFORMANCE_AUDIT.md) distinguish browser measurements from phone performance.
 
 ## Beta 2.0
 
