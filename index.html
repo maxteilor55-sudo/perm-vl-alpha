@@ -335,7 +335,7 @@ main.shell .controls3d .job-actions #endTrip035{background:#232b2e;border-color:
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-1.4.8';
+const PERM_VL_ALPHA_BUILD='beta-1.4.9';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -1341,24 +1341,30 @@ function createTractionAudio047(ctx,output){
   osc.frequency.value=hz;gain.gain.value=0;osc.connect(gain);gain.connect(bus);osc.start();
   return {osc,gain};
  }
- return {bus,rotor:layer([1,.49,.21,.08,.026,.008],46),whine:layer([1,.13,.025,.006],92),
-  fan:layer([1,.21,.33,.15,.055,.03],50),diesel:layer([.57,1,.65,.38,.20,.14,.08],26),
-  dieselUpper:layer([1,.31,.16,.07,.07,.03],73),last:-Infinity};
+ return {bus,rotor:layer([1,.35,.095,.028,.008],42),whine:layer([1,.17,.029],126),
+  fan:layer([1,.14,.045],50),diesel:layer([.56,1,.48,.21,.087,.033],24),
+  dieselUpper:layer([1,.17,.056],72),last:-Infinity,continuous:null};
 }
-function tractionTargets047(speed,controller,air,force,maxForce,diesel){
+function tractionTargets047(speed,controller,air,force,maxForce,diesel,loco=''){
  const v=clamp(speed,0,120),rolling=clamp(v/95,0,1.22),notch=clamp(controller/8,0,1),
-  torque=clamp(force/Math.max(1,maxForce),0,1),powered=clamp(1-air/8,0,1),
-  load=powered*clamp(.24*notch+.76*Math.sqrt(torque),0,1);
- return {rotor:[42+1.27*v,.012*Math.sqrt(rolling)+.044*load],
-  whine:[87+1.67*v,.003*rolling+.009*load],
-  fan:[50,.007+.015*load+.003*rolling],
-  diesel:[24+10*notch+3*rolling,.033+.028*load+.006*rolling],
-  dieselUpper:[70+24*notch+9*rolling,.006+.020*load+.004*rolling],dieselMode:!!diesel};
+  torque=clamp(force/Math.max(1,maxForce),0,1),powered=clamp(1-air/8,0,1),electronic=loco==='2ЭС10'||loco==='2ЭС6',
+  load=powered*clamp(.19*notch+.81*Math.sqrt(torque),0,1),
+  rot=(electronic?39:42)+(electronic?1.06:1.27)*v,
+  crank=24+7.5*notch+3.1*rolling+1.4*load;
+ // Exciter voices are tied harmonics rather than drifting near-unisons that pulse as load rises.
+ return {rotor:[rot,.011*Math.sqrt(rolling)+.043*load],
+  whine:[3*rot,(electronic?.003:.005)*load+.0016*rolling],
+  fan:[50,.004+.004*load+.002*rolling],diesel:[crank,.031+.032*load+.005*rolling],
+  dieselUpper:[3*crank,.004+.013*load+.002*rolling],dieselMode:!!diesel};
 }
-function updateTractionAudio047(graph,t,live,diesel,speed,controller,air,force,maxForce){
+function updateTractionAudio047(graph,t,live,diesel,speed,controller,air,force,maxForce,loco=''){
  if(!graph||t-graph.last<.036&&graph.live===live)return;
+ const dt=Number.isFinite(graph.last)?clamp(t-graph.last,0,.15):.045;
  graph.live=live;graph.last=t;
- const q=tractionTargets047(speed,controller,air,force,maxForce,diesel);
+ const c=graph.continuous??(graph.continuous={speed,controller,air,force});
+ c.speed=lerp(c.speed,speed,1-Math.exp(-dt/.16));c.controller=lerp(c.controller,controller,1-Math.exp(-dt/.29));
+ c.air=lerp(c.air,air,1-Math.exp(-dt/.22));c.force=lerp(c.force,force,1-Math.exp(-dt/.27));
+ const q=tractionTargets047(c.speed,c.controller,c.air,c.force,maxForce,diesel,loco);
  for(const key of ['rotor','whine','fan','diesel','dieselUpper']){
   const isDiesel=key==='diesel'||key==='dieselUpper',layer=graph[key],[hz,gain]=q[key];
   layer.osc.frequency.setTargetAtTime(hz,t,isDiesel?.32:.21);
@@ -1443,12 +1449,13 @@ function trainSoundUpdate155(active){
  trainSoundParams155(q.cab,{pan:own.pan,gain:.27+.76*own.gain},t);
  trainSoundParams155(q.wheels,{pan:wheel.pan,gain:.27+.76*wheel.gain},t);
  trainSoundParams155(q.horn,{pan:own.pan,gain:.27+.76*own.gain},t);
- for(const key of ['botHorn101','meetHorn101']){
+ for(const key of ['botHorn101','meetHorn101','meetTail101']){
   const a=recordedShots4[key],b=a?.worldBot155;
   if(!a?.spatialOutput155)continue;
   if(!b||b.done){a.spatialOutput155.input.gain.setTargetAtTime(0,t,.10);continue}
   const hz=b.z-b.dir*7;
   const h=trainSpatial155(listener,trackX(hz)+laneAt4(b,hz),trackHeight(hz)+3.6,hz,1080,260,b.speed*b.dir-sourceVel);
+  if(key==='meetTail101'&&h.d<760)h.gain=Math.max(h.gain,.20);
   trainSoundParams155(a.spatialOutput155,h,t);a.source.playbackRate.setTargetAtTime(h.rate,t,.13);
  }
  const rows=[];
@@ -1485,13 +1492,32 @@ function trainHorn155(key,bot,gain,buffer){
  const loc=trainSound155?.listener;if(!loc||!bot)return false;
  const z=bot.z-bot.dir*7,h=trainSpatial155(loc,trackX(z)+laneAt4(bot,z),trackHeight(z)+3.6,z,1080,260,
    bot.speed*bot.dir-trainWorldRate155(S.speed)*playerWorldDir4());
+ if(key==='meetTail101'&&h.d<760)h.gain=Math.max(h.gain,.20);
  if(h.gain<=.0002||!buffer||recordedShots4[key])return false;
  const output=trainVoiceBus155(audioVolumeBus155('horn'));output.input.gain.value=h.gain;if(output.pan)output.pan.pan.value=h.pan;
  if(!playRecorded4(key,gain,h.rate,buffer,output)){output.input.disconnect();output.pan?.disconnect();return false}
  recordedShots4[key].worldBot155=bot;return true;
 }
-function startAudio(){try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.65;master.connect(ac.destination);trainSound155=initTrainSound155();tractionAudio047=createTractionAudio047(ac,trainSound155.cab.input);const buffer=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),arr=buffer.getChannelData(0);for(let i=0;i<arr.length;i++)arr[i]=Math.random()*2-1;const n=ac.createBufferSource();n.buffer=buffer;n.loop=true;noiseFilter=ac.createBiquadFilter();noiseFilter.type='lowpass';noiseFilter.frequency.value=900;noiseGain=ac.createGain();noiseGain.gain.value=0;n.connect(noiseFilter);noiseFilter.connect(noiseGain);noiseGain.connect(trainSound155.wheels.input);n.start()}if(ac.state==='suspended')ac.resume().catch(()=>{});}catch(e){}}
+function startAudio(){try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.65;master.connect(ac.destination);trainSound155=initTrainSound155();tractionAudio047=createTractionAudio047(ac,trainSound155.cab.input);const buffer=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),arr=buffer.getChannelData(0);for(let i=0;i<arr.length;i++)arr[i]=Math.random()*2-1;const n=ac.createBufferSource();n.buffer=seamlessTractionBed156(ac,buffer);n.loop=true;noiseFilter=ac.createBiquadFilter();noiseFilter.type='lowpass';noiseFilter.frequency.value=900;noiseGain=ac.createGain();noiseGain.gain.value=0;n.connect(noiseFilter);noiseFilter.connect(noiseGain);noiseGain.connect(trainSound155.wheels.input);n.start()}if(ac.state==='suspended')ac.resume().catch(()=>{});}catch(e){}}
 function tone(freq,dur,vol=.06,type='sine',delay=0,target=master){if(!ac)return;let o=ac.createOscillator(),a=ac.createGain(),t=ac.currentTime+delay;o.type=type;o.frequency.value=freq;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(vol,t+.02);a.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(a);a.connect(target);o.start(t);o.stop(t+dur+.03)}
+// Trim the encoded seam and overlap ends with a raised-cosine window.
+function seamlessTractionBed156(ctx,buffer){
+ const n=buffer.length,max=Math.min(Math.round(buffer.sampleRate*.27),Math.floor(n/5)),
+  min=Math.max(4,Math.min(max,Math.round(buffer.sampleRate*.19)));
+ if(max<4)return buffer;
+ const taps=Array.from({length:buffer.numberOfChannels},(_,c)=>buffer.getChannelData(c));
+ let k=min,best=Infinity;
+ for(let i=min;i<=max;i++){let edge=0;for(const x of taps)edge+=Math.abs(x[i]-x[i-1])+.015*Math.abs(x[i]);
+  if(edge<best){best=edge;k=i}
+ }
+ const out=ctx.createBuffer(buffer.numberOfChannels,n-k,buffer.sampleRate);
+ for(let c=0;c<buffer.numberOfChannels;c++){
+  const source=buffer.getChannelData(c),target=out.getChannelData(c),body=n-k;
+  target.set(source.subarray(k));
+  for(let i=0;i<k;i++){const w=(1-Math.cos(Math.PI*i/(k-1)))*.5;target[body-k+i]=source[n-k+i]*(1-w)+source[i]*w}
+ }
+ return out;
+}
 const vlRecordedBeds049=new Map();
 let vlPlayingBed049=null;
 function retireVlRecordedBed049(){
@@ -1511,18 +1537,19 @@ function recordedVlTraction049(live,loco,speed,force,maxForce){
   const own=state,ctx=ac;
   fetch('./assets/audio/'+type+'-pass-bed.mp3').then(r=>{if(!r.ok)throw Error('sample HTTP');return r.arrayBuffer()})
     .then(data=>new Promise((resolve,reject)=>ctx.decodeAudioData(data,resolve,reject)))
-    .then(buffer=>{if(buffer.duration>.65)own.buffer=buffer}).catch(()=>{})
+    .then(buffer=>{if(buffer.duration>.65)own.buffer=seamlessTractionBed156(ctx,buffer)}).catch(()=>{})
     .finally(()=>{own.pending=false});
  }
  if(live&&state?.buffer&&!p){
-  const source=ac.createBufferSource(),gain=ac.createGain();
-  source.buffer=state.buffer;source.loop=true;gain.gain.value=0;
-  source.connect(gain);gain.connect(trainSound155?.cab.input||master);source.start();
-  p=vlPlayingBed049={source,gain,type,last:-Infinity};
+  const source=ac.createBufferSource(),gain=ac.createGain(),filter=ac.createBiquadFilter();
+  source.buffer=state.buffer;source.loop=true;gain.gain.value=0;filter.type='lowpass';filter.frequency.value=700;filter.Q.value=.40;
+  source.connect(filter);filter.connect(gain);gain.connect(trainSound155?.cab.input||master);
+  source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect()};source.start();
+  p=vlPlayingBed049={source,gain,filter,type,last:-Infinity};
  }
  // Play the sampled pass-by bed at nearly native pitch. Keep a reduced synthetic rotor
  // to convey speed changes without claiming the stationary proxy is an acceleration take.
- const synth=live&&p?.type===type ? .69 : 1;
+ const synth=live&&p?.type===type ? .84 : 1;
  if(tractionAudio047.sampleBlend!==synth){
   tractionAudio047.sampleBlend=synth;tractionAudio047.bus.gain.setTargetAtTime(synth,t,.15);
  }
@@ -1530,7 +1557,8 @@ function recordedVlTraction049(live,loco,speed,force,maxForce){
  p.last=t;
  const power=clamp(force/Math.max(1,maxForce),0,1),v=clamp(speed,0,100);
  p.source.playbackRate.setTargetAtTime((type==='vl11'?.94:.92)+v*.0018,t,.24);
- p.gain.gain.setTargetAtTime(.045+.072*clamp(v/48,0,1)+.18*Math.sqrt(power),t,.20);
+ p.filter.frequency.setTargetAtTime(615+220*clamp(v/85,0,1),t,.28);
+ p.gain.gain.setTargetAtTime(.033+.056*clamp(v/48,0,1)+.057*Math.sqrt(power),t,.24);
 }
 
 let hornLast4=-Infinity;
@@ -1546,7 +1574,7 @@ let railJointInterval101=1,railJointAccent101=0;
 function audioUpdate(dt,frozen){
  if(!ac)return;
  const active=!frozen&&ac.state==='running',engine=active&&S.audio;
- updateTractionAudio047(tractionAudio047,ac.currentTime,!!(engine&&S.job&&S.mode==='running'),isDiesel4(),S.speed,S.throttle,S.air,S.tractionForce,specs[S.loco].force);
+ updateTractionAudio047(tractionAudio047,ac.currentTime,!!(engine&&S.job&&S.mode==='running'),isDiesel4(),S.speed,S.throttle,S.air,S.tractionForce,specs[S.loco].force,S.loco);
  recordedVlTraction049(!!(engine&&S.job&&S.mode==='running'),S.loco,S.speed,S.tractionForce,specs[S.loco].force);
  noiseGain.gain.setTargetAtTime(engine?(S.speed*.0007+S.air*.0002)*((recordedBuffers4.roll && S.railSound) ? .30 : 1):0,ac.currentTime,.15);
  if(!active)return;
@@ -5422,8 +5450,8 @@ function playRecorded4(key,gain,rate=1,buffer=recordedBuffers4[key],spatialOutpu
  try{
   const source=ac.createBufferSource(),node=ac.createGain();
   source.buffer=buffer;source.playbackRate.value=rate;node.gain.value=gain;
-  const ownBus=['horn','meetReply101'].includes(key)?trainSound155?.horn:['joint','brake'].includes(key)?trainSound155?.wheels:null;
-  const group={horn:'horn',meetReply101:'horn',meetHorn101:'horn',botHorn101:'horn',joint:'wheel',brake:'wheel',birds:'environment',stationPA:'station',radio034:'dispatch'}[key];
+  const ownBus=key==='horn'?trainSound155?.horn:['joint','brake'].includes(key)?trainSound155?.wheels:null;
+  const group={horn:'horn',meetHorn101:'horn',meetTail101:'horn',botHorn101:'horn',joint:'wheel',brake:'wheel',birds:'environment',stationPA:'station',radio034:'dispatch'}[key];
   source.connect(node);node.connect(spatialOutput155?.input||ownBus?.input||(group?audioVolumeBus155(group):master));
   const item={source,gain:node,spatialOutput155};recordedShots4[key]=item;
   source.onended=()=>{source.disconnect();node.disconnect();if(spatialOutput155){spatialOutput155.input.disconnect();spatialOutput155.pan?.disconnect()}if(recordedShots4[key]===item)delete recordedShots4[key]};
@@ -5533,30 +5561,41 @@ function stationPAEligible035(near){
 }
 
 // Nearby trains produce sound only when they really cross a station boundary.
-function makeBotAudio101(job){return {job,at:0,hornAt:0,radioAt:0,events:[],previous:new WeakMap(),heard:new WeakMap(),meeting:new WeakMap(),meetAt:0,replies:[]}}
+function makeBotAudio101(job){return {job,at:0,hornAt:0,radioAt:0,events:[],previous:new WeakMap(),heard:new WeakMap(),meeting:new WeakMap()}}
 let botSignalAudio101=makeBotAudio101(null);
 function shortTrainSalute101(key,loco,volume,bot=null){
  const vl=loco==='ВЛ11'||loco==='ВЛ10'?recordedBuffers4.vlHorn:null,buf=vl||recordedBuffers4.horn;
  if(!buf||!(bot?trainHorn155(key,bot,volume,buf):playRecorded4(key,volume,1,buf)))return false;
  const clip=recordedShots4[key],t=ac.currentTime;
- clip.gain.gain.setTargetAtTime(0,t+.59,.07);clip.source.stop(t+.86);return true;
+ clip.gain.gain.setTargetAtTime(0,t+.34,.07);clip.source.stop(t+.60);return true;
 }
 function botMeetAudio101(q,b,f,t,snap){
- if(!snap||snap.playerDirection!==playerWorldDir4()||Math.abs(b.z-snap.z)>32||b.dir===playerWorldDir4()||b.speed<1.6||Math.abs(b.z-f)>980)return;
- const direction=playerWorldDir4(),p=playerRange4(),railGap=Math.abs(laneAt4(b,b.z)-playerRouteLane11(b.z));
+ const direction=playerWorldDir4(),p=playerRange4();
+ if(!snap||snap.playerDirection!==direction||Math.abs(b.z-snap.z)>32||b.dir===direction||b.speed<1.6||Math.abs(b.z-f)>980)return;
+ const railGap=Math.abs(laneAt4(b,b.z)-playerRouteLane11(b.z));
  if(railGap<1.85||railGap>12)return;
  const frontDelta=(b.z-(direction===1?f:p[0]))*direction,oldDelta=snap.meetDelta;
  const tailDelta=(b.z-(direction===1?p[0]:p[1]))*direction,oldTail=snap.tailDelta;
- let state=q.meeting.get(b);if(!state){state={approach:false,tail:false};q.meeting.set(b,state)}
- const phase=!state.approach&&frontDelta>12&&frontDelta<=235&&(oldDelta===undefined||oldDelta>frontDelta)?'approach':
-   !state.tail&&state.approach&&oldTail!==undefined&&oldTail>0&&tailDelta<=0?'tail':null;
- if(!phase)return;
- if(t<q.meetAt)return;
- state[phase]=true;
- const relative=phase==='tail'?Math.abs(b.z-f)*.72:Math.max(0,frontDelta);
- if(shortTrainSalute101('meetHorn101',b.loco,.53,b)){
-  q.meetAt=t+1.6;if(S.auto&&q.replies.length<2)q.replies.push({at:t+.95,expires:t+3})
+ let state=q.meeting.get(b);
+ if(!state||state.dir!==direction){state={dir:direction,near:false,approach:false,tail:false,headUntil:0,tailUntil:0};q.meeting.set(b,state)}
+ if(oldDelta>frontDelta&&frontDelta<=22&&frontDelta>=-9) {
+  state.near=true;
+  if(!state.approach&&!state.headUntil)state.headUntil=t+.56;
  }
+ if(!state.tail&&state.near&&oldTail>0&&tailDelta<=0)state.tailUntil=t+.65;
+ if(!state.approach&&state.headUntil&&t<=state.headUntil&&frontDelta>=-38&&tailDelta>0&&
+    shortTrainSalute101('meetHorn101',b.loco,.52,b))state.approach=true;
+ // Tail has its own sound key: it survives a fast pass of a short train.
+ if(!state.tail&&state.tailUntil&&t<=state.tailUntil&&tailDelta>=-46&&
+    shortTrainSalute101('meetTail101',b.loco,.62,b))state.tail=true;
+}
+function closeMeetStationHorn149(b,f,p,direction){
+ if(b.dir===direction)return false;
+ const rail=Math.abs(laneAt4(b,b.z)-playerRouteLane11(b.z));
+ if(rail<1.85||rail>12)return false;
+ const head=(b.z-(direction===1?f:p[0]))*direction;
+ const tail=(b.z-(direction===1?p[0]:p[1]))*direction;
+ return head<65&&tail>-55;
 }
 function botStationBoundary101(b,snap){
  if(!snap||Math.abs(b.z-snap.z)>32||b.speed<.4)return null;
@@ -5571,15 +5610,12 @@ function botStationAudio101(active){
  let q=botSignalAudio101;
  if(q.job!==S.job)q=botSignalAudio101=makeBotAudio101(S.job);
  if(!S.job||S.mode!=='running'||!active||!S.audio){
-  if(q.at){q.at=0;q.events.length=0;q.replies.length=0;q.previous=new WeakMap()}
-  stopRecordedShot4('botHorn101');stopRecordedShot4('meetHorn101');stopRecordedShot4('meetReply101');return
+  if(q.at){q.at=0;q.events.length=0;q.previous=new WeakMap()}
+  stopRecordedShot4('botHorn101');stopRecordedShot4('meetHorn101');stopRecordedShot4('meetTail101');return
  }
  const t=ac.currentTime;if(t<q.at)return;q.at=t+.14;
  q.events=q.events.filter(e=>t-e.t<13&&!e.b.done);
  const f=playerFront4(),p=playerRange4(),direction=playerWorldDir4();
- const reply=q.replies[0];if(reply&&t>=reply.at){
-  q.replies.shift();if(S.auto&&S.ambientSound&&t<=reply.expires)shortTrainSalute101('meetReply101',S.loco,.38);
- }
  for(const b of traffic4.bots){
   if(b.done||!Number.isFinite(b.z))continue;
   const snap=q.previous.get(b);q.previous.set(b,{z:b.z,entry:b.arriveStation,exit:b.departStation,playerDirection:direction,meetDelta:(b.z-(direction===1?f:p[0]))*direction,tailDelta:(b.z-(direction===1?p[0]:p[1]))*direction});
@@ -5590,7 +5626,7 @@ function botStationAudio101(active){
   const key=event.kind+':'+event.id, seen=q.heard.get(b)||new Set();if(seen.has(key))continue;
   seen.add(key);q.heard.set(b,seen);
   q.events.push({...event,b,t,radio:false,pa:false});
-  if(S.ambientSound&&t>=q.hornAt){const vol=.55,
+  if(S.ambientSound&&t>=q.hornAt&&!closeMeetStationHorn149(b,f,p,direction)){const vol=.55,
     vl=b.loco==='ВЛ11'||b.loco==='ВЛ10'?recordedBuffers4.vlHorn:null,buf=vl||recordedBuffers4.horn;
    if(buf&&trainHorn155('botHorn101',b,vol,buf))q.hornAt=t+7;
   }
