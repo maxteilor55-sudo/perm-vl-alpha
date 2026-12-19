@@ -32,7 +32,8 @@ const {chromium}=require('playwright'), strict=require('node:assert/strict');
    });
   }
   const {page,errors}=await fresh();
-  strict.equal(await page.evaluate(()=>!!GL),false,'main menu does not start WebGL');
+  await page.locator('#programBoot146').waitFor({state:'hidden'});
+  strict(await page.evaluate(()=>!!GL&&!sceneryWorker4&&!sceneryActive4),'main menu warms WebGL without a terrain worker');
   await page.locator('#menuSettings').tap();await page.locator('#qualitySelect4').selectOption('high');await page.locator('#closeSettings').tap();await install(page);await begin(page,true);
   await page.locator('#shiftPreparation144').waitFor({state:'hidden',timeout:12000});
   const data=await page.evaluate(()=>({samples:window.samples144,sky:!!livingSky334,active:sceneryActive4?.quality,doors:!!boardingBuffer061,gl:GL?.getError(),quality:S.quality}));
@@ -41,7 +42,8 @@ const {chromium}=require('playwright'), strict=require('node:assert/strict');
   strict.equal(data.quality,'high');strict(data.doors);strict.equal(data.active,'high');strict.equal(data.gl,0);strict(data.sky);
   await page.evaluate(()=>{S.pos=9.6;S.speed=0;S.auto=false;save()});
   await page.reload();await install(page);
-  strict.equal(await page.evaluate(()=>!!GL),false,'reloaded main menu does not start WebGL');
+  await page.locator('#programBoot146').waitFor({state:'hidden'});
+  strict(await page.evaluate(()=>!!GL&&!sceneryWorker4&&!sceneryActive4),'reloaded main menu warms WebGL without a terrain worker');
   await page.locator('#menuContinue').tap();
   await page.locator('#shiftPreparation144').waitFor({state:'visible',timeout:3000});
   await page.locator('#shiftPreparationSkip144').tap();
@@ -52,6 +54,6 @@ const {chromium}=require('playwright'), strict=require('node:assert/strict');
   await install(fallback.page);await begin(fallback.page);
   await fallback.page.waitForFunction(()=>!prepShift144&&!!S.job&&contextBroken&&!$('fallbackScene').hidden);
   strict.deepEqual(fallback.errors,[]);
-  console.log('PASS mobile touch, all five observed stages + frozen high-quality load, warm sky, active high chunk and GL checks, resume skip, no pre-menu GL, no-WebGL fallback');
+  console.log('PASS mobile touch, all five observed stages + frozen high-quality load, warm sky, active high chunk and GL checks, resume skip, pre-menu GL without terrain, no-WebGL fallback');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
