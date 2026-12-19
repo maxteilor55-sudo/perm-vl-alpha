@@ -329,6 +329,23 @@ main.shell .controls3d .job-actions #endTrip035{background:#232b2e;border-color:
 #shiftPreparationStatus144{min-height:2.6em}
 #shiftPreparationSkip144{min-height:44px;padding:.55rem .85rem}
 
+
+.modal.garage-modal{width:min(980px,100%);background:#151919}
+.garage-hero{height:clamp(335px,60dvh,590px);background:#242626}
+.garage-canvas{pointer-events:auto!important;touch-action:none;cursor:grab}
+.garage-canvas:active{cursor:grabbing}
+.garage-caption{max-width:90%;pointer-events:none}
+.garage-scene-loco{bottom:59px;font-size:clamp(15px,4vw,25px);pointer-events:none}
+.garage-tool161{display:flex;position:absolute;z-index:3;gap:4px;bottom:10px;left:8px;right:8px;justify-content:center;flex-wrap:wrap}
+.garage-tool161 button{padding:5px 8px;min-height:37px;font-size:11px;background:#141d21e8;border-color:#857c62;color:#f4ead5}
+.garage-tool161 button[aria-pressed=true]{background:#e2c485;color:#171c1b;border-color:#f6deb0}
+.garage-palette161{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.garage-palette161 select{width:100%;margin-top:5px}.garage-palette161 label{font-size:12px}
+.garage-work161{padding:9px 0;border-top:1px solid #554f43}.garage-work161 summary{cursor:pointer;color:#ecd5a7}
+.garage-work161 .depot-grid{gap:7px}body:has(.garage-modal) .toast{top:auto!important;bottom:calc(18px + env(safe-area-inset-bottom))!important}.garage-shift161{color:#ddd3bf;margin-top:8px;font-size:11px}
+.garage-unavailable161{display:grid;place-items:center;position:absolute;inset:0;text-align:center;padding:35px;color:#eddfca;background:#282727}
+.garage-unavailable161[hidden]{display:none}
+@media(max-width:520px){.garage-hero{height:clamp(320px,57dvh,539px)}.garage-tool161{column-gap:3px}.garage-tool161 button{padding-inline:6px;min-height:34px}}
 </style><link rel="stylesheet" href="assets/menu-alpha02.css"><link rel="stylesheet" href="assets/telegram-safe-021.css"><link rel="stylesheet" href="assets/cockpit-alpha03.css"><script id="telegramSdk065" src="https://telegram.org/js/telegram-web-app.js?63" async></script><style>#railRadio034[data-radio-role=dispatcher] b{color:#8ce3ff}#railRadio034[data-radio-role=driver] b{color:#f4c888}#railRadio034[data-radio-role=line] b{color:#c6cddd}</style>
 <style>.perm-avatar-art147,.perm-avatar-art147 *{pointer-events:none!important}</style>
 <style>.audio-mix155{margin:12px 0 16px;padding:12px;border:1px solid #ffffff27;border-radius:12px;background:#0a1a22aa}.audio-mix155 h3{margin:0 0 5px}.audio-mix155 .notice{margin:3px 0 7px}.audio-mix-row155{display:grid;grid-template-columns:1fr max-content;gap:0 8px;align-items:center;margin-top:8px}.audio-mix-row155 label{padding:0;margin:0;font-size:13px}.audio-mix-row155 output{color:#c4eafb;font-variant-numeric:tabular-nums}.audio-mix-row155 input[type=range]{grid-column:1/-1;width:100%;height:34px;margin:0;padding:0;accent-color:#6bc8e0;touch-action:pan-y}.audio-mix-row155 input:focus-visible{outline:2px solid #d6f1ff;outline-offset:2px}</style>
@@ -357,7 +374,7 @@ main.shell .controls3d .job-actions #endTrip035{background:#232b2e;border-color:
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-1.5.10';
+const PERM_VL_ALPHA_BUILD='beta-1.5.11';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -1055,7 +1072,7 @@ function contractQuote(){
 }
 function depot(preselect){if(S.job){toast('Сначала завершите текущий рейс');return}const destinations=stops.filter(s=>!s.op&&s.id!==S.station).sort((a,b)=>Math.abs(a.km-S.pos)-Math.abs(b.km-S.pos));const def=Number.isInteger(preselect)&&destinations.some(x=>x.id===preselect)?preselect:S.station===0?5:destinations[0].id;
  openModal('depot',`<div class="eyebrow">Депо ${esc(stops[S.station].name)} · Смена ${S.completed+1} · PERM VL / ${PERM_VL_RELEASE_LABEL}</div><h1>Смена на полной линии.</h1><p class="lead">Выберите грузовой или пассажирский рейс и оцените прибыль. Бережное вождение уменьшает расходы, хорошая репутация повышает тариф.</p><div class="tags"><span class="tag">КАССА ${fmt(S.money)} ₽</span><span class="tag">РЕПУТАЦИЯ ${S.reputation.toFixed(0)} / 100</span><span class="tag">СОСТОЯНИЕ ${S.condition.toFixed(0)}%</span></div><div class="depot-grid"><div class="choice"><h3>01 / Локомотив и состав</h3><label for="locoSelect">Локомотив</label><select id="locoSelect"><option>ВЛ10</option><option>ВЛ8</option><option>ВЛ23</option><option>2ТЭ10В</option><option>2ТЭ116</option><option value="2ЭС10">2ЭС10 «Гранит»</option><option value="2ЭС6">2ЭС6 «Синара»</option><option ${!S.vl11?'disabled':''}>ВЛ11</option></select><label for="cargoSelect">Тип рейса / груз</label><select id="cargoSelect">${cargoTypes.map((x,i)=>`<option value="${i}">${i===passengerCargoId033?'Пассажирский экспресс':x.name}</option>`).join('')}<option value="local044">Электричка со всеми остановками</option></select><label for="countSelect">Вагоны</label><select id="countSelect"><option value="4">4 вагона · лёгкий состав</option><option value="6">6 вагонов · стандарт</option><option value="8">8 вагонов · тяжёлый состав</option><option value="16">16 вагонов · длинный грузовой</option><option value="32">32 вагона · полный тяжёлый состав</option></select><div class="contractdesc" id="cargoDescription"></div></div><div class="choice"><h3>02 / Перевозочный договор</h3><label for="destSelect">Куда доставить?</label><select id="destSelect">${destinations.map(s=>`<option value="${s.id}" ${s.id===def?'selected':''}>${s.name} · ${Math.abs(s.km-S.pos).toFixed(1)} км</option>`).join('')}</select><div class="tags" id="contractTags"></div><div class="eyebrow">Оценка прибыли без премии</div><div class="reward" id="contractReward"></div><div id="quoteLines" class="ledger"></div><button id="acceptBtn" class="primary wide">Принять рейс →</button><button id="previewMap" class="wide">Посмотреть путь на карте</button><button id="betaBriefDepot" class="wide" type="button">Профиль пути и памятка</button></div></div><p class="notice">Проведите пальцем по сцене, чтобы повернуть камеру. Пермь II → Кунгур теперь занимает примерно 19–22 минуты реального времени при нормальном ходе; короткие рейсы заметно быстрее, а станции разнесены сильнее. После сцепки отпустите тормоз и добавьте тягу. Деньги за аренду, энергию и обслуживание списываются из выручки после доставки.</p><div class="row"><button id="depotClose">На дорогу</button><button id="depotHelp">Управление</button><button id="workshopBtn">Мастерская и локомотивы</button></div>`);
- $('locoSelect').value=S.loco;['cargoSelect','countSelect','destSelect'].forEach(id=>$(id).onchange=contractPreview);$('locoSelect').onchange=()=>{S.loco=$('locoSelect').value;save();contractPreview()};$('acceptBtn').onclick=acceptJob;$('previewMap').onclick=()=>routeMap(+$('destSelect').value);$('betaBriefDepot').onclick=()=>betaDispatchBrief(false);$('depotClose').onclick=closeModal;$('depotHelp').onclick=help;$('workshopBtn').onclick=workshop;contractPreview();
+ $('locoSelect').value=S.loco;['cargoSelect','countSelect','destSelect'].forEach(id=>$(id).onchange=contractPreview);$('locoSelect').onchange=()=>{S.loco=$('locoSelect').value;save();contractPreview()};$('acceptBtn').onclick=acceptJob;$('previewMap').onclick=()=>routeMap(+$('destSelect').value);$('betaBriefDepot').onclick=()=>betaDispatchBrief(false);$('depotClose').onclick=closeModal;$('depotHelp').onclick=help;$('workshopBtn').onclick=()=>{stationGarage4();const w=$('garageWorkshop');if(w)w.open=true};contractPreview();
 }
 function contractPreview(){const j=contractQuote(),costs=contractLedger4(j,estimatedEnergy(j)),pressure=passengerJob033(j)?0:deliveryPressure4(j.to,j.cargo);const passenger=passengerJob033(j);
  const local=localPax044(j),locoNode=$('locoSelect');
@@ -1144,7 +1161,7 @@ const j=S.job,passenger=passengerJob033(j);
  }
  S.money+=bill.earned;S.completed++;S.reputation=clamp(S.reputation+(S.integrity>=98?3:S.integrity>=90?1:-4),0,100);if(typeof envCell!=='undefined')envCell=null;S.station=j.to;S.pos=stops[j.to].km;S.speed=0;S.air=0;S.lastArrivalDir=j.dir;S.turnaround=0;S.turnaroundFromDir=j.dir;S.turnaroundToDir=0;S.job=null;S.mode='depot';S.auto=false;S.tractionPower=0;S.tractionForce=0;setControls(0,0);S.logs.unshift({from:stops[j.from].name,to:stops[j.to].name,cargo:cargoTypes[j.cargo].name,earned:bill.earned});S.logs=S.logs.slice(0,20);save();chime();openModal('result',`<div class="eyebrow">Рейс ${S.completed} · ${passenger?'Перевозка завершена':'Накладная закрыта'}</div><h1>${passenger?'Пассажиры прибыли.':'Груз на месте.'}</h1><p>${stops[j.from].name} → <b>${stops[j.to].name}</b><br>${j.count} ваг. · ${passenger?paxTotals038(j).total+' пассажиров за рейс'+(paxOptionalList063(j).length?' · внеплановых остановок: '+paxOptionalList063(j).length:''):cargoTypes[j.cargo].name} · ${j.km.toFixed(1)} км</p><div class="bigresult">${bill.earned>=0?'+':'−'}${fmt(Math.abs(bill.earned))} ₽</div><div class="ledger"><div><span>Выручка</span><b>${fmt(j.pay)} ₽</b></div>${bill.paxBonus?'<div><span>Премия за остановки</span><b>+'+fmt(bill.paxBonus)+' ₽</b></div>':''}<div><span>Премия · ${passenger?'комфорт':'груз'} ${S.integrity.toFixed(1)}%</span><b>+${fmt(bill.bonus)} ₽</b></div><div><span>${passenger?'Возвраты за некомфортный рейс':'Повреждение груза'}</span><b>−${fmt(bill.damage)} ₽</b></div><div><span>Энергия · ${S.energy.toFixed(1)} кВт·ч</span><b>−${fmt(bill.energy)} ₽</b></div><div><span>Аренда вагонов</span><b>−${fmt(bill.wagons)} ₽</b></div><div><span>Обслуживание рейса</span><b>−${fmt(bill.service)} ₽</b></div></div><p>Репутация ${S.reputation.toFixed(0)} / 100 · Состояние ${S.condition.toFixed(0)}%. Ремонт и улучшения доступны в мастерской.</p><p class="notice">После выгрузки можно взять новый рейс в любом направлении. Новый состав будет подан к локомотиву обычной сцепкой.</p><button id="nextJob" class="primary wide">Следующий рейс →</button><button id="resultClose" class="wide">Остаться на станции</button>`);$('nextJob').onclick=()=>depot();$('resultClose').onclick=stationGarage4;}
 function upgradePrice(type){return type==='vl11'?38000:type==='repair'?Math.ceil((100-S.condition)*130):Math.round((type==='motor'?9000:7000)*Math.pow(2.2,S.upgrades[type]))}
-function buy(type){if(S.job)return;if(!['motor','brakes','vl11','repair'].includes(type))return;if((type==='vl11'&&S.vl11)||(['motor','brakes'].includes(type)&&S.upgrades[type]>=2))return;const cost=upgradePrice(type);if(S.money<cost){toast('Недостаточно средств');return}S.money-=cost;if(type==='vl11')S.vl11=true;else if(type==='repair')S.condition=100;else S.upgrades[type]++;save();workshop();toast('Готово. Изменения сохранены.')}
+function buy(type){if(S.job)return;if(!['motor','brakes','vl11','repair'].includes(type))return;if((type==='vl11'&&S.vl11)||(['motor','brakes'].includes(type)&&S.upgrades[type]>=2))return;const cost=upgradePrice(type);if(S.money<cost){toast('Недостаточно средств');return}S.money-=cost;if(type==='vl11')S.vl11=true;else if(type==='repair')S.condition=100;else S.upgrades[type]++;save();if(modalKind==='garage'){garageUpdatePanel161();garageLast161=-Infinity}else workshop();toast('Готово. Изменения сохранены.')}
 function workshop(){if(S.job){toast('Мастерская доступна после сдачи груза');return}const cards=[['motor','Тяговый комплект','Два комплекта на выбор по мере прокачки. Каждый уровень добавляет 10% к тяге и уменьшает расход энергии на 8%.'],['brakes','Тормозная система','Каждый уровень: +12% тормозного усилия. Два уровня.'],['vl11','Электровоз ВЛ11','Второй локомотив: больше тяги и мощности. Зелёная ливрея с жёлтым поясом.'],['repair','Ремонт локомотива','Восстанавливает состояние до 100%. Износ постепенно снижает доступную тягу.']];openModal('workshop',`<button id="workshopClose" class="modalclose">В депо</button><div class="eyebrow">Мастерская · общий парк</div><h2>Вложите прибыль в следующую смену.</h2><div class="tags"><span class="tag">${fmt(S.money)} ₽</span><span class="tag">СОСТОЯНИЕ ${S.condition.toFixed(1)}%</span></div><div class="choice" style="margin-top:12px"><h3>Локомотив и окраска</h3><div class="settingsgrid"><div><label for="workshopLoco032">Из доступного парка</label><select id="workshopLoco032">${Object.keys(specs).map(loco=>`<option value="${esc(loco)}" ${loco==='ВЛ11'&&!S.vl11?'disabled':''} ${loco===S.loco?'selected':''}>${esc(locoLabel053(loco))} · ${fmt(specs[loco].power)} кВт${loco==='ВЛ11'&&!S.vl11?' · закрыт':''}</option>`).join('')}</select></div><div><label for="workshopPaint032">Ливрея</label><select id="workshopPaint032">${Object.entries(locomotivePaint032).map(([id,p])=>`<option value="${id}" ${locomotivePaintKey032()===id?'selected':''}>${p.label}</option>`).join('')}</select></div></div><div class="subline">Окраска бесплатна, сохраняется отдельно для каждой машины.</div></div><div class="depot-grid">${cards.map(([type,title,desc])=>{const max=type==='vl11'?S.vl11:type==='repair'?S.condition>=99.999:S.upgrades[type]>=2,cost=upgradePrice(type);return`<div class="choice"><h3>${title}</h3><p>${desc}</p><div class="subline">${type==='motor'||type==='brakes'?'Уровень '+S.upgrades[type]+' / 2':''}</div><button class="wide ${!max&&S.money>=cost?'primary':''}" data-buy="${type}" ${max||S.money<cost?'disabled':''}>${max?'Готово':fmt(cost)+' ₽'}</button></div>`}).join('')}</div><p class="notice">Все тарифы и улучшения — игровые. Рейсы не требуют аванса: даже при пустой кассе можно заработать на ремонт.</p>`);$('workshopClose').onclick=garageReturn4;$('modal').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(b.dataset.buy));
  $('workshopLoco032').onchange=e=>{const loco=e.target.value;if(S.job||!Object.hasOwn(specs,loco)||(loco==='ВЛ11'&&!S.vl11))return;S.loco=loco;$('workshopPaint032').value=locomotivePaintKey032();lastRenderSignature='';save()};
  $('workshopPaint032').onchange=e=>{const paint=e.target.value;if(S.job||!Object.hasOwn(locomotivePaint032,paint))return;S.liveries??={};if(paint==='factory')delete S.liveries[S.loco];else S.liveries[S.loco]=paint;lastRenderSignature='';save()}}
@@ -5727,7 +5744,7 @@ function renderTrainLights11(front){if(!GL||!(S.time<390||S.time>1080))return;if
 const dynamicLightsBase126=dynamicLights12;dynamicLights12=function(front){const data=dynamicLightsBase126(front),night=(S.time<390||S.time>1080);if(!night||!S.job)return data;const p=playerLampPose126(front);const slots=[{x:(p.fronts[0][0]+p.fronts[1][0])*.5,y:(p.fronts[0][1]+p.fronts[1][1])*.5,z:(p.fronts[0][2]+p.fronts[1][2])*.5-front,r:56},{x:(p.rears[0][0]+p.rears[1][0])*.5,y:(p.rears[0][1]+p.rears[1][1])*.5,z:(p.rears[0][2]+p.rears[1][2])*.5-front,r:-16}];for(let i=0;i<Math.min(2,slots.length);i++){const o=(14+i)*4,L=slots[i];if(o+3<data.length){data[o]=L.x;data[o+1]=L.y;data[o+2]=L.z;data[o+3]=L.r}}return data}
 // Recorded audio bank. The files are small, local, and fetched once after a play gesture.
 // Attribution and edits: assets/audio/credits.txt.
-const recordedFiles4={roll:'rail-roll-steady-160.mp3',joint:'rail-joint.mp3',horn:'train-horn.mp3',vlHorn:'vl11-226-horn.mp3',brake:'air-brake.mp3',brakeFriction:'brake-friction-field.mp3',birds:'forest-birds.mp3'};
+const recordedFiles4={roll:'rail-roll-texture-161.mp3',joint:'rail-joint.mp3',horn:'train-horn.mp3',vlHorn:'vl11-226-horn.mp3',brake:'air-brake.mp3',brakeFriction:'brake-friction-field.mp3',birds:'forest-birds.mp3'};
 const recordedBuffers4=Object.create(null),recordedShots4=Object.create(null);
 let recordedLoad4=false,rollingSource4=null,rollingGain4=null,brakeLast4=null,brakePending4=false,brakeCooldown4=0,birdWait4=7,brakeNoise4=null;
 function loadRecorded4(){
@@ -5737,7 +5754,7 @@ function loadRecorded4(){
   const load=name=>fetch('./assets/audio/'+name)
    .then(r=>{if(!r.ok)throw Error('audio asset '+r.status);return r.arrayBuffer()})
    .then(data=>new Promise((resolve,reject)=>ac.decodeAudioData(data,resolve,reject)));
-  const work=load(file);(key==='roll'?work.catch(()=>load('rail-roll.mp3')):work)
+  const work=load(file);(key==='roll'?work.catch(()=>load('rail-roll-steady-160.mp3')):work)
    .then(buffer=>{if(buffer?.duration>0)recordedBuffers4[key]=buffer})
    .catch(()=>{}); // The offline and unsupported-codec paths use the original synthesis.
  }
@@ -7163,36 +7180,163 @@ function railStabilityAudit1213(){
 let garageVisit4=false,garageCanvas4=null,garageScene4=null,garageObserve4=null,garageFrame4=0;
 function garageReturn4(){if(garageVisit4&&!S.job)stationGarage4();else depot()}
 function garageCloseCanvas4(){
+ if(modalKind==='garage'&&ac)stopRecordedShot4('garageHorn161');
  garageObserve4?.disconnect();garageObserve4=null;
+ if(typeof garageLook161!=='undefined'){garageLook161.points.clear();garageLook161.keys.clear()}
  if(garageFrame4){cancelAnimationFrame(garageFrame4);garageFrame4=0}
 }
+const garageViews161=['orbit','cab','walk'];
+const garageLook161={mode:'orbit',yaw:.65,pitch:.20,zoom:1,walkX:6.4,walkZ:18,walking:false,keys:new Set(),points:new Map()};
+let garageStation161=-1,garageTime161=0,garageLast161=-Infinity,garageCrewTick161=-1,garageHornLast161=-Infinity;
+function garageLayout161(st=stops[S.station]||stops[0]){
+ const groups=[
+  {name:'Кирпичное депо',walls:'#905f49',floor:'#656056',steel:'#485157',trim:'#a18d6a',warm:[1,.79,.53],cool:[.54,.73,.92],cargo:'parts'},
+  {name:'Цех экипировки',walls:'#68766c',floor:'#565a55',steel:'#2e4b54',trim:'#b5ac8c',warm:[1,.85,.58],cool:[.53,.81,.93],cargo:'drums'},
+  {name:'Линейная мастерская',walls:'#9c876e',floor:'#68615a',steel:'#51453b',trim:'#b5aa94',warm:[1,.72,.47],cool:[.66,.77,.94],cargo:'timber'},
+  {name:'Ремонтный ангар',walls:'#547278',floor:'#5b6764',steel:'#344955',trim:'#a4b8ac',warm:[1,.89,.73],cool:[.56,.80,1.08],cargo:'lifts'},
+  {name:'Путевой бокс',walls:'#7c655c',floor:'#646159',steel:'#514d45',trim:'#af9a6f',warm:[1,.74,.51],cool:[.67,.73,.93],cargo:'lockers'}
+ ];
+ const kind=stationMetaFor4(st.id).kind,variant=st.id===0?0:st.id===68?3:(st.id+({sorting:2,industrial:1,city:3,junction:4}[kind]||0))%groups.length;
+ return {...groups[variant],id:st.id,variant,lightShift:(st.id%7-3)*.51,crane:-8+(st.id*7%23),toolSide:st.id%2?-1:1,doorHue:st.id%3===0?'#697577':st.id%3===1?'#615a4f':'#466568',posts:st.id%3===0?8:st.id%3===1?7.2:8.8}
+}
+function garagePartList161(){
+ const rows=[['repair','Ремонт'],['motor','Тяговый комплект'],['brakes','Тормоза'],['vl11','Открыть ВЛ11']];
+ return rows.map(([type,name])=>{
+  const cost=upgradePrice(type),max=type==='vl11'?S.vl11:type==='repair'?S.condition>=99.999:S.upgrades[type]>=2;
+  const detail=type==='repair'?'Состояние до 100%':type==='vl11'?'Локомотив в парк':('Уровень '+S.upgrades[type]+' из 2');
+  return `<div class="choice"><h3>${name}</h3><div class="subline">${detail}</div><button class="wide" data-garage-buy161="${type}" ${max||S.money<cost?'disabled':''}>${max?'Готово':fmt(cost)+' ₽'}</button></div>`
+ }).join('');
+}
+function garageUpdatePanel161(){
+ const list=$('garageParts161');if(!list)return;list.innerHTML=garagePartList161();
+ list.querySelectorAll('[data-garage-buy161]').forEach(node=>node.onclick=()=>buy(node.dataset.garageBuy161));
+ $('garageCash161').textContent=fmt(S.money)+' ₽';$('garageCondition161').textContent=S.condition.toFixed(1)+'%';
+ $('garageMeter161').style.width=clamp(S.condition,0,100)+'%';
+ const vl=Array.from($('workshopLoco032').options).find(o=>o.value==='ВЛ11');if(vl)vl.disabled=!S.vl11;
+ if($('garageSceneLabel161'))$('garageSceneLabel161').textContent=locoLabel053(S.loco);
+}
+function pickGarageCamera161(mode){
+ if(!garageViews161.includes(mode))return;
+ garageLook161.mode=mode;garageLook161.keys.clear();garageLook161.points.clear();
+ if(mode==='cab'){garageLook161.yaw=0;garageLook161.pitch=-.10}
+ else if(mode==='walk'){garageLook161.yaw=-.48;garageLook161.pitch=-.02;garageLook161.walkX=6.4;garageLook161.walkZ=19}
+ else{garageLook161.yaw=.65;garageLook161.pitch=.20;garageLook161.zoom=1}
+ $('garagePreview')?.querySelectorAll('[data-garage-view161]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.garageView161===mode)));
+ for(const b of ['garageForward161','garageBack161'])if($(b))$(b).hidden=mode!=='walk';
+ if($('garageHint161'))$('garageHint161').textContent=mode==='cab'?'Проведи пальцем, чтобы осмотреть кабину.':mode==='walk'?'Проведи пальцем, чтобы оглядеться. Стрелки или кнопки — шагать.':'Проведи пальцем, чтобы обойти локомотив. Щипок или +/− меняют масштаб.';
+ garageLast161=-Infinity;
+}
+function garageHorn161(){
+ startAudio();if(!ac||!S.audio)return;
+ const t=ac.currentTime;if(t-garageHornLast161<.86)return;garageHornLast161=t;
+ const play=()=>{
+  if(modalKind!=='garage'||ac.state!=='running')return;
+  const buffer=/^ВЛ1[01]$/.test(S.loco)?recordedBuffers4.vlHorn||recordedBuffers4.horn:recordedBuffers4.horn;
+  const key='garageHorn161';if(recordedShots4[key])return;
+  if(!playRecorded4(key,.31,1,buffer))for(const f of [196,247,294])tone(f,.70,.033,'triangle',0,audioVolumeBus155('horn'));
+ };
+ if(ac.state==='running')play();else ac.resume().then(play).catch(()=>{});
+}
 function stationGarage4(){
- if(S.job)return;
- garageVisit4=true;
- const st=stops[S.station]||stops[0],condition=clamp(S.condition,0,100);
+ if(S.job)return;garageVisit4=true;
+ const st=stops[S.station]||stops[0],info=garageLayout161(st),condition=clamp(S.condition,0,100);
  openModal('garage',`<section class="service-garage" aria-labelledby="garageTitle">
  <div class="garage-hero" id="garagePreview">
-  <div class="garage-fallback" id="garageFallback" aria-hidden="true"><div class="garage-fallback-engine"><i></i><b></b></div></div>
-  <div class="garage-caption"><span class="garage-signal" aria-hidden="true"></span><span>РЕМОНТНОЕ ДЕПО · СТОЯНКА</span></div>
-  <span class="garage-scene-loco">${esc(S.loco)} <small>НА СМОТРОВОМ ПУТИ</small></span>
+  <div class="garage-unavailable161" id="garageFallback">Подготавливаем 3D-бокс…</div>
+  <div class="garage-caption"><span class="garage-signal" aria-hidden="true"></span><span>${esc(info.name.toUpperCase())} · ${esc(st.name.toUpperCase())}</span></div>
+  <span class="garage-scene-loco"><span id="garageSceneLabel161">${esc(locoLabel053(S.loco))}</span> <small>НА СМОТРОВОМ ПУТИ</small></span>
+  <div class="garage-tool161" aria-label="Управление камерой">
+   <button data-garage-view161="orbit" aria-pressed="true">Вокруг</button><button data-garage-view161="cab">Кабина</button><button data-garage-view161="walk">Пешком</button>
+   <button id="garageZoomOut161" aria-label="Отдалить">−</button><button id="garageZoomIn161" aria-label="Приблизить">+</button>
+   <button id="garageForward161" hidden aria-label="Шаг вперёд">↑</button><button id="garageBack161" hidden aria-label="Шаг назад">↓</button>
+   <button id="garageHorn161">Гудок</button>
+  </div>
  </div>
  <div class="garage-body">
-  <div class="garage-top"><div><div class="eyebrow">СТАНЦИЯ · ${esc(st.name)}</div><h1 id="garageTitle">Свой бокс</h1></div><b class="garage-cash">${fmt(S.money)} ₽</b></div>
-  <div class="garage-status"><span>Состояние локомотива</span><strong>${condition.toFixed(1)}%</strong></div>
-  <div class="garage-meter" aria-hidden="true"><i style="width:${condition.toFixed(2)}%"></i></div>
-  <p>Локомотив в боксе. Обслужите его или оформите следующий рейс.</p>
-  <div class="garage-actions"><button class="primary" id="garageContract">Новый рейс <span aria-hidden="true">→</span></button><button id="garageWorkshop">Мастерская и локомотивы</button><button id="garageMenu">Главное меню</button></div>
+  <div class="garage-top"><div><div class="eyebrow">СТАНЦИЯ · ${esc(st.name)}</div><h1 id="garageTitle">Свой бокс</h1></div><b class="garage-cash" id="garageCash161">${fmt(S.money)} ₽</b></div>
+  <div class="garage-status"><span>Состояние локомотива</span><strong id="garageCondition161">${condition.toFixed(1)}%</strong></div>
+  <div class="garage-meter" aria-hidden="true"><i id="garageMeter161" style="width:${condition.toFixed(2)}%"></i></div>
+  <div class="garage-shift161" id="garageHint161"></div>
+  <div class="garage-palette161">
+   <div><label for="workshopLoco032">Локомотив</label><select id="workshopLoco032">${Object.keys(specs).map(loco=>`<option value="${esc(loco)}" ${loco==='ВЛ11'&&!S.vl11?'disabled':''} ${loco===S.loco?'selected':''}>${esc(locoLabel053(loco))}</option>`).join('')}</select></div>
+   <div><label for="workshopPaint032">Ливрея</label><select id="workshopPaint032">${Object.entries(locomotivePaint032).map(([id,q])=>`<option value="${id}" ${locomotivePaintKey032()===id?'selected':''}>${q.label}</option>`).join('')}</select></div>
+  </div>
+  <details id="garageWorkshop" class="garage-work161"><summary>Обслуживание и детали</summary><div id="garageParts161" class="depot-grid"></div></details>
+  <div class="garage-actions"><button class="primary" id="garageContract">Новый рейс <span aria-hidden="true">→</span></button><button id="garageMenu">Главное меню</button></div>
  </div></section>`);
- $('modal').classList.add('garage-modal');
+ $('modal').classList.add('garage-modal');$('toast').hidden=true;
  $('garageContract').onclick=()=>depot();
- $('garageWorkshop').onclick=()=>workshop();
  $('garageMenu').onclick=()=>{garageVisit4=false;mainMenu4()};
- mountGarageCanvas4();
+ $('garageHorn161').onclick=garageHorn161;
+ $('garagePreview').querySelectorAll('[data-garage-view161]').forEach(b=>b.onclick=()=>pickGarageCamera161(b.dataset.garageView161));
+ $('garageZoomOut161').onclick=()=>zoomGarage161(1.16);$('garageZoomIn161').onclick=()=>zoomGarage161(.86);
+ $('garageForward161').onclick=()=>stepGarage161(1.3,0);$('garageBack161').onclick=()=>stepGarage161(-1.3,0);
+ $('workshopLoco032').onchange=e=>{
+  const loco=e.target.value;if(S.job||!Object.hasOwn(specs,loco)||(loco==='ВЛ11'&&!S.vl11))return;
+  S.loco=loco;$('workshopPaint032').value=locomotivePaintKey032();save();garageUpdatePanel161();garageLast161=-Infinity;
+ };
+ $('workshopPaint032').onchange=e=>{
+  const paint=e.target.value;if(S.job||!Object.hasOwn(locomotivePaint032,paint))return;
+  S.liveries??={};if(paint==='factory')delete S.liveries[S.loco];else S.liveries[S.loco]=paint;save();garageLast161=-Infinity;
+ };
+ garageUpdatePanel161();pickGarageCamera161('orbit');mountGarageCanvas4();
 }
-function buildGarageShell4(){
- const m=new Mesh3D(95000),floor='#44484a',walls='#855c47',steel='#3e4547',light=[1.28,1.02,.66];
+function zoomGarage161(factor){garageLook161.zoom=clamp(garageLook161.zoom*factor,.62,1.48);garageLast161=-Infinity}
+function stepGarage161(forward,side){
+ const v=garageLook161;if(v.mode!=='walk')return;
+ let x=clamp(v.walkX+Math.sin(v.yaw)*forward+Math.cos(v.yaw)*side,-9.41,9.41);
+ const z=clamp(v.walkZ+Math.cos(v.yaw)*forward-Math.sin(v.yaw)*side,-36.5,23.5);
+ if(z>-23.2&&z<15.2&&Math.abs(x)<2.13)x=(Math.sign(v.walkX)||1)*2.13;
+ v.walkX=x;v.walkZ=z;garageLast161=-Infinity;
+}
+function installGarageCamera161(canvas){
+ canvas.tabIndex=0;
+ canvas.addEventListener('pointerdown',e=>{
+  if(modalKind!=='garage')return;garageLook161.points.set(e.pointerId,[e.clientX,e.clientY]);try{canvas.setPointerCapture(e.pointerId)}catch(_){}
+ });
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>garageLook161.points.delete(e.pointerId));
+ canvas.addEventListener('pointermove',e=>{
+  const q=garageLook161,b=q.points.get(e.pointerId);if(!b)return;
+  const rest=[...q.points.entries()].find(([id])=>id!==e.pointerId)?.[1];
+  q.points.set(e.pointerId,[e.clientX,e.clientY]);
+  if(rest){
+   const before=Math.hypot(rest[0]-b[0],rest[1]-b[1]),after=Math.hypot(rest[0]-e.clientX,rest[1]-e.clientY);
+   if(before>8&&after>8)zoomGarage161(before/after);
+  }else{
+   const dx=e.clientX-b[0],dy=e.clientY-b[1];
+   q.yaw-=dx*.009;q.pitch=clamp(q.pitch+dy*.006,q.mode==='orbit'?.02:-.73,q.mode==='orbit'?.56:.63);
+   if(q.mode==='cab')q.yaw=clamp(q.yaw,-1.56,1.56);
+   garageLast161=-Infinity;
+  }
+ });
+ canvas.addEventListener('wheel',e=>{e.preventDefault();zoomGarage161(Math.exp(clamp(e.deltaY,-150,150)*.0029))},{passive:false});
+ canvas.addEventListener('dblclick',()=>pickGarageCamera161(garageLook161.mode));
+ canvas.addEventListener('keydown',e=>{
+  const q=garageLook161,move={ArrowUp:[.65,0],ArrowDown:[-.65,0],ArrowLeft:[0,-.55],ArrowRight:[0,.55]}[e.key];if(!move)return;
+  e.preventDefault();e.stopPropagation();
+  if(q.mode==='walk')stepGarage161(...move);
+  else{q.yaw+=move[1]*.19;q.pitch=clamp(q.pitch+move[0]*.1,q.mode==='orbit'?.02:-.73,q.mode==='orbit'?.56:.63);garageLast161=-Infinity}
+ });
+}
+function bakeGarageStatic161(m,info){
+ const a=m.data;
+ for(let i=0;i<m.count;i+=9){
+  if(Math.max(a[i+6],a[i+7],a[i+8])>1.0)continue;
+  const x=a[i],y=a[i+1],z=a[i+2],ny=a[i+4],nx=a[i+3];
+  const h=(z-info.lightShift)/info.posts,near=(h-Math.round(h))*info.posts;
+  const lateral=Math.min(Math.abs(x-4.7),Math.abs(x+4.7)),lighting=1/(1+(near*near+lateral*lateral)*.12+(y-4.8)**2*.026);
+  const occ=y<.055&&Math.abs(z+3)<16?Math.min(.33,Math.max(0,(3.7-Math.abs(x))*.155)):0;
+  const light=(.61+lighting*.70+Math.max(0,ny)*.09-occ)*(.95+Math.max(0,info.toolSide*nx)*.06);
+  for(let n=0;n<3;n++)a[i+6+n]*=light*(.77+.22*info.warm[n]+.11*info.cool[n]);
+ }
+}
+function buildGarageShell4(info=garageLayout161()){
+ const m=new Mesh3D(135000),floor=info.floor,walls=info.walls,steel=info.steel,light=info.warm.map(x=>1.35*x);
  // Three adjacent runs of concrete leave a visible inspection pit under the rails.
- m.box(-5.65,-.26,-5,9.3,.52,70,floor);m.box(5.65,-.26,-5,9.3,.52,70,floor);
+ for(const side of [-1,1])for(let x=1;x<10.25;x+=1.55)for(let z=-40;z<30;z+=2.05){
+  const xx=Math.min(x+1.55,10.35),zz=Math.min(z+2.05,30),col=mixColor(rgb(floor),rgb('#353734'),.03+.09*rnd(info.id*511+x*30+z*13)),points=[[side*x,0,z],[side*x,0,zz],[side*xx,0,zz],[side*xx,0,z]];
+  m.quad(...(side>0?points:points.reverse()),col);
+ }
  for(const z of[-34,28])m.box(0,-.26,z,2,.52,10,floor);
  m.box(0,-1.05,-5,2,.22,57,'#252526');
  for(const x of[-.95,.95])m.box(x,-.56,-5,.09,1.10,57,'#686061');
@@ -7207,7 +7351,7 @@ function buildGarageShell4(){
   m.box(x,1.15,-7,.42,2.3,67,'#6a7470');
   m.box(x,2.48,-7,.47,.23,67,'#b5a68c');
   m.box(x,5.62,-7,.39,6.1,67,walls);
-  for(let z=-32;z<28;z+=8.2){
+  for(let z=-32+info.lightShift;z<28;z+=info.posts){
    m.box(inset,5.8,z,.12,3.8,5.08,'#292e31');
    for(let c=0;c<5;c++)for(let row=0;row<2;row++)
     m.box(inset-side*.09,4.91+row*1.72,z-1.88+c*.94,.08,1.58,.85,(c+row)%3===0?'#69777a':'#57696f');
@@ -7217,10 +7361,20 @@ function buildGarageShell4(){
  }
  // Far workshop door, roof girders and maintenance bridge crane.
  m.box(0,4.8,-39,20.8,9.6,.45,'#6f5547');
- m.box(0,3.0,-38.7,7.0,6.0,.22,'#4e585a');
+ m.box(0,3.0,-38.7,7.0,6.0,.22,info.doorHue);
  for(let y=.4;y<5.9;y+=.42)m.box(0,y,-38.54,6.9,.05,.08,'#92938a');
- m.box(0,8.94,-7,21,.22,67,'#383d3d');
- for(let z=-36;z<=28;z+=8){
+ m.box(0,8.94,-7,21,.22,67,steel);
+ m.box(0,5.1,29,20.8,10.2,.35,'#535450');
+ m.box(0,3.8,28.76,9.5,7.6,.18,info.doorHue);
+ for(let x=-4.5;x<=4.5;x+=1.5)m.box(x,3.6,28.61,.12,7.2,.10,'#96938a');
+ for(const x of [-3,-1.5,0,1.5,3]){
+  m.box(x,4.55,28.60,1.14,1.01,.12,'#454e51');
+  m.box(x,4.55,28.526,.99,.85,.042,info.cool.map(v=>.57+.76*v));
+  m.box(x,4.55,28.493,.043,.83,.021,info.trim);
+  m.box(x,3.87,28.49,.97,.11,.08,'#a4a28a');
+ }
+ for(const x of [-5.37,5.37]){m.box(x,1.38,28.52,.62,.65,.16,'#4e4b45');m.box(x,.99,28.40,.25,.082,.08,[1.12,.68,.34])}
+ for(let z=-36+info.lightShift;z<=28;z+=info.posts){
   for(const x of[-9.65,9.65]){
    m.box(x,3.96,z,.45,7.92,.52,steel);
    m.box(x,.24,z,.77,.48,.78,'#5f605b');
@@ -7233,77 +7387,186 @@ function buildGarageShell4(){
    m.box(x,7.798,z,.40,.10,1.16,light);
   }
  }
- m.box(0,6.92,-3,19.65,.66,1.32,'#b38438');
- m.box(0,7.28,-3,19.8,.12,1.43,'#d0a04a');
- m.box(-4.4,6.44,-3,1.44,.50,1.18,'#807247');
- m.box(-4.4,5.45,-3,.019,1.65,.019,'#252728');
- m.box(-4.4,4.61,-3,.25,.18,.19,'#4e4c47');
- for(const side of[-1,1])for(const z of[-23,-10,5,16]){
+ const cz=info.crane,gx=info.toolSide*4.4;
+ m.box(0,6.92,cz,19.65,.66,1.32,'#b38438');
+ m.box(0,7.28,cz,19.8,.12,1.43,'#d0a04a');
+ m.box(gx,6.44,cz,1.44,.50,1.18,'#807247');
+ m.box(gx,5.45,cz,.019,1.65,.019,'#252728');
+ m.box(gx,4.61,cz,.25,.18,.19,'#4e4c47');
+ for(const side of[-1,1])for(const z of[-23+info.lightShift,-10+info.variant,5,16-info.variant]){
   const x=side*(8.4+((z+23)%3)*.22);
   m.box(x,.65,z,2.25,1.30,1.02,side<0?'#3f5b5d':'#934e3d');
   m.box(x,1.30,z,2.36,.10,1.12,'#666764');
   for(let y=.32;y<=1.19;y+=.24)m.box(x,y,z+.53,2.0,.035,.025,'#303a3b');
   m.box(x+side*1.30,.42,z+1.15,.42,.84,.48,'#a56543');
  }
- // Static two-tone falloff marks beneath the locomotive and crane.
- for(const side of[-1,1])m.box(side*2.15,.008,-4,1.49,.018,31.2,'#363838');
- m.box(-6.75,.012,8,2.9,.022,5.9,'#68635a');
- for(let i=0;i<5;i++)m.box(-7.95+i*.59,.033,10.7,.24,.028,.27,'#c7a446');
+ // Fixed floor paint, diagnostics bench, and station-specific stores.
+ const side=info.toolSide,x=side*7.9,z=6+info.variant*1.7;
+ const chalk='#c9ac63',marker='#333637',ivory='#cfc3a2';
+ for(let i=0;i<18;i++)for(const st of [-1,1])m.box(st*3.1,.008,-32+i*3.25,.061,.013,1.81,chalk);
+ for(let i=0;i<7;i++)m.box(x-side*.3,.013,z+(i-3)*.38,.68,.018,.144,i%2?chalk:marker);
+ m.box(x,1.1,z,1.2,.10,3.30,'#827056');m.box(x+side*.61,1.82,z,.09,1.42,3.33,info.trim);
+ for(let i=0;i<9;i++){
+  const zz=z-1.42+i*.32,yy=1.48+(i%3)*.21;
+  m.box(x+side*.53,yy,zz,.07,.45,.054,i%3?steel:marker);
+  m.cylinder(x+side*.48,yy+.24,zz,.052,.044,ivory,8,'x');
+ }
+ m.box(x-.28,.19,z-2.2,.91,.35,.72,'#b78649');
+ for(let i=0;i<5;i++){
+  const zz=-22+info.lightShift+i*.93;
+  if(info.cargo==='drums')m.cylinder(-side*8.15,.42,zz,.37,.84,i%2?'#386d8b':'#507990',12,'y');
+  else if(info.cargo==='timber')for(let k=0;k<4;k++)m.box(-side*(8+k*.24),.4+(i%2)*.3,zz,1.67,.18,.29,'#937252');
+  else if(info.cargo==='lifts'){m.box(-side*8.35,.49,zz,.45,.98,.46,'#ab8249');m.cylinder(-side*8.35,1.07,zz,.069,.29,steel,10,'y')}
+  else if(info.cargo==='lockers'){m.box(-side*9.15,.92,zz,1.1,1.84,.77,'#63746a');m.box(-side*8.57,.96,zz,.06,.12,.19,'#c4b799')}
+  else{m.box(-side*8.35,.27,zz,1.11,.54,.73,'#705744');m.box(-side*8.35,.54,zz,.47,.12,.31,'#454e51')}
+ }
+ // Unique position of the flood-lit pit ladder and work board even within the same depot type.
+ const lz=-23+(info.id*13%34);
+ for(const x0 of [-.88,-.61])m.box(x0,-.51,lz,.051,1.28,.06,steel);
+ for(let i=0;i<6;i++)m.box(-.746,-1+i*.197,lz,.32,.034,.054,ivory);
+ bakeGarageStatic161(m,info);
  return m;
 }
 function makeGarageGL4(canvas){
  const gl=canvas.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power',preserveDrawingBuffer:true});
  if(!gl)return null;
  const vertex=`attribute vec3 p;attribute vec3 n;attribute vec3 c;uniform mat4 m;uniform float z;varying vec3 world;varying vec3 color;varying vec3 normal;void main(){world=p+vec3(0.,0.,z);color=c;normal=n;gl_Position=m*vec4(world,1.);}`;
- const fragment=`precision mediump float;varying vec3 world;varying vec3 color;varying vec3 normal;
+ const fragment=`precision mediump float;varying vec3 world;varying vec3 color;varying vec3 normal;uniform vec3 amber,mist;uniform vec2 rows;uniform float fixedLight;
  void main(){vec3 n=normalize(normal);float warm=.21+.35*max(0.,dot(n,normalize(vec3(.64,.62,.48))));
  float cool=.18+.24*max(0.,dot(n,normalize(vec3(-.72,.38,.26))));
- float bays=pow(max(0.,cos((world.z+4.)*.39)),3.0);
- float roof=clamp(world.y/8.,0.,1.);vec3 c=color*(warm*vec3(1.13,1.01,.82)+cool*vec3(.75,.91,1.12)+bays*.12);
+ float bays=pow(max(0.,cos((world.z-rows.x)*3.141593/max(rows.y,1.))),3.0);
+ float roof=clamp(world.y/8.,0.,1.);vec3 c=color*(warm*(vec3(.55)+amber*.68)+cool*(vec3(.48)+mist*.68)+bays*.15+fixedLight*.09);
  if(max(color.r,max(color.g,color.b))>1.0)c=min(color,vec3(1.0));
- else c=mix(c,c*.71,roof*.45);
+ else c=mix(c,c*.82,roof*.35);
  gl_FragColor=vec4(c,1.);}`;
  function shader(type,source){const o=gl.createShader(type);gl.shaderSource(o,source);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o}
  const program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program);
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
- const loc={};for(const k of['p','n','c'])loc[k]=gl.getAttribLocation(program,k);for(const k of['m','z'])loc[k]=gl.getUniformLocation(program,k);
- const buffers=[gl.createBuffer(),gl.createBuffer(),gl.createBuffer()],counts=[0,0,0];
+ const loc={};for(const k of['p','n','c'])loc[k]=gl.getAttribLocation(program,k);for(const k of['m','z','amber','mist','rows','fixedLight'])loc[k]=gl.getUniformLocation(program,k);
+ const buffers=Array.from({length:6},()=>gl.createBuffer()),counts=[0,0,0,0,0,0];
  return{gl,program,loc,buffers,counts,ready:false};
 }
 function loadGarageMesh4(scene,i,mesh){
- const gl=scene.gl;gl.bindBuffer(gl.ARRAY_BUFFER,scene.buffers[i]);gl.bufferData(gl.ARRAY_BUFFER,mesh.data.subarray(0,mesh.count),gl.STATIC_DRAW);scene.counts[i]=mesh.count/9;
+ const gl=scene.gl;gl.bindBuffer(gl.ARRAY_BUFFER,scene.buffers[i]);gl.bufferData(gl.ARRAY_BUFFER,mesh.data.subarray(0,mesh.count),i===3?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);scene.counts[i]=mesh.count/9;
+}
+function garageUpgradeMesh161(mesh){
+ const u=S.upgrades||{};
+ // Non-destructive visible hardware, kept below the body and within its loading gauge.
+ if(u.motor>0)for(const side of [-1,1]){
+  const x=side*1.12,depth=u.motor===2?2.16:1.75;
+  mesh.box(x,1.13,0,.24,.31,depth,'#474e53');
+  mesh.box(x+side*.128,1.185,-.28,.018,.10,.46,u.motor===2?'#b7b28a':'#738a87');
+  for(let i=0;i<6;i++)mesh.box(x+side*.13,1.15,-depth*.44+i*depth*.155,.018,.22,.031,'#32383a');
+ }
+ if(u.brakes>0)for(const side of [-1,1])for(const z of [-3.9,3.8]){
+  const x=side*.92;mesh.cylinder(x,1.03,z,.13,.61,u.brakes===2?'#bb8254':'#8c6856',10,'z');
+  mesh.beam([x,1.04,z+.26],[side*1.14,.91,z+.55],.032,'#7c7770');
+ }
+ if(S.condition>=99.999)for(const x of [-.47,.47])mesh.box(x,1.59,locoLength125(S.loco)*.5-.44,.19,.038,.16,'#a09c8b');
 }
 function loadGarageLocomotive4(scene){
- const front=new Mesh3D(38000);loco3D(front,0,true,true);loadGarageMesh4(scene,1,front);
- if(S.loco!=='ВЛ23'){const back=new Mesh3D(38000);loco3D(back,0,false,true);loadGarageMesh4(scene,2,back)}
- else scene.counts[2]=0;
+ const front=new Mesh3D(98000);loco3D(front,0,true,true,locomotivePaintKey032(),false);front.transform(0,0,0);garageUpgradeMesh161(front);
+ if(S.loco!=='ВЛ23'){
+  const end=-locoLength125(S.loco)*.5,gap=17.6+end*2;
+  front.box(0,1.26,end-gap*.50,.24,.21,gap+.08,'#353c3b');
+  for(const x of [-.26,.26]){front.beam([x,1.18,end],[x,1.01,end-gap*.45],.047,'#333b3d');front.beam([x,1.01,end-gap*.45],[x,1.18,end-gap],.047,'#333b3d')}
+ }
+ loadGarageMesh4(scene,1,front);
+ if(S.loco!=='ВЛ23'){
+  const back=new Mesh3D(98000);loco3D(back,0,false,true,locomotivePaintKey032(),false);back.transform(0,0,0);garageUpgradeMesh161(back);loadGarageMesh4(scene,2,back)
+ }else scene.counts[2]=0;
 }
-function drawGarageCanvas4(){
+function garageFigure161(m,x,z,yaw,t,variant,task){
+ const step=task?0:Math.sin(t*7.0+variant),reach=task?Math.sin(t*4.1):step,
+   work=variant===0?'#586665':variant===1?'#476f7a':'#464d56',pants='#303c43',skin='#cda37d',orange=variant===2?'#c2af65':'#c3763b';
+ m.transform(x,0,z,0);
+ for(let i=0;i<4;i++){
+  const scale=1-i*.17,col=['#515049','#4e4c47','#4b4a45','#474644'][i];
+  m.box(0,.009+i*.002,0,.94*scale,.004,1.19*scale,col);
+ }
+ m.transform(x,Math.abs(step)*.025,z,yaw);
+ m.box(0,1.18,task?.08:0,.43,.58,.233,work);m.box(0,1.22,task?.087:.01,.453,.24,.247,orange);
+ for(const side of [-1,1]){
+  const y=side*step,hip=[side*.125,.91,0],knee=[side*.132,.52,y*.18],foot=[side*.146,.12,y*.26];
+  m.beam(hip,knee,.132,pants);m.beam(knee,foot,.115,pants);m.box(foot[0],.085,foot[2]+.057,.147,.15,.25,'#363534');
+  const arm=side*reach*.17,b=[side*.323,1.19,.06+arm],hand=[side*.30,task?1.14:1.01,.13+arm+(task?.17:0)];
+  m.beam([side*.20,1.36,.017],b,.113,work);m.beam(b,hand,.085,work);m.box(...hand,.081,.090,.09,skin);
+ }
+ m.cylinder(0,1.57,.01,.111,.23,skin,10,'y');
+ m.cylinder(0,1.714,.01,.144,.097,orange,11,'y');m.box(0,1.671,.111,.258,.025,.17,orange);
+ if(task)m.box(.31,1.14,.33+reach*.17,.052,.044,.16,'#b1b8ab');
+}
+function buildGarageCrew161(info,t,mesh){
+ const m=mesh.clear(),z0=-7+12*Math.sin(t*.15+.31+info.id*.07),z1=2+11*Math.sin(t*.13+2.6+info.id*.11),
+   bench=6+info.variant*1.7;
+ garageFigure161(m,-info.toolSide*5.45,z0,Math.cos(t*.15+.31+info.id*.07)>=0?0:Math.PI,t,0,false);
+ garageFigure161(m,info.toolSide*4.22,z1,Math.cos(t*.13+2.6+info.id*.11)>=0?0:Math.PI,t,1,false);
+ garageFigure161(m,info.toolSide*6.92,bench-.39,info.toolSide*Math.PI/2,t,2,true);
+ return m;
+}
+function refreshGarageScene161(scene){
+ const info=scene.info?.id===S.station?scene.info:garageLayout161();
+ if(!scene.info||scene.info.id!==info.id||!scene.counts[0]){
+  scene.info=info;loadGarageMesh4(scene,0,buildGarageShell4(info));garageCrewTick161=-1;
+ }
+ const k=[S.loco,locomotivePaintKey032(),S.upgrades.motor,S.upgrades.brakes,S.condition>=99.999].join(':');
+ if(scene.locoKey!==k){scene.locoKey=k;loadGarageLocomotive4(scene)}
+ if(garageLook161.mode==='cab'&&!scene.counts[4]){
+  loadGarageMesh4(scene,4,buildDriverCab148());
+  const face=new Mesh3D(14000);buildDriverFaces148(face,0,'red',0,8,8);loadGarageMesh4(scene,5,face);
+ }
+}
+function garageCameraPose161(aspect){
+ const q=garageLook161,frontZ=S.loco==='ВЛ23'?4.6+locoLength125(S.loco)*.5:9.2+locoLength125(S.loco)*.5;
+ if(q.mode==='cab'||q.mode==='walk'){
+  const eye=q.mode==='cab'?[.64,4.06,frontZ-2.16]:[q.walkX,1.69,q.walkZ],f=Math.cos(q.pitch);
+  const target=[eye[0]+Math.sin(q.yaw)*f,eye[1]+Math.sin(q.pitch),eye[2]+Math.cos(q.yaw)*f];
+  return {eye,target,fov:clamp((q.mode==='cab'?1.17:1.20)*q.zoom,.73,1.48),frontZ}
+ }
+ const side=Math.sin(q.yaw),along=Math.cos(q.yaw),mid=S.loco==='ВЛ23'?1.8:-4.6,
+   zoom=q.zoom,eye=[side*Math.min(9.12,11.8*zoom),clamp(2.35+q.pitch*13.8*zoom,2.52,8.1),
+   clamp(mid+along*(31.4+3.1/aspect)*zoom,-36.8,26.2)];
+ const fov=clamp((aspect<1.1?1.36:1.12)*(.86+.14*zoom),.91,1.54);
+ return {eye,target:[0,2.32,mid+along*6.4],fov,frontZ}
+}
+function drawGarageCanvas4(t=performance.now()){
  garageFrame4=0;
  const host=$('garagePreview');if(modalKind!=='garage'||!host||!garageCanvas4)return;
+ const c=garageCanvas4,scene=garageScene4;if(!scene?.gl||scene.gl.isContextLost())return;
+ garageFrame4=requestAnimationFrame(drawGarageCanvas4);
+ if(document.hidden||t-garageLast161<31)return;garageLast161=t;
  try{
-  const c=garageCanvas4,scene=garageScene4;
-  if(!scene?.gl||scene.gl.isContextLost())return;
-  const r=host.getBoundingClientRect();
-  const scale=Math.min(window.devicePixelRatio||1,1.1,Math.sqrt(300000/Math.max(1,r.width*r.height)));
-  c.width=Math.max(1,Math.round(r.width*scale));c.height=Math.max(1,Math.round(r.height*scale));
-  const gl=scene.gl,{program,loc,buffers,counts}=scene,aspect=c.width/c.height;
-  const eye=[8.45,4.86,28.5],target=[-.65,2.38,-2.8],fov=aspect<1.38?Math.PI/2.95:Math.PI/3.5;
-  gl.viewport(0,0,c.width,c.height);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(.09,.084,.085,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.useProgram(program);gl.uniformMatrix4fv(loc.m,false,multiply(perspective(fov,aspect,.34,90),lookAt(eye,target)));
-  for(const [i,z] of [[0,0],[1,4.6],[2,-10.9]]){
+  refreshGarageScene161(scene);
+  const r=host.getBoundingClientRect(),scale=Math.min(window.devicePixelRatio||1,1.12,Math.sqrt(475000/Math.max(1,r.width*r.height))),
+   w=Math.max(1,Math.round(r.width*scale)),h=Math.max(1,Math.round(r.height*scale));
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  const tick=Math.floor(t/48),info=scene.info;
+  if(tick!==garageCrewTick161){
+   garageCrewTick161=tick;garageTime161=tick*.048;
+   loadGarageMesh4(scene,3,buildGarageCrew161(info,garageTime161,scene.crewMesh??(scene.crewMesh=new Mesh3D(18000))));
+  }
+  const gl=scene.gl,{program,loc,buffers,counts}=scene,aspect=w/h,view=garageCameraPose161(aspect);
+  scene.view=view;
+  gl.viewport(0,0,w,h);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(.09,.084,.085,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(program);gl.uniformMatrix4fv(loc.m,false,multiply(perspective(view.fov,aspect,.075,100),lookAt(view.eye,view.target)));
+  gl.uniform3fv(loc.amber,info.warm);gl.uniform3fv(loc.mist,info.cool);gl.uniform2f(loc.rows,info.lightShift,info.posts);
+  const cab=garageLook161.mode==='cab',single=S.loco==='ВЛ23';
+  for(const [i,z] of [[0,0],...(cab?[]:[[1,single?4.6:9.2]]),[2,-8.4],[3,0],...(cab?[[4,view.frontZ],[5,view.frontZ]]:[])]){
    if(!counts[i])continue;
    gl.bindBuffer(gl.ARRAY_BUFFER,buffers[i]);
    for(const [k,offset] of [['p',0],['n',12],['c',24]]){gl.enableVertexAttribArray(loc[k]);gl.vertexAttribPointer(loc[k],3,gl.FLOAT,false,36,offset)}
-   gl.uniform1f(loc.z,z);gl.drawArrays(gl.TRIANGLES,0,counts[i]);
+   gl.uniform1f(loc.z,z);gl.uniform1f(loc.fixedLight,i>=4?.9:i===0?0:.45);gl.drawArrays(gl.TRIANGLES,0,counts[i]);
   }
-  if(gl.getError()!==gl.NO_ERROR)throw Error('Не удалось отрисовать бокс');
   c.hidden=false;$('garageFallback').hidden=true;scene.ready=true;
- }catch(e){if(garageCanvas4)garageCanvas4.hidden=true;const fallback=$('garageFallback');if(fallback)fallback.hidden=false}
+ }catch(e){
+  if(garageFrame4)cancelAnimationFrame(garageFrame4);garageFrame4=0;
+  c.hidden=true;const fallback=$('garageFallback');if(fallback){fallback.hidden=false;fallback.textContent='Не удалось открыть 3D-бокс. Настройки локомотива доступны ниже.'}
+  console.warn('[PERM-VL garage]',e);
+ }
 }
 function createGarageCanvas146(){
   if(!garageCanvas4){
-   garageCanvas4=document.createElement('canvas');garageCanvas4.className='garage-canvas';garageCanvas4.setAttribute('aria-label','Локомотив в ремонтном боксе');
+   garageCanvas4=document.createElement('canvas');garageCanvas4.className='garage-canvas';garageCanvas4.setAttribute('aria-label','Локомотив в ремонтном боксе: проведите пальцем для обзора');installGarageCamera161(garageCanvas4);
    garageCanvas4.addEventListener('webglcontextlost',e=>{e.preventDefault();garageCanvas4.hidden=true;const w=$('garageFallback');if(w)w.hidden=false});
    garageCanvas4.addEventListener('webglcontextrestored',()=>{
     try{garageScene4=null;if(modalKind==='garage')mountGarageCanvas4()}catch(e){}
@@ -7317,9 +7580,9 @@ function mountGarageCanvas4(){
   createGarageCanvas146();
   garageCanvas4.hidden=true;host.prepend(garageCanvas4);
   if(!garageScene4)garageScene4=makeGarageGL4(garageCanvas4);
-  if(!garageScene4)return;
-  if(!garageScene4.counts[0])loadGarageMesh4(garageScene4,0,buildGarageShell4());
-  loadGarageLocomotive4(garageScene4);
+  if(!garageScene4){$('garageFallback').textContent='3D недоступно на этом устройстве. Настройки локомотива доступны ниже.';return}
+  garageLast161=-Infinity;garageCrewTick161=-1;
+  refreshGarageScene161(garageScene4);
   const draw=()=>{if(!garageFrame4)garageFrame4=requestAnimationFrame(drawGarageCanvas4)};
   if(typeof ResizeObserver==='function'){garageObserve4=new ResizeObserver(draw);garageObserve4.observe(host)}
   draw();

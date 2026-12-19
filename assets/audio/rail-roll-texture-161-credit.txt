@@ -1,0 +1,5 @@
+rail-roll-texture-161.mp3
+Source recording: «Стук колёс поезда» — Ural-66, CC0 1.0.
+https://commons.wikimedia.org/wiki/File:Стук_колёс_поезда.ogg
+https://creativecommons.org/publicdomain/zero/1.0/
+Processed by estimating the long-term spectrum of quieter frames and synthesizing a new stationary loop using randomized phase. No original timing, axle impacts, or individual sound events are retained in this rolling bed. The separate rail-joint recording remains unchanged and supplies actual wheel impacts.

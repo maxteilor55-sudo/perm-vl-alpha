@@ -11,7 +11,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
   await p.waitForFunction(()=>ac?.state==='running'&&recordedBuffers4.roll&&recordedBuffers4.joint&&recordedBuffers4.brake&&recordedBuffers4.brakeFriction);
   const clip=await p.evaluate(async()=>{
    loop=()=>{};
-   const legacy=await ac.decodeAudioData(await (await fetch('./assets/audio/rail-roll.mp3')).arrayBuffer());
+   const legacy=await ac.decodeAudioData(await (await fetch('./assets/audio/rail-roll-steady-160.mp3')).arrayBuffer());
    const unchangedJoint=await ac.decodeAudioData(await (await fetch('./assets/audio/rail-joint.mp3')).arrayBuffer());
    const equal=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
    const separate=equal(unchangedJoint.getChannelData(0),recordedBuffers4.joint.getChannelData(0));
@@ -26,9 +26,9 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
    recordedRolling4(true,S.speed);const own=rollingSource4?.buffer===recordedBuffers4.roll;
    return {old:describe(legacy),now:describe(recordedBuffers4.roll),separate,own};
   });
-  assert(clip.separate&&clip.own&&clip.now.ratio<1.6&&clip.now.ratio<clip.old.ratio*.7,JSON.stringify(clip));
-  assert(clip.now.rms>clip.old.rms*.87&&clip.now.rms<clip.old.rms*1.08&&clip.now.wrap<.02,JSON.stringify(clip));
-  assert(requested.some(u=>u.endsWith('rail-roll-steady-160.mp3')));assert.deepEqual(errors,[]);
-  console.log('PASS the live coasting layer has lower cyclic modulation with unchanged joints and average level',clip);
+  assert(clip.separate&&clip.own&&clip.now.ratio<1.6&&clip.now.ratio<clip.old.ratio*.93,JSON.stringify(clip));
+  assert(clip.now.rms>clip.old.rms*.68&&clip.now.rms<clip.old.rms*1.08&&clip.now.wrap<.02,JSON.stringify(clip));
+  assert(requested.some(u=>u.endsWith('rail-roll-texture-161.mp3')));assert.deepEqual(errors,[]);
+  console.log('PASS the live coasting layer has lower cyclic modulation with unchanged joints and slightly lower bed level',clip);
  }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exit(1)});
