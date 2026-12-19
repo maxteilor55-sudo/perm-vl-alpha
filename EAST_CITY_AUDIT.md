@@ -1,0 +1,7 @@
+# Beta 2.0.6: eastern hubs and bounded scenery packing
+
+- Екатеринбург-Сортировочный now has 11 usable tracks instead of 16, and Екатеринбург-Пассажирский has 9 instead of 12. The two mains and all former player-side sidings retain their exact offsets and turnout geometry, so previously saved player routes remain valid. All geometry, AI routing and station signalling use the same reduced inventory. Пермь II is unchanged.
+- Екатеринбург-Пассажирский has a distinct station building and tiered city blocks with streets, storefront strips and apartments; Sorting has a rail-service district and apartment blocks. Smaller town profiles add streets and buildings at twelve intermediate stations. These are stylized in-game layouts, not building surveys.
+- The scenery worker packs one batch of tiles at a time instead of simultaneously holding a second full-scene vertex payload. This removes a large transient allocation on a dense resume without changing the intended packed mesh, render quality or sound.
+
+Run `tests/east-city-resume-smoke.cjs` against the HTTP-served build in mobile Chromium. It loads a saved road at both eastern hubs and verifies the worker and graphics. The long-express, route-signals and terminal-render-routing smoke tests cover doors, both directions, signal boundaries and fresh departures. The software-rendered Chromium runs are not a guarantee of native Telegram Android frame rate or of fully eliminating long pauses on the user's device.

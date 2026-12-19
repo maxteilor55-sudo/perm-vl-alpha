@@ -459,7 +459,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-2.0.5';
+const PERM_VL_ALPHA_BUILD='beta-2.0.6';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -3971,8 +3971,8 @@ function baseLaneForDir4(dir){return dir>0?PLAYER_LANE4:OPPOSITE_LANE4}
 const PERM2_PLAYER_MAIN4=-48,PERM2_OPPOSITE_MAIN4=81,PERM2_EAST_LANES4=[-54,-60,-66,-72,-78,-84,-90],PERM2_WEST_LANES4=[87,93,99,105,111,117,123];
 const PERM2_KEEP_OUT_MIN4=-28,PERM2_KEEP_OUT_MAX4=61;
 function perm2LaneClear4(lane){return lane<=PERM2_KEEP_OUT_MIN4-10||lane>=PERM2_KEEP_OUT_MAX4+10}
-function stationOffsetsFor4(stationId){const count=stationTrackCount4(stationId);if(stationId===0){const a=[PERM2_OPPOSITE_MAIN4,PERM2_PLAYER_MAIN4,...PERM2_EAST_LANES4,...PERM2_WEST_LANES4];return a.slice(0,count)}return stationOffsets4(count)}
-function stationSideLane4(dir,slot=0,stationId=0){if(stationId===0){const pool=dir>0?PERM2_EAST_LANES4:PERM2_WEST_LANES4;return pool[Math.abs(slot)%pool.length]}const tracks=Math.max(4,stationTrackCount4(stationId)),perSide=Math.max(1,Math.ceil((tracks-2)/2)),rank=1+(Math.abs(slot)%perSide);return dir>0?PLAYER_LANE4-5*rank:OPPOSITE_LANE4+5*rank}
+function stationOffsetsFor4(stationId){const count=stationTrackCount4(stationId);if(stationId===0){const a=[PERM2_OPPOSITE_MAIN4,PERM2_PLAYER_MAIN4,...PERM2_EAST_LANES4,...PERM2_WEST_LANES4];return a.slice(0,count)}const legacy=stationMetaFor4(stationId).legacyYardTracks;return legacy?stationOffsets4(legacy).filter(lane=>lane<=10):stationOffsets4(count)}
+function stationSideLane4(dir,slot=0,stationId=0){if(stationId===0){const pool=dir>0?PERM2_EAST_LANES4:PERM2_WEST_LANES4;return pool[Math.abs(slot)%pool.length]}if(stationMetaFor4(stationId).legacyYardTracks){const pool=stationOffsetsFor4(stationId).filter(x=>dir>0?x<PLAYER_LANE4:x>OPPOSITE_LANE4);return pool[Math.abs(slot)%pool.length]}const tracks=Math.max(4,stationTrackCount4(stationId)),perSide=Math.max(1,Math.ceil((tracks-2)/2)),rank=1+(Math.abs(slot)%perSide);return dir>0?PLAYER_LANE4-5*rank:OPPOSITE_LANE4+5*rank}
 function stopNames4(z,dir){const routeDir=S.job?.dir||1,km=z/WORLD_PER_KM*routeDir;const open=stops.filter(s=>!s.op),near=open.slice().sort((a,b)=>Math.abs(a.km-km)-Math.abs(b.km-km))[0];const destinations=open.filter(s=>(s.km-km)*dir*routeDir>1.5).sort((a,b)=>Math.abs(a.km-km)-Math.abs(b.km-km));return{from:near.id,to:(destinations[0]||near).id}}
 function configureBotRoute4(bot){const base=baseLaneForDir4(bot.dir);bot.lane=base;bot.departStation=bot.from;bot.arriveStation=bot.to;const fm=stationMetaFor4(bot.from),tm=stationMetaFor4(bot.to);bot.departLane=fm&&!stops[bot.from].op?stationSideLane4(bot.dir,bot.id+3,bot.from):base;bot.arriveLane=tm&&!stops[bot.to].op?stationSideLane4(bot.dir,bot.id,bot.to):base;bot.routeStation=bot.to;bot.routeMode=(bot.departLane!==base||bot.arriveLane!==base)?'siding':'main';bot.routeLane=bot.arriveLane;bot.routeState=bot.wait>0?'parked':'line'}
 function addBot4(z,dir,delay=0){const route=stopNames4(z,dir),id=++traffic4.serial;const bot={id,z,dir,speed:0,wait:delay,count:aiCountChoice14(id*37+z*.011),cargo:id%passengerCargoId033,loco:['ВЛ8','ВЛ10','ВЛ23','ВЛ11','2ТЭ10В','2ТЭ116','2ЭС10','2ЭС6'][id%8],...route,done:false,delivered:false};if(!trafficPortalFind037(bot,z))return null;traffic4.bots.push(bot);return bot}
@@ -4684,7 +4684,7 @@ function weatherFog(){
 }
 const baseEnvironment4=buildEnvironment3D;
 const stationMeta4={
-0:{tracks:16,town:1.00,kind:'terminal',style:0},2:{tracks:6,town:.45,kind:'suburban',style:1},5:{tracks:5,town:.34,kind:'freight',style:2},9:{tracks:6,town:.31,kind:'freight',style:3},11:{tracks:5,town:.25,kind:'rural',style:1},14:{tracks:7,town:.43,kind:'junction',style:2},19:{tracks:5,town:.28,kind:'rural',style:0},21:{tracks:5,town:.28,kind:'rural',style:3},24:{tracks:10,town:.88,kind:'city',style:1},28:{tracks:6,town:.38,kind:'junction',style:2},32:{tracks:5,town:.28,kind:'rural',style:0},36:{tracks:4,town:.20,kind:'mountain',style:3},37:{tracks:5,town:.30,kind:'mountain',style:1},41:{tracks:7,town:.46,kind:'junction',style:2},43:{tracks:5,town:.30,kind:'mountain',style:0},45:{tracks:8,town:.58,kind:'city',style:3},47:{tracks:5,town:.31,kind:'mountain',style:2},49:{tracks:5,town:.28,kind:'mountain',style:1},51:{tracks:7,town:.48,kind:'junction',style:0},52:{tracks:6,town:.43,kind:'junction',style:2},53:{tracks:5,town:.30,kind:'industrial',style:3},55:{tracks:7,town:.56,kind:'industrial',style:1},56:{tracks:6,town:.62,kind:'industrial',style:2},57:{tracks:10,town:.95,kind:'city',style:0},61:{tracks:5,town:.36,kind:'suburban',style:3},63:{tracks:5,town:.42,kind:'suburban',style:2},65:{tracks:16,town:1.00,kind:'sorting',style:1},68:{tracks:12,town:1.00,kind:'terminal',style:0}};
+0:{tracks:16,town:1.00,kind:'terminal',style:0},2:{tracks:6,town:.45,kind:'suburban',style:1},5:{tracks:5,town:.34,kind:'freight',style:2},9:{tracks:6,town:.31,kind:'freight',style:3},11:{tracks:5,town:.25,kind:'rural',style:1},14:{tracks:7,town:.43,kind:'junction',style:2},19:{tracks:5,town:.28,kind:'rural',style:0},21:{tracks:5,town:.28,kind:'rural',style:3},24:{tracks:10,town:.88,kind:'city',style:1},28:{tracks:6,town:.38,kind:'junction',style:2},32:{tracks:5,town:.28,kind:'rural',style:0},36:{tracks:4,town:.20,kind:'mountain',style:3},37:{tracks:5,town:.30,kind:'mountain',style:1},41:{tracks:7,town:.46,kind:'junction',style:2},43:{tracks:5,town:.30,kind:'mountain',style:0},45:{tracks:8,town:.58,kind:'city',style:3},47:{tracks:5,town:.31,kind:'mountain',style:2},49:{tracks:5,town:.28,kind:'mountain',style:1},51:{tracks:7,town:.48,kind:'junction',style:0},52:{tracks:6,town:.43,kind:'junction',style:2},53:{tracks:5,town:.30,kind:'industrial',style:3},55:{tracks:7,town:.56,kind:'industrial',style:1},56:{tracks:6,town:.62,kind:'industrial',style:2},57:{tracks:10,town:.95,kind:'city',style:0},61:{tracks:5,town:.36,kind:'suburban',style:3},63:{tracks:5,town:.42,kind:'suburban',style:2},65:{tracks:11,legacyYardTracks:16,town:1.00,kind:'sorting',style:1},68:{tracks:9,legacyYardTracks:12,town:1.00,kind:'terminal',style:0}};
 function stationMetaFor4(id){return stationMeta4[id]||{tracks:4,town:.18,kind:'rural',style:id%4}}
 const towns4=Object.fromEntries(Object.entries(stationMeta4).map(([id,m])=>[id,m.town]));
 const routeFeatures4=[{km:12.5,type:'stream'},{km:27,type:'river'},{km:43,type:'stream'},{km:63,type:'river'},{km:82,type:'valley'},{km:96,type:'river'},{km:123,type:'river'},{km:147,type:'stream'},{km:167,type:'valley'},{km:206,type:'valley'},{km:226,type:'stream'},{km:245,type:'river'},{km:276,type:'cut'},{km:292,type:'stream'},{km:307,type:'river'},{km:335,type:'stream'},{km:349,type:'cut'},{km:367,type:'river'}];
@@ -4788,6 +4788,67 @@ function drawPermCity071(mesh,cell,dir,back,forward){
   }
  }
 }
+// Schematic district blocks: high silhouettes at the passenger terminal,
+// working sheds and a residential edge at Sorting, smaller blocks elsewhere.
+function drawEastTown206(mesh,st,center,dir){
+ const big=st.id===68,sorting=st.id===65,dense=big||sorting,low=S.quality==='low',night=(S.time??780)<390||(S.time??780)>1100,
+  blocks=dense?(low?5:7):(low?2:4),spacing=dense?71:59,span=blocks*spacing*.5,
+  setback=dense?119:stationYardHalf4(st.id)+50,
+  slate=S.season===3?'#5e686b':'#454e52',walk=S.season===3?'#aab4b4':'#928e84';
+ for(const side of [-1,1]){
+  const road=setback-23,other=setback+(dense?64:34),lot=[other-28,other+41,other+104];
+  mesh.transform(0,0,0);
+  cityRibbon071(mesh,side,road-4.3,road+4.3,center-span,center+span,dir,.44,slate);
+  cityRibbon071(mesh,side,road+4.4,road+6.6,center-span,center+span,dir,.53,walk);
+  if(dense)cityRibbon071(mesh,side,other-3.5,other+3.5,center-span,center+span,dir,.43,slate);
+  for(let block=0;block<blocks;block++){
+   for(let row=0;row<(big&&!low?3:dense?2:1);row++){
+    const seed=st.id*1009+block*61+row*173+side*41,z=center-span+(block+.5)*spacing+(row?18:-6),
+     dist=lot[row]+(rnd(seed+1)-.5)*9,x=trackX(z)+side*dist,
+     industrial=sorting&&row===0,
+     w=industrial?26:14+rnd(seed+5)*11,l=industrial?38:14+rnd(seed+7)*14,
+     h=industrial?6.6+rnd(seed+17)*2.5:big?(row===2?31:row===1?20:10)+Math.floor(rnd(seed+2)*7)*3.1:
+        sorting?(row?13:7)+Math.floor(rnd(seed+2)*5)*3.1:6+Math.floor(rnd(seed+2)*5)*2.7;
+    const y=cityGround071(x,z,dir),foot=buildingFoot040(x,z,w,l,y),
+     wall=['#a6aeb0','#a88977','#bfb6a4','#8e9da1','#c4c0af'][Math.abs(seed)%5],
+     roof=['#525f65','#556361','#695b54'][Math.abs(seed)%3];
+    mesh.transform(x,y,z);
+    mesh.box(0,(h-foot)*.5,0,w,h+foot,l,wall);
+    mesh.box(0,h+.18,0,w+.54,.36,l+.54,roof);
+    if(!industrial&&seed%3===0)mesh.box(w*.12,h+.82,l*.12,w*.39,1.3,l*.41,wall);
+    if(industrial){
+     for(const a of [-.29,0,.29])mesh.box(-side*(w*.5+.045),1.25,l*a,.09,2.50,3.8,'#46585d');
+     for(const a of [-.22,.22])mesh.box(w*a,h+.34,0,w*.13,.34,l*.78,'#718488');
+    }else{
+     const step=low?5.8:3.1,face=-side*(w*.5+.025),outer=side*(w*.5+.025);
+     for(let yy=2.3;yy<h-.9;yy+=step){
+      const glass=night&&rnd(seed+yy*23)>.54?'#d9b786':'#4b6471',gap=l*.045;
+      // Four vertices per visible window strip, not a row of solid cuboids.
+      for(const f of [face,outer]){
+       const a=[f,yy-.40,-l*.45],b=[f,yy+.40,-l*.45],c=[f,yy+.40,l*.45-gap],d=[f,yy-.40,l*.45-gap];
+       if(f>0)mesh.quad(a,b,c,d,glass);else mesh.quad(d,c,b,a,glass)
+      }
+      if(!low&&row!==2)for(const e of [-1,1]){
+       const z=e*(l*.5+.026);
+       for(const window of [-.25,.25]){
+        const left=w*(window-.145),right=w*(window+.145),
+         a=[left,yy-.46,z],b=[right,yy-.46,z],c=[right,yy+.46,z],d=[left,yy+.46,z];
+        if(e>0)mesh.quad(a,b,c,d,glass);else mesh.quad(d,c,b,a,glass)
+       }
+      }
+     }
+     if(!low&&row===0){mesh.box(face-side*.38,1.92,l*.25,1.0,.22,3.1,roof);mesh.box(face,1.08,l*.25,.09,1.92,1.25,'#415155')}
+    }
+   }
+   if(dense&&block%2===0){
+    const zz=center-span+(block+.51)*spacing,xx=trackX(zz)+side*(road+9),y=cityGround071(xx,zz,dir);
+    mesh.transform(xx,y,zz);mesh.box(0,1.9,0,.12,3.8,.12,'#58635e');mesh.box(-side*.48,3.75,0,1.04,.16,.34,night?'#ffe9ac':'#b0a988');
+   }
+  }
+ }
+ mesh.transform(0,0,0)
+}
+
 function drawMeadowClusters071(mesh,cell,back,forward,dir){
  if(S.season===3)return;
  const low=S.quality==='low',step=low?80:S.quality==='high'?42:58,sample=low?8:12,aut=S.season===2;
@@ -5222,7 +5283,7 @@ function stationTurnoutPlan034(target,stationId){
   base=negative?PLAYER_LANE4:OPPOSITE_LANE4,pitch=stationId===0?6:5,
   yardBase=stationId===0?(negative?PERM2_PLAYER_MAIN4:PERM2_OPPOSITE_MAIN4):base;
  const rank=Math.max(0,Math.round((target-yardBase)*sign/pitch)),
-  n=stationId===0?7:Math.max(1,Math.ceil((stationTrackCount4(stationId)-2)/2));
+  n=stationId===0?7:Math.max(1,Math.ceil(((stationMetaFor4(stationId).legacyYardTracks||stationTrackCount4(stationId))-2)/2));
  const value={id:stationId,half:profile.half,base,yardBase,rank,pitch,sign,n,profile};
  stationTurnoutCache034.set(key,value);return value;
 }
@@ -5849,6 +5910,33 @@ function stationBuilding4(mesh,st,z,count){const m=stationMetaFor4(st.id),y=trac
   // Lamps, cabinets, fencing and station furniture. Every visible Perm II lamp has a luminous head; nearest lamps also cast real shader light.
   for(let i=-13;i<=13;i++){const zz=z+i*17;for(const lx of[-34,68]){const xx=clearancePlace034(trackX(zz)+lx,zz,1,.6,.4,st),yy=trackHeight(zz);mesh.transform(xx,yy,zz,trackYaw(zz));mesh.box(0,2.7,0,.09,5.4,.09,'#5f6d68');mesh.box(0,5.35,0,.82,.11,.30,permNight?'#fff4bc':'#eadb9f');if(permNight){mesh.box(-.27,5.18,.05,.26,.20,.22,'#fff8cf');mesh.box(.27,5.18,.05,.26,.20,.22,'#fff8cf')}}mesh.transform(trackX(zz)+136,terrainHeight(trackX(zz)+136,zz),zz);mesh.box(0,.75,0,.75,1.5,.58,'#92978e')}
   return}
+ if(st.id===68){
+  const zz=z+13,xx=clearancePlace034(baseX,zz,S.job?.dir||1,12,43,st,side),g=cityGround071(xx,zz,S.job?.dir||1),f=-side;
+  const wall='#d3c7b2',stone='#a49988',roof='#586771',glass='#476773';
+  mesh.transform(xx,g,zz);
+  mesh.box(0,4.7,0,20,10.6,72,wall);mesh.box(0,10.15,0,21,.58,72.8,roof);
+  mesh.box(0,8.2,0,23,8.3,25,wall);mesh.box(0,12.45,0,24,.75,26,stone);
+  mesh.box(0,13.35,0,20,1.10,23,roof);
+  for(const a of [-1,1]){
+   mesh.box(0,6.45,a*27,20.8,6.3,12,stone);
+   mesh.box(0,9.85,a*27,21.8,.47,13,roof);
+   for(const p of [-4,0,4])mesh.box(f*10.47,6.66,a*27+p,.085,2.4,1.5,glass);
+  }
+  for(const p of [-28,-22,-16,16,22,28])mesh.box(f*10.04,5.1,p,.08,4.4,2.7,glass);
+  for(const p of [-9,-3,3,9]){
+   mesh.box(f*11.52,5.4,p,.10,5.7,3.8,glass);
+   mesh.box(f*11.85,4.8,p-2,.67,8.2,.72,stone);
+   mesh.box(f*11.64,1.37,p,.10,2.7,2.9,'#354f5c');
+  }
+  mesh.box(f*13.0,3.75,0,3.0,.38,23,roof);
+  mesh.box(f*14.15,.42,0,2.5,.20,23,stone);
+  mesh.box(f*15.25,.25,0,2.5,.20,24,stone);
+  // A legible center volume and clock on the approach, without recreating a surveyed facade.
+  mesh.cylinder(f*11.55,10.15,0,.94,.18,'#e7e1d3',16,'x');
+  mesh.box(f*11.67,10.38,0,.05,.54,.07,'#3f494a');
+  mesh.box(f*11.67,10.16,.22,.05,.065,.44,'#3f494a');
+  return;
+ }
  if(m.kind==='sorting'){mesh.transform(baseX,y,z+15,trackYaw(z));mesh.box(0,4.5,0,24,9,45,'#858c87');mesh.box(0,9.2,0,25,.45,46,'#414d4b');for(let zz=-18;zz<=18;zz+=6)mesh.box(-12.05,5.2,zz,.08,1.7,2.1,'#476a71');for(let i=-2;i<=2;i++){mesh.transform(baseX+side*(18+i*6),y,z-70+i*22,trackYaw(z));mesh.box(0,3.0,0,9,6,18,i%2?'#6c716d':'#7a7062');mesh.box(0,6.2,0,10,.35,19,'#3e4b48')}}
  else if(major){const cols=['#b6aa90','#c3b18f','#a6a296','#b39879'],col=cols[kind];mesh.transform(baseX,y,z+8,trackYaw(z));mesh.box(0,4.0,0,17,8,30,col);mesh.box(0,8.35,0,18,.45,31,'#485a55');mesh.box(0,6.2,-9,7,3.8,11,col);for(const dx of[-6,-3,0,3,6])for(const zz of[-12,-6,0,6,12])mesh.box(dx,4.4,zz,.65,1.4,.12,'#456c78');mesh.box(0,1.95,-15.2,4.1,3.4,.18,'#3b5b59')}
  else{const cols=['#b9aa88','#a58462','#c3b999','#9c8068'];mesh.transform(baseX,y,z+5,trackYaw(z));mesh.box(0,2.45,0,9.5,4.9,15.5,cols[kind]);mesh.box(0,5.1,0,10.4,.40,16.4,'#4e625c');for(const zz of[-4.8,0,4.8])mesh.box(-4.80,2.75,zz,.08,1.15,1.15,'#47717a');mesh.box(-4.82,1.5,-6.7,.10,2.5,1.15,'#38564e')}
@@ -5878,7 +5966,9 @@ buildEnvironment3D=function(front,dir){const mesh=environment3D.clear(),cell=Mat
  }
  drawPermCity071(mesh,cell,dir,back,forward);
  // Station towns / industry.
- for(const st of stops){const meta=stationMetaFor4(st.id);if(!meta.town||st.id===0)continue;const z=st.km*WORLD_PER_KM*dir;if(z<cell-back-260||z>cell+forward+260)continue;const density=meta.town,n=Math.round((9+density*30+(st.id===0?(S.quality==='low'?16:30):0))*q),safe=stationYardHalf4(st.id)+62,localZone=routeZone4(st.km);for(let i=0;i<n;i++){const side=i%2?-1:1,row=Math.floor(i/2)%7-3,ring=Math.floor(i/14),zz=z+row*50+ring*24,x=trackX(zz)+side*(safe+34+ring*33+(i%3)*21);townBuilding4(mesh,x,zz,st.id*53+i,density>.38&&i%4!==0,localZone,st.id,S.quality!=='low')}for(const side of[-1,1]){mesh.transform(trackX(z)+side*(safe+9),trackHeight(z),z);mesh.box(0,.015,0,5.1,.08,Math.min(420,stationYardLength4(st.id)*1.58),'#646b67')}}
+ for(const st of stops){const meta=stationMetaFor4(st.id);if(!meta.town||st.id===0)continue;const z=st.km*WORLD_PER_KM*dir;if(z<cell-back-260||z>cell+forward+260)continue;
+ if([36,37,43,47,49,51,53,55,56,57,61,63,65,68].includes(st.id)){drawEastTown206(mesh,st,z,dir);continue}
+ const density=meta.town,n=Math.round((9+density*30+(st.id===0?(S.quality==='low'?16:30):0))*q),safe=stationYardHalf4(st.id)+62,localZone=routeZone4(st.km);for(let i=0;i<n;i++){const side=i%2?-1:1,row=Math.floor(i/2)%7-3,ring=Math.floor(i/14),zz=z+row*50+ring*24,x=trackX(zz)+side*(safe+34+ring*33+(i%3)*21);townBuilding4(mesh,x,zz,st.id*53+i,density>.38&&i%4!==0,localZone,st.id,S.quality!=='low')}for(const side of[-1,1]){mesh.transform(trackX(z)+side*(safe+9),trackHeight(z),z);mesh.box(0,.015,0,5.1,.08,Math.min(420,stationYardLength4(st.id)*1.58),'#646b67')}}
  // Long-line furniture and service buildings.
  for(let i=Math.floor((cell-back)/145);i<Math.ceil((cell+forward)/145);i++){const z=i*145,y=trackHeight(z),side=i%2?1:-1;const poleX=clearancePlace034(trackX(z)+side*13,z,dir,3.0,6,null,side);mesh.transform(poleX,y,z,trackYaw(z));mesh.box(0,.74,0,.75,1.48,.55,'#92978e');mesh.box(side*2.2,1.12,4,.10,2.25,.10,'#6e7b74');mesh.box(side*2.2,2.20,4,.64,.33,.10,'#d6d5c2');const shedX=clearancePlace034(trackX(z)+side*(82+(i%3)*18),z+24,dir,3.6,4.5,null,side);mesh.transform(shedX,terrainHeight(shedX,z+24),z+24);mesh.box(0,1.75,0,6.4,3.5,8.3,i%2?'#7d725f':'#68746c');mesh.box(0,3.65,0,6.9,.28,8.8,'#45524d');if(i%2===0){for(let u=0;u<3;u++){const ux=clearancePlace034(trackX(z)+side*(105+u*24),z+u*18,dir,.4,.4,null,side);mesh.transform(ux,terrainHeight(ux,z+u*18),z+u*18);mesh.box(0,3.4,0,.11,6.8,.11,'#6e756f');mesh.beam([0,6.5,0],[side*4.0,6.1,0],.05,'#5d6762')}}}
  // Rivers, streams, valleys and cuts. These are artistic scenery points, not claimed as exact hydrology.
@@ -7093,13 +7183,13 @@ function packScenery4(mesh,bins=null){
 }
 // Use 16-bit indices even on WebGL 1. Compare all six packed words, including
 // the normal and color, so flat shading and boundaries remain pixel-identical.
-function indexScenery159(packed,batch=60000){
+function indexScenery159(packed,batch=60000,workspace=null,vertexScratch=null){
  const words=new Uint32Array(packed.buffer,packed.byteOffset,packed.byteLength/4),
   rows=words.length/6,out=[];
  const size=1<<Math.ceil(Math.log2(Math.max(8,batch*2))),mask=size-1;
- const table=new Int32Array(size);
+ const table=workspace??new Int32Array(size);
  for(let first=0;first<rows;first+=batch){
-  const count=Math.min(batch,rows-first),indices=new Uint16Array(count),vertex=new Uint32Array(count*6);
+  const count=Math.min(batch,rows-first),indices=new Uint16Array(count),vertex=vertexScratch&&rows<=batch?vertexScratch:new Uint32Array(count*6);
   table.fill(-1);let unique=0;
   for(let i=0,a=first*6;i<count;i++,a+=6){
    const x=words[a],y=words[a+1],z=words[a+2],n=words[a+3],c=words[a+4],d=words[a+5];
@@ -7116,7 +7206,38 @@ function indexScenery159(packed,batch=60000){
    }
    indices[i]=idx;
   }
-  out.push({vertex:new Uint8Array(vertex.buffer.slice(0,unique*24)),indices,count,unique});
+  const bytes=new Uint8Array(vertex.buffer,0,unique*24);
+  out.push({vertex:vertex===vertexScratch?bytes:bytes.slice(),indices,count,unique});
+ }
+ return out;
+}
+// Build identical tile-ordered WebGL sections without allocating one packed
+// copy of the complete city mesh. Only one 16-bit batch is packed at a time.
+function indexSceneryTiled206(mesh,bins,batch=60000){
+ const src=mesh.data,triangles=mesh.count/27,order=new Uint32Array(triangles),writes=new Uint32Array(bins.tiles.length);
+ for(let i=0;i<bins.tiles.length;i++)writes[i]=bins.tiles[i].first/3;
+ for(let i=0;i<triangles;i++)order[writes[bins.assign[i]]++]=i*27;
+ const packed=new Uint8Array(batch*24),xyz=new Float32Array(packed.buffer),
+  normal=new Int8Array(packed.buffer),color=new Uint16Array(packed.buffer),
+  out=[],n=triangles*3,table=new Int32Array(1<<Math.ceil(Math.log2(Math.max(8,batch*2)))),unique=new Uint32Array(batch*6);
+ for(let first=0;first<n;first+=batch){
+  const count=Math.min(batch,n-first);
+  for(let i=0;i<count;){
+   const row=first+i,a0=order[Math.floor(row/3)]+row%3*9;
+   // At most the current triangle: supports arbitrary legal batch boundaries.
+   const run=Math.min(3-row%3,count-i);
+   for(let j=0,a=a0;j<run;j++,a+=9,i++){
+    const f=i*6,b=i*24,c=i*12+8;
+    xyz[f]=src[a];xyz[f+1]=src[a+1];xyz[f+2]=src[a+2];
+    normal[b+12]=Math.round(Math.max(-1,Math.min(1,src[a+3]))*127);
+    normal[b+13]=Math.round(Math.max(-1,Math.min(1,src[a+4]))*127);
+    normal[b+14]=Math.round(Math.max(-1,Math.min(1,src[a+5]))*127);
+    color[c]=Math.round(Math.max(0,Math.min(4,src[a+6]))*16383.75);
+    color[c+1]=Math.round(Math.max(0,Math.min(4,src[a+7]))*16383.75);
+    color[c+2]=Math.round(Math.max(0,Math.min(4,src[a+8]))*16383.75);
+   }
+  }
+  out.push(planarScenery202(indexScenery159(packed.subarray(0,count*24),batch,table,unique)[0]));
  }
  return out;
 }
@@ -7293,14 +7414,14 @@ function drawOpaqueScenery201(front,dir,view,solar,sky,lighting){
 
 function sceneryWorkerSource4(){return `const clamp=${clamp.toString()},lerp=${lerp.toString()},rnd=${rnd.toString()};
 const V3={sub:${V3.sub.toString()},cross:${V3.cross.toString()},dot:${V3.dot.toString()},norm:${V3.norm.toString()}};
-const colorCache={};${rgb.toString()}${mixColor.toString()}${Mesh3D.toString()}${sceneryTilePlan147.toString()}${packScenery4.toString()}${indexScenery159.toString()}${planarScenery202.toString()}
+const colorCache={};${rgb.toString()}${mixColor.toString()}${Mesh3D.toString()}${sceneryTilePlan147.toString()}${indexScenery159.toString()}${planarScenery202.toString()}${indexSceneryTiled206.toString()}
 const season3D=${JSON.stringify(season3D)},stops=${JSON.stringify(stops)},stationMeta4=${JSON.stringify(stationMeta4)},towns4=${JSON.stringify(towns4)},routeFeatures4=${JSON.stringify(routeFeatures4)},WORLD_PER_KM=${WORLD_PER_KM},STOP_ZONE=${STOP_ZONE},MAIN_TRACK_RIGHT=${MAIN_TRACK_RIGHT},TRACK_SPACING4=${TRACK_SPACING4},PLAYER_LANE4=${PLAYER_LANE4},OPPOSITE_LANE4=${OPPOSITE_LANE4},PERM2_PLAYER_MAIN4=${PERM2_PLAYER_MAIN4},PERM2_OPPOSITE_MAIN4=${PERM2_OPPOSITE_MAIN4},PERM2_EAST_LANES4=${JSON.stringify(PERM2_EAST_LANES4)},PERM2_WEST_LANES4=${JSON.stringify(PERM2_WEST_LANES4)},routeProfile4=${JSON.stringify(routeProfile4)},routeProfileTangents031=${JSON.stringify(routeProfileTangents031)};
 let S={},traffic4={junction:null},playerRoute11={stationId:-1,lane:null},envCell=null,envSeason=-1,envDirection=0,envTarget=null;const environment3D=new Mesh3D(1200000);
 ${routeElevationSample031.toString()}${routeElevationM4.toString()}${trackHeight.toString()}const routeAlignment4=${JSON.stringify(routeAlignment4)};${routeAlignmentSample4.toString()}${trackX.toString()}${trackYaw.toString()}${paintedTrackDistance034.toString()}${drawTrackMarker034.toString()}${drawRouteMarkers034.toString()}const stationYardKinds039=${JSON.stringify(stationYardKinds039)},stationYardRefs039=${JSON.stringify(stationYardRefs039)},stationYardCache039=new Map(),stationTerrainCache039=new Map();${yardProfile039.toString()}${throatProfile039.toString()}${fanLevel039.toString()}const extraServiceSpurs054=${JSON.stringify(extraServiceSpurs054)};${serviceSpurs039.toString()}${spurOffset039.toString()}${railFinish152.toString()}${railRibbon143.toString()}${railCrossSection152.toString()}${trackTie152.toString()}${trackBed152.toString()}${drawMainRail152.toString()}${drawServiceSpurs039.toString()}${stationTerrainBands039.toString()}${yardTerrainGrid039.toString()}${terrainPoint040.toString()}${terrainNearColor040.toString()}${terrainFarColor040.toString()}${terrainTile040.toString()}${terrainFineEdge040.toString()}${terrainOuterTicks040.toString()}${drawTerrainWindow040.toString()}const stationTurnoutCache034=new Map();${stationTurnoutPlan034.toString()}${stationTurnoutEase034.toString()}${stationBlendOffset4.toString()}${stationTurnoutShared034.toString()}${stationYaw034.toString()}${perm2MainLaneAtZ4.toString()}${playerRouteLane11.toString()}${playerTrackX4.toString()}${oppositeTrackX4.toString()}const PERM2_KEEP_OUT_MIN4=${PERM2_KEEP_OUT_MIN4},PERM2_KEEP_OUT_MAX4=${PERM2_KEEP_OUT_MAX4};${perm2LaneClear4.toString()}${physicalPlayerMainX1213.toString()}const mainTrackXForLane4=${mainTrackXForLane4.toString()};${mainTrackYawForLane4.toString()}${playerTrackYaw4.toString()}${terrainHeight.toString()}
 ${routeZone4.toString()}${stationMetaFor4.toString()}const baseTree4=${baseTree4.toString()};const tree3D=${tree3D.toString()};${bush3D.toString()}${roadsideHouse4.toString()}${buildingFoot040.toString()}${townBuilding4.toString()}${stationGreenery032.toString()}${stationTrackCount4.toString()}${stationYardLength4.toString()}${stationYardHalf4.toString()}${stationOffsets4.toString()}${stationOffsetsFor4.toString()}${drawStationYardTrack4.toString()}${drawTurnoutDetails4.toString()}${platformLayout041.toString()}${stationPlatformPeople032.toString()}${clearanceRails034.toString()}${clearanceRanges034.toString()}${clearancePlace034.toString()}${clearanceAxis034.toString()}const paxSlabCache061=new Map();${makePaxSlab061.toString()}${playerBerth150.toString()}${paxDeckY150.toString()}${paxDeckX150.toString()}${clearancePlatformPlan061.toString()}${makeHaltSlabs061.toString()}${paxSlabs061.toString()}${platformDeck145.toString()}${drawPaxSlabs061.toString()}${permForecourt144.toString()}${stationBuilding4.toString()}${stationPortal4.toString()}${drawStationWire4.toString()}
-${permCityLot071.toString()}${cityGroundQuad071.toString()}${cityGround071.toString()}${cityRibbon071.toString()}${permCityBuilding071.toString()}${drawPermCity071.toString()}${drawMeadowClusters071.toString()}${drawForestDrifts071.toString()}${footbridge11.toString()};const stationFloodlights11=${stationFloodlights11.toString()};${stationExtras11.toString()}${car11.toString()}${crossingGround122.toString()}${crossingFlatPoint122.toString()}${crossingProfile122.toString()}${crossingDeckY122.toString()}${crossingRoadPoint122.toString()}${crossingRibbon122.toString()}${nearCrossingRoad122.toString()}const crossings11=${JSON.stringify(crossings11)};${crossing11.toString()}${drawWaysideDetails152.toString()}const baseBuildEnvironment10=${baseBuildEnvironment10.toString()};const buildEnvironment3D=${buildEnvironment3D.toString()};
+${permCityLot071.toString()}${cityGroundQuad071.toString()}${cityGround071.toString()}${cityRibbon071.toString()}${permCityBuilding071.toString()}${drawPermCity071.toString()}${drawEastTown206.toString()}${drawMeadowClusters071.toString()}${drawForestDrifts071.toString()}${footbridge11.toString()};const stationFloodlights11=${stationFloodlights11.toString()};${stationExtras11.toString()}${car11.toString()}${crossingGround122.toString()}${crossingFlatPoint122.toString()}${crossingProfile122.toString()}${crossingDeckY122.toString()}${crossingRoadPoint122.toString()}${crossingRibbon122.toString()}${nearCrossingRoad122.toString()}const crossings11=${JSON.stringify(crossings11)};${crossing11.toString()}${drawWaysideDetails152.toString()}const baseBuildEnvironment10=${baseBuildEnvironment10.toString()};const buildEnvironment3D=${buildEnvironment3D.toString()};
 onmessage=function(e){const q=e.data;S=q.state;buildEnvironment3D(q.front,q.dir);
-const bins=sceneryTilePlan147(environment3D),parts=indexScenery159(packScenery4(environment3D,bins),${sceneryBatchVertices4}).map(planarScenery202);
+const bins=sceneryTilePlan147(environment3D),parts=indexSceneryTiled206(environment3D,bins,${sceneryBatchVertices4});
 postMessage({parts,tiles:bins.tiles.map(({first,count,b})=>({first,count,b})),cell:envCell,season:envSeason,dir:envDirection,target:envTarget,quality:S.quality,platforms:environment3D.platforms334||[]},parts.flatMap(p=>[p.vertex.buffer,p.indices.buffer]))};`}
 
 function startSceneryWorker4(){
@@ -9233,7 +9354,7 @@ const yardMajor045=st=>!!st&&!st.op&&stationTrackCount4(st.id)>=6;
 /* Reserve two through roads; favor useful near-side berths first, without making parked
    display stock out of nonphysical portals or channels used by the active player train. */
 function yardCountTarget076(st,cold){
- const tracks=stationTrackCount4(st.id),pick=yardRand158(shiftTrafficSeed158(),st.id*131+21);
+ const tracks=st.id===68?Math.max(10,stationTrackCount4(st.id)):stationTrackCount4(st.id),pick=yardRand158(shiftTrafficSeed158(),st.id*131+21);
  const limit=tracks>=14?(S.quality==='low'?2:3):tracks>=10&&S.quality!=='low'?2:1;
  if(cold&&st.id===0)return Math.min(limit,pick<.30?1:pick<.77?2:3);
  // A major reverse-route origin should not roll an empty visible yard.
