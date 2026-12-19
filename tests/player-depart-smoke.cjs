@@ -8,7 +8,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  await p.route('https://telegram.org/js/telegram-web-app.js*',r=>r.abort());
  await p.goto(process.env.PERM_URL||'http://127.0.0.1:8502/');
  await p.locator('#menuNew').tap();await p.locator('#beginNewGame4').tap();const regular=process.argv.includes('--regular');await p.locator('#cargoSelect').selectOption(regular?String(await p.evaluate(()=>passengerCargoId033)):'local044');await p.locator('#destSelect').selectOption('24');await p.locator('#acceptBtn').tap();
- await p.waitForFunction(()=>ac?.state==='running');
+ await p.waitForFunction(()=>ac?.state==='running'&&(typeof prepShift144==='undefined'||!prepShift144),undefined,{timeout:35000});
  const data=await p.evaluate(async regular=>{
   S.mode='running';S.audio=false;S.music=false;S.ambientSound=true;S.paused=false;
   stopRecordedShot4('stationPA');stopRecordedShot4('radio034');speech034.busy=false;speech034.epoch++;speech034.paNext=ac.currentTime+200;
