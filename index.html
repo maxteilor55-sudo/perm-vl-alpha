@@ -459,7 +459,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-2.0.8';
+const PERM_VL_ALPHA_BUILD='beta-3.0.0';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -4359,7 +4359,7 @@ function aiFullTrainStep205(b,nextSpeed,dt){
 function updateTraffic(dt){if(!S.job)return;const key=`${S.job.from}:${S.job.to}:${S.completed}`;if(traffic4.key!==key)resetTraffic4();if((S.visualTime||0)>=(traffic4.nextPassing204||0)){traffic4.nextPassing204=(S.visualTime||0)+.35;offerIncomingPassing204()}refreshInterlocks4();const f=playerFront4();for(const b of traffic4.bots){if(b.done)continue;const correctBase=baseLaneForDir4(b.dir);if(!botRailInvariant4(b)){if(!botMayRelocate036(b)){b.speed=0;b.routeState='signal_wait';continue}const dep=stops[b.departStation]||stops[b.from];if(dep&&!dep.op){const snapLane=stationSpawnLane125(dep,b.dir,b.id+traffic4.incidents+3),snapZ=safeStationBotPosition125(dep,b.dir,b.id+traffic4.incidents+5,b.count,b.loco);b.departLane=snapLane;b.routeLane=snapLane;b.speed=0;b.wait=Math.max(b.wait||0,18);b.routeState='parked';if(Number.isFinite(snapZ)){const oldZ=b.z;b.z=snapZ;if(trafficPortalAllowed037(b)){traffic4.incidents++;continue}b.z=oldZ}}b.done=true;traffic4.incidents++;continue;}if((b.dir>0&&correctBase!==PLAYER_LANE4)||(b.dir<0&&correctBase!==OPPOSITE_LANE4)){b.done=true;traffic4.incidents++;continue}if(b.routeMode==='siding'){const expected=stationSideLane4(b.dir,b.id,b.routeStation);if((b.dir>0&&expected>=PLAYER_LANE4)||(b.dir<0&&expected<=OPPOSITE_LANE4)){b.routeMode='main';b.routeLane=correctBase;traffic4.incidents++}}
   if(yardDepartureHold045(b))continue;
   if(b.servicePlan040){if(trafficDistance037(b,f)>AI_VIEW4+TRAFFIC_DESPAWN_PAD037){b.done=true;continue}if(holdCommuter040(b))continue;}
-  if(b.wait>0){const stopping=passengerJob033(b)&&b.delivered;b.routeState=stopping?'passenger_stop':'parked';b.wait=Math.max(0,b.wait-dt);if(b.wait<=0){b.routeState='departing';if(b.finishedPassengerLine033)b.done=true;b.delivered=false}continue}
+  if(b.wait>0){const stopping=passengerJob033(b)&&b.delivered;b.routeState=stopping?'passenger_stop':'parked';b.wait=Math.max(0,b.wait-dt);if(b.wait<=0){b.routeState='departing';if(b.finishedPassengerLine033)b.done=true;if(b.delivered&&!b.servicePlan040&&!b.done)b.stationDeparture300={stationId:b.from,z:b.z};b.delivered=false}continue}
   const target=stops[b.to].km*WORLD_PER_KM*(S.job?.dir||1),remaining=(target-b.z)*b.dir,distToStation=Math.abs(target-b.z);let desired=(passengerJob033(b)?24:b.dir>0?18.8:16.4)+(b.id%4)*.75;
   if(b.routeMode==='siding'&&distToStation<stationYardLength4(b.to)+30)desired=Math.min(desired,8.2);
   if(remaining>=0&&distToStation<130)desired=Math.min(desired,Math.sqrt(Math.max(0,distToStation-5)*1.12));
@@ -4369,7 +4369,11 @@ function updateTraffic(dt){if(!S.job)return;const key=`${S.job.from}:${S.job.to}
   desired=aiFullTrainLimit205(b,desired);
   b.speed+=clamp(desired-b.speed,-.78*dt,.62*dt);b.speed=aiFullTrainStep205(b,Math.max(0,b.speed),dt);
   b.z+=b.speed*dt*b.dir;if(b.servicePlan040)commuterMovement040(b);
-  if(remaining>=-1&&distToStation<=6.5&&b.speed<.68){const arrivalLane=b.arriveStation===b.to?b.arriveLane:baseLaneForDir4(b.dir),previousStation=b.departStation,previousLane=b.departLane;if(b.servicePlan040){arriveCommuter040(b,arrivalLane,previousStation,previousLane);traffic4.completed++;continue}b.speed=0;b.wait=b.dwellTarget||16+(b.id%6)*3;b.routeState=passengerJob033(b)?'passenger_stop':'loading';b.delivered=true;traffic4.completed++;const future=stopNames4(b.z+b.dir*10,b.dir);b.from=b.to;b.to=future.to;if(b.to===b.from){if(passengerJob033(b))b.finishedPassengerLine033=true;else b.done=true}else{configureBotRoute4(b);b.departLane=arrivalLane;
+  else if(b.stationDeparture300&&b.speed>.30&&(b.z-b.stationDeparture300.z)*b.dir>3){
+   if(typeof recordStationMovement300==='function')recordStationMovement300(b,'departure',b.stationDeparture300.stationId);
+   b.stationDeparture300=null
+  }
+  if(remaining>=-1&&distToStation<=6.5&&b.speed<.68){const arrivalLane=b.arriveStation===b.to?b.arriveLane:baseLaneForDir4(b.dir),previousStation=b.departStation,previousLane=b.departLane;if(b.servicePlan040){arriveCommuter040(b,arrivalLane,previousStation,previousLane);traffic4.completed++;continue}b.speed=0;if(typeof recordStationMovement300==='function')recordStationMovement300(b,'arrival',b.to);b.wait=b.dwellTarget||16+(b.id%6)*3;b.routeState=passengerJob033(b)?'passenger_stop':'loading';b.delivered=true;traffic4.completed++;const future=stopNames4(b.z+b.dir*10,b.dir);b.from=b.to;b.to=future.to;if(b.to===b.from){if(passengerJob033(b))b.finishedPassengerLine033=true;else b.done=true}else{configureBotRoute4(b);b.departLane=arrivalLane;
    b.previousStation036=previousStation;b.previousLane036=previousLane;
    b.routeMode=(b.departLane!==baseLaneForDir4(b.dir)||b.arriveLane!==baseLaneForDir4(b.dir))?'siding':'main';
   }if(passengerJob033(b))b.routeState='passenger_stop'}
@@ -5516,13 +5520,98 @@ function selectAmbientPeople062(platforms,total,radius,front,x,doors){
  return out;
 }
 
-function platformPose334(platform,i,t){
- const p=platform.population[i],seed=p.seed,move=platformMotion062(p,t);
+// Station life is view-only. A platform walker stays inside a real free
+// segment of the streamed deck, and never modifies a boarding transaction.
+const platformPocket300=new WeakMap();
+function platformWalkBounds300(platform,i){
+ let pockets=platformPocket300.get(platform);
+ if(!pockets)platformPocket300.set(platform,pockets=[]);
+ if(i in pockets)return pockets[i];
+ const p=platform.population[i],edge=platform.length*.5-1.10;
+ let lo=-edge,hi=edge;
+ for(const [a,b] of platform.blocked||[]){
+  if(p.along>=a-.65&&p.along<=b+.65)return pockets[i]=null;
+  if(b<p.along)lo=Math.max(lo,b+.65);
+  if(a>p.along)hi=Math.min(hi,a-.65);
+ }
+ for(let j=0;j<platform.population.length;j++){
+  if(j===i)continue;
+  const other=platform.population[j],gap=(other.half||0)+.56;
+  if(other.along<p.along)lo=Math.max(lo,other.along+gap);
+  if(other.along>p.along)hi=Math.min(hi,other.along-gap);
+ }
+ return pockets[i]={back:Math.max(0,Math.min(7,p.along-lo)),forward:Math.max(0,Math.min(7,hi-p.along))};
+}
+const platformActorSlots300=new WeakMap();
+function platformActors300(platform){
+ const known=platformActorSlots300.get(platform);if(known)return known;
+ let event=-1,idle=-1,best=1.6;
+ if(platform.population.length>=2)for(let i=0;i<platform.population.length;i++){
+  if(platform.population[i].walker)continue;
+  const room=platformWalkBounds300(platform,i),span=room?Math.max(room.back,room.forward):0;
+  if(span>best){best=span;event=i;}
+ }
+ if(!platform.population.some(q=>q.walker))for(let i=0;i<platform.population.length;i++){
+  if(i===event||platform.population[i].walker)continue;
+  const room=platformWalkBounds300(platform,i);
+  if(room&&Math.max(room.back,room.forward)>=1.6){idle=i;break;}
+ }
+ const result={event,idle};platformActorSlots300.set(platform,result);return result
+}
+function platformNearEvents300(platforms,front,t,dir,doors){
+ const emu=traffic4.commuterEvents040,ordinary=traffic4.stationMovements300;
+ let i=(emu?.length||0)-1,j=(ordinary?.length||0)-1;
+ if(i<0&&j<0)return null;
+ const chosen=new Map(),claimed=new Set();
+ // Walk the two event rings backward together, without cloning either ring.
+ // Freight events can cue the dispatcher but do not move passenger groups.
+ for(let n=0;n<24&&(i>=0||j>=0);n++){
+  const first=i>=0&&(j<0||emu[i].eventVisualTime>=ordinary[j].eventVisualTime),
+   e=first?emu[i--]:ordinary[j--],age=t-e.eventVisualTime,st=stops[e.stationId];
+  if(age>24)break;
+  if(!first&&!e.passenger)continue;
+  if(age<0||age>24||!st||claimed.has(st.id)||!['arrival','departure'].includes(e.kind))continue;
+  const center=st.km*WORLD_PER_KM*dir;
+  if(Math.abs(center-front)>340||doors.some(d=>d.slab.stationId===st.id))continue;
+  const lane=Number.isFinite(e.lane)?e.lane:e.trackLane,bz=Number.isFinite(e.z)?e.z:center;
+  let best=null,score=Infinity;
+  for(const p of platforms){
+   if(p.stationId!==st.id||Math.abs(bz-p.z)>p.length*.5+7||platformActors300(p).event<0)continue;
+   const distance=Number.isFinite(lane)?Math.abs(paxDeckX150(p,bz)-trackX(bz)-lane):Math.abs(p.x-playerTrackX4(front));
+   const score0=(Number.isFinite(lane)?Math.abs(distance-3.1):distance)+Math.abs(bz-p.z)*.015;
+   if(score0<score){score=score0;best=p}
+  }
+  if(best){chosen.set(best,e);claimed.add(st.id);}
+ }
+ return chosen.size?chosen:null
+}
+function platformFlow300(platform,i,t,event,boarding){
+ const p=platform.population[i],ordinary=()=>platformMotion062(p,t);
+ if(p.walker||boarding)return ordinary();
+ const slots=platformActors300(platform),actor=event?i===slots.event:i===slots.idle;
+ if(!actor)return ordinary();
+ const room=platformWalkBounds300(platform,i);
+ if(!room)return ordinary();
+ const prefer=event?.kind==='departure'?-Math.sign(p.along||1):Math.sign(p.along||1),
+  sign=(prefer<0?room.back:room.forward)>=2?prefer:room.forward>=room.back?1:-1,
+  span=sign<0?room.back:room.forward;
+ if(span<1.6)return ordinary();
+ const age=event?t-event.eventVisualTime:((t+rnd(p.seed+241)*34)%34+34)%34;
+ const out=event?7:9,back=event?10:9,hold=event?4:8;
+ if(age<0||age>out+hold+back)return ordinary();
+ const v=age<out?clamp(age/out,0,1):age<out+hold?1:clamp(1-(age-out-hold)/back,0,1),
+  smooth=v*v*(3-2*v),returning=age>=out+hold;
+ return {along:p.along+sign*span*smooth,yaw:(sign>0)!==returning?0:Math.PI,
+  moving:age<out||returning?Math.max(.05,Math.sin(v*Math.PI))*.72:0};
+}
+
+function platformPose334(platform,i,t,event=null,boarding=false){
+ const p=platform.population[i],seed=p.seed,move=platformFlow300(platform,i,t,event,boarding);
  return {height:.82+rnd(seed+17)*.22,lateral:p.lateral,along:move.along,yaw:move.yaw,
   walker:move.moving>0.02,moving:move.moving,seed,side:p.side,role:p.role,phase:t*(4.4+rnd(seed+47)) + rnd(seed+23)*6.28};
 }
-function drawPlatformFigure334(mesh,platform,i,t,distant=false){
- const a=platformPose334(platform,i,t),h=a.height;
+function drawPlatformFigure334(mesh,platform,i,t,distant=false,event=null,boarding=false){
+ const a=platformPose334(platform,i,t,event,boarding),h=a.height;
  const z=platform.z-a.lateral*platform.sn+a.along*platform.cs,
        x=paxDeckX150(platform,z)+a.lateral*platform.cs+a.along*platform.sn,
        y=paxDeckY150(platform,z)+platform.slabTop;
@@ -5562,8 +5651,20 @@ function drawPlatformPeople334(front,dir){
   platformFigureSet334=platforms;platformFigureFrame334=key;
   const mesh=platformFigureMesh334.clear(),t=tick/(low?12:15);
   const x=playerTrackX4(front);
-  const selected=selectAmbientPeople062(platforms,total,radius,front,x,activeAmbientDoors062(front));
-  for(const {p,i,z} of selected)drawPlatformFigure334(mesh,p,i,t,Math.abs(z-front)>(low?85:125));
+  const doors=activeAmbientDoors062(front),events=platformNearEvents300(platforms,front,t,dir,doors),
+   selected=selectAmbientPeople062(platforms,total,radius,front,x,doors);
+  // One moving person for the real arrival/departure may take the place of
+  // a far actor, never increasing the batch or duplicating the same passenger.
+  if(events&&selected.length)for(const p of events.keys()){
+   const i=platformActors300(p).event,z=p.z+p.population[i].along*p.cs;
+   if(Math.abs(z-front)>radius||selected.some(e=>e.p===p&&e.i===i))continue;
+   if(selected.length<total)selected.push({p,i,z});
+   else{
+    const j=selected.findLastIndex(e=>e.p!==p&&selected.filter(f=>f.p.stationId===e.p.stationId).length>1);
+    if(j>=0)selected[j]={p,i,z};
+   }
+  }
+  for(const {p,i,z} of selected)drawPlatformFigure334(mesh,p,i,t,Math.abs(z-front)>(low?85:125),events?.get(p),doors.length&&doors[0].slab.stationId===p.stationId);
   if(selected.length)upload3D(platformFigureBuffer334,mesh);
  }
  if(platformFigureMesh334?.count){
@@ -6519,6 +6620,19 @@ function nearestPA034(){
  for(const st of stops){const d=Math.abs(S.pos-st.km);if(st.op)continue;if(d<dist){best=st;dist=d}}
  return best;
 }
+function nearestMovementPA300(){
+ const named=nearestPA034(),ring=traffic4?.stationMovements300||[];
+ let chosen=named,best=named?Math.abs(S.pos-named.km):5.0001;
+ const t=S.visualTime||0;
+ for(let i=ring.length-1;i>=0;i--){
+  const e=ring[i],age=t-e.eventVisualTime,st=stops[e.stationId];
+  if(age>18)break;
+  if(!e.passenger||e.b.done||age<0||!st?.op)continue;
+  const d=Math.abs(S.pos-st.km);
+  if(d<best&&d<.60){chosen=st;best=d}
+ }
+ return chosen;
+}
 let railCaptionTimer034=0;
 // Fixed fictional cast; the pilot uses a single timbre throughout the campaign.
 const stationRadioCast104=['elena','denis','anna','dmitri'];
@@ -6529,7 +6643,7 @@ function radioCast104(event,sig,variant){
  const voice=dispatcher?stationVoiceById104.get(st?.id)||'dmitri':'denis';
  return {file:'radio-'+event+'-'+voice+'-'+(variant%2+1),stationId:st?.id,dispatcher};
 }
-function railRadioCaption034(file,duration,stationId){
+function railRadioCaption034(file,duration,stationId,movement300=null){
  if(typeof document==='undefined')return;
  const caption=document.getElementById('railRadio034');if(!caption)return;
  if(!file&&caption.dataset.voice==='pa')return;
@@ -6549,10 +6663,13 @@ function railRadioCaption034(file,duration,stationId){
  const isDispatcher=event==='red'||event==='hold'||event==='route';
  caption.dataset.radioRole=isDispatcher?'dispatcher':event.startsWith('bot')?'line':'driver';
  const tag=document.createElement('b');tag.textContent=event.startsWith('bot')?'НА ЛИНИИ · ':isDispatcher?'ДСП'+(stops[stationId]?' '+stops[stationId].name:'')+' · ':'МАШИНИСТ · ';
- caption.append(tag,text);caption.hidden=false;
+ const stationRoute=event==='route'&&movement300?.kind==='route';
+ const label=stationRoute?'Маршрут закреплён за поездом №'+movement300.serviceNo+
+  (movement300.trackNo?' · путь '+movement300.trackNo:'')+'. Следуйте по сигналам.':text;
+ caption.append(tag,label);caption.hidden=false;
  railCaptionTimer034=setTimeout(()=>{caption.hidden=true},Math.max(1800,Math.min(9500,duration*1000)));
 }
-function queueSpeech034(kind,file,valid,volume,onPlayed,fallback,stationId){
+function queueSpeech034(kind,file,valid,volume,onPlayed,fallback,stationId,movement300=null){
  if(speech034.busy||recordedShots4.stationPA||recordedShots4.radio034||kind==='stationPA'&&(recordedShots4.onboard067||onboard067.door&&onboard067.door.expires>ac.currentTime))return false;
  const epoch=++speech034.epoch;speech034.busy=true;
  loadStationPA032(file).then(buffer=>buffer||(!fallback||epoch!==speech034.epoch||isFrozen()||!valid()?null:loadStationPA032(fallback))).then(buffer=>{
@@ -6560,7 +6677,7 @@ function queueSpeech034(kind,file,valid,volume,onPlayed,fallback,stationId){
   speech034.busy=false;
   if(!buffer||speech034.job!==S.job||isFrozen()||!valid())return;
   if(kind==='radio034')preemptOnboardForRadio067();
-  if(playRecorded4(kind,volume(),1,buffer)){if(kind==='radio034')railRadioCaption034(file,buffer.duration,stationId);onPlayed?.()}
+  if(playRecorded4(kind,volume(),1,buffer)){if(kind==='radio034')railRadioCaption034(file,buffer.duration,stationId,movement300);onPlayed?.()}
  });
  return true;
 }
@@ -6577,8 +6694,60 @@ function stationPAEligible035(near){
    S.mode==='depot'&&S.speed<=.15&&Math.abs(S.pos-near.km)<=.55);
 }
 
-// Nearby trains produce sound only when they really cross a station boundary.
-function makeBotAudio101(job){return {job,at:0,hornAt:0,radioAt:0,events:[],previous:new WeakMap(),heard:new WeakMap(),meeting:new WeakMap()}}
+// The station lifecycle records actual stops and first outbound motion. The
+// asynchronous audio observer reads the short ring without touching traffic.
+let stationMovementSerial300=0;
+const stationMotionSeen300=new WeakMap();
+function recordStationMovement300(bot,kind,stationId){
+ const st=stops[stationId],dir=S.job?.dir||1;
+ if(!st||!bot||bot.done||(kind!=='arrival'&&kind!=='departure')||!Number.isFinite(bot.z)||!Number.isFinite(bot.speed))return null;
+ const center=st.km*WORLD_PER_KM*dir,maxDistance=st.op?62:stationYardLength4(st.id)+40;
+ if(Math.abs(bot.z-center)>maxDistance||(kind==='departure'?bot.speed<.26:bot.speed>.68))return null;
+ const key=kind+':'+stationId,seen=stationMotionSeen300.get(bot);
+ if(seen?.traffic===traffic4&&seen.key===key)return null;
+ stationMotionSeen300.set(bot,{traffic:traffic4,key});
+ const assigned=kind==='arrival'?bot.arriveLane:bot.departLane;
+ const lane=Number.isFinite(assigned)?assigned:laneAt4(bot,center);
+ const event=Object.freeze({serial:++stationMovementSerial300,kind,stationId,lane,b:bot,
+  passenger:passengerJob033(bot),serviceNo:String(bot.serviceNo??bot.id),
+  serviceOrigin:bot.serviceOrigin??bot.origin300??bot.from,serviceDestination:bot.serviceDestination??bot.destination300??bot.to,
+  eventVisualTime:S.visualTime||0});
+ const ring=traffic4.stationMovements300??(traffic4.stationMovements300=[]);
+ ring.push(event);if(ring.length>32)ring.shift();
+ return event;
+}
+function makeBotAudio101(job){return {job,world:null,at:0,hornAt:0,radioAt:0,events:[],soundSerial:0,previous:new WeakMap(),heard:new WeakMap(),meeting:new WeakMap(),hornByTrain:new WeakMap()}}
+function nearStationMovement300(st,age=20){
+ if(!st)return null;
+ const t=S.visualTime||0,ring=traffic4.stationMovements300||[];
+ for(let i=ring.length-1;i>=0;i--){
+  const e=ring[i],elapsed=t-e.eventVisualTime;
+  if(elapsed>age)break;
+  if(elapsed>=0&&e.stationId===st.id&&e.passenger&&!e.b.done)return e;
+ }
+ return null;
+}
+function botPlatformHorn300(q,f,t){
+ const elapsed=S.visualTime||0,ring=traffic4.stationMovements300||[];
+ // Catch a nearby actual departure once. An exhausted cooldown is not a
+ // reason to queue a horn after the train has long left the platform.
+ for(const e of ring){
+  if(e.serial<=q.soundSerial)continue;
+  q.soundSerial=e.serial;
+  const b=e.b,age=elapsed-e.eventVisualTime;
+  if(e.kind!=='departure'||!S.ambientSound||b.done||b.speed<.26||age<0||age>3||Math.abs(b.z-f)>550||
+     t<q.hornAt||t<(q.hornByTrain.get(b)||0)||closeMeetStationHorn149(b,f,playerRange4(),playerWorldDir4()))continue;
+  if(shortTrainSalute101('botHorn101',b.loco,.52,b)){q.hornAt=t+7;q.hornByTrain.set(b,t+18)}
+ }
+}
+function protectedStationRoute300(b){
+ const id=b.departStation,st=stops[id],side=b.dir;
+ if(!st||st.op||!(side===-1||side===1)||routeInterlockOwner4(id,side)!==b.id||b.done||b.wait>0)return null;
+ const tc=throatCenter4(st,side),ahead=(tc-b.z)*side;
+ if(ahead<0||ahead>=220)return null;
+ return {kind:'route',id,side,trackNo:Number.isFinite(b.departLane)?routeTrackNumber11(st,b.departLane):0,
+  serviceNo:String(b.serviceNo??b.id)};
+}
 let botSignalAudio101=makeBotAudio101(null);
 function shortTrainSalute101(key,loco,volume,bot=null){
  const vl=loco==='ВЛ11'||loco==='ВЛ10'?recordedBuffers4.vlHorn:null,buf=vl||recordedBuffers4.horn;
@@ -6625,27 +6794,32 @@ function botStationBoundary101(b,snap){
 }
 function botStationAudio101(active){
  let q=botSignalAudio101;
- if(q.job!==S.job)q=botSignalAudio101=makeBotAudio101(S.job);
+ if(q.job!==S.job||q.world!==traffic4){q=botSignalAudio101=makeBotAudio101(S.job);q.world=traffic4;}
  if(!S.job||S.mode!=='running'||!active||!S.audio){
   if(q.at){q.at=0;q.events.length=0;q.previous=new WeakMap()}
+  q.soundSerial=traffic4.stationMovements300?.at(-1)?.serial??q.soundSerial;
   stopRecordedShot4('botHorn101');stopRecordedShot4('meetHorn101');stopRecordedShot4('meetTail101');return
  }
  const t=ac.currentTime;if(t<q.at)return;q.at=t+.14;
  q.events=q.events.filter(e=>t-e.t<13&&!e.b.done);
  const f=playerFront4(),p=playerRange4(),direction=playerWorldDir4();
+ botPlatformHorn300(q,f,t);
  for(const b of traffic4.bots){
   if(b.done||!Number.isFinite(b.z))continue;
-  const snap=q.previous.get(b);q.previous.set(b,{z:b.z,entry:b.arriveStation,exit:b.departStation,playerDirection:direction,meetDelta:(b.z-(direction===1?f:p[0]))*direction,tailDelta:(b.z-(direction===1?p[0]:p[1]))*direction});
+  const snap=q.previous.get(b),near=Math.abs(b.z-f)<980,route=near&&protectedStationRoute300(b);
+  q.previous.set(b,{z:b.z,entry:b.arriveStation,exit:b.departStation,route:route?.id??null,playerDirection:direction,meetDelta:(b.z-(direction===1?f:p[0]))*direction,tailDelta:(b.z-(direction===1?p[0]:p[1]))*direction});
   if(S.ambientSound)botMeetAudio101(q,b,f,t,snap);
 
-  if(Math.abs(b.z-f)>980)continue;
+  if(!near)continue;
+  if(route&&snap&&snap.route!==route.id&&Math.abs(b.z-snap.z)<=32)
+   q.events.push({...route,b,t,radio:false,pa:true});
   const event=botStationBoundary101(b,snap);if(!event)continue;
   const key=event.kind+':'+event.id, seen=q.heard.get(b)||new Set();if(seen.has(key))continue;
   seen.add(key);q.heard.set(b,seen);
   q.events.push({...event,b,t,radio:false,pa:false});
-  if(S.ambientSound&&t>=q.hornAt&&!closeMeetStationHorn149(b,f,p,direction)){const vol=.55,
+  if(S.ambientSound&&t>=q.hornAt&&t>=(q.hornByTrain.get(b)||0)&&!closeMeetStationHorn149(b,f,p,direction)){const vol=.55,
     vl=b.loco==='ВЛ11'||b.loco==='ВЛ10'?recordedBuffers4.vlHorn:null,buf=vl||recordedBuffers4.horn;
-   if(buf&&trainHorn155('botHorn101',b,vol,buf))q.hornAt=t+7;
+   if(buf&&trainHorn155('botHorn101',b,vol,buf)){q.hornAt=t+7;q.hornByTrain.set(b,t+18)}
   }
  }
 }
@@ -6706,6 +6880,8 @@ async function composePaxVoice041(event,variant){
 function paxAnnouncementCandidates041(near){
  const job=S.job, here=near?.id,q=paxPA041,candidates=[];
  if(!near||!job)return candidates;
+ const world=nearStationMovement300(near,18);
+ if(world)candidates.push({...world,key:'station:'+world.serial});
  if(passengerJob033(job)){
   const data={serviceNo:paxPlayerService041(job),serviceOrigin:job.from,serviceDestination:job.to};
   if(here===job.from){
@@ -6723,12 +6899,14 @@ function paxAnnouncementCandidates041(near){
    candidates.push({...e,key:'b:'+e.serial});
  }
  // Prefer the player's train; avoid repeated or stale chatter.
- return candidates.filter(e=>!q.served.has(e.key));
+ return candidates.filter(e=>!q.served.has(e.key)).sort((a,b)=>Number(!!a.b)-Number(!!b.b));
 }
 function playPaxAnnouncement041(near){
  const q=paxPA041,t=ac.currentTime;
  if(q.job!==S.job){q.job=S.job;q.served.clear();q.retryAt=0;q.availableAt=t+1.6}
  if(t<q.availableAt||t<q.retryAt||speech034.busy||recordedShots4.stationPA||recordedShots4.radio034)return false;
+ // Keep the original natural PA clips; only the station event adapter is
+ // consumed below. Do not turn the modular voice back on for older services.
  const e=paxAnnouncementCandidates041(near)[0];if(!e)return false;
  const mark=++speech034.epoch,job=S.job;
  speech034.busy=true;q.retryAt=t+3;
@@ -6861,11 +7039,18 @@ function onboardUpdate067(active){
   else {q.heard.add(e.id);q.nextAt=ac.currentTime+buffer.duration+4.5}
  });
 }
+function showStationMovementCaption300(e,st){
+ const c=$('railRadio034');if(!c)return;
+ clearTimeout(railCaptionTimer034);c.replaceChildren();c.dataset.voice='pa';delete c.dataset.radioRole;
+ const title=document.createElement('b');title.textContent='ВОКЗАЛ '+st.name+' · ';
+ c.append(title,(e.kind==='arrival'?'Прибыл':'Отправляется')+' поезд №'+e.serviceNo);
+ c.hidden=false;railCaptionTimer034=setTimeout(()=>{if(c.dataset.voice==='pa')c.hidden=true},7200);
+}
 function stationPAUpdate032(active){
  const q=speech034;
  if(typeof traffic4!=='undefined'&&typeof playerFront4==='function')botStationAudio101(active);
  if(q.job!==S.job)resetSpeech034();
- const near=active?nearestPA034():null;
+ const near=active?nearestMovementPA300():null;
  const departure=active?playerDepartureCandidate154():null,pa=active&&(stationPAEligible035(near)||!!departure),radio=active&&S.job&&S.audio;
  if(!pa){stopRecordedShot4('stationPA');if(typeof document!=='undefined'){const c=$('railRadio034');if(c?.dataset.voice==='pa'){c.hidden=true;c.dataset.voice='';}}}
  if(!radio){stopRecordedShot4('radio034');railRadioCaption034('');}
@@ -6905,12 +7090,16 @@ function stationPAUpdate032(active){
  }
  if(pa&&playerDepartureAnnouncement154(departure))return;
  if(radio&&S.mode==='running'&&t>=q.radioNext&&t>=botSignalAudio101.radioAt&&!q.busy&&!recordedShots4.stationPA&&!recordedShots4.radio034){
-  const e=botSignalAudio101.events.find(x=>!x.radio&&!x.b.done&&t-x.t<11);
+  const e=botSignalAudio101.events.find(x=>!x.radio&&!x.b.done&&t-x.t<11&&(x.kind!=='route'||protectedStationRoute300(x.b)?.id===x.id));
   if(e){
-   const variant=(q.radioVariant++%2)+1,file='radio-'+(e.kind==='entry'?'botarrive':'botdepart')+'-'+variant;
-   if(queueSpeech034('radio034',file,()=>S.audio&&!e.b.done&&Math.abs(e.b.z-playerFront4())<1150,()=>.29,()=>{
+   const variant=(q.radioVariant++%2)+1,route=e.kind==='route',
+    cast=route?radioCast104('route',{stationId:e.id},variant-1):null,
+    file=route?cast.file:'radio-'+(e.kind==='entry'?'botarrive':'botdepart')+'-'+variant;
+   const valid=()=>S.audio&&!e.b.done&&Math.abs(e.b.z-playerFront4())<1150&&
+    (route?protectedStationRoute300(e.b)?.id===e.id:ac.currentTime-e.t<13);
+   if(queueSpeech034('radio034',file,valid,()=>.29,()=>{
     e.radio=true;botSignalAudio101.radioAt=ac.currentTime+42;
-   })){botSignalAudio101.radioAt=t+2;return}
+   },route?'radio-route-'+variant:null,e.id,e)){botSignalAudio101.radioAt=t+2;return}
   }
  }
  // Keep the original natural-sounding station clips. The procedural numbered PA is disabled.
@@ -6918,6 +7107,17 @@ function stationPAUpdate032(active){
  // Revisit a station after leaving its audible area. A stopped arrival at
  // a different station needn't wait out the prior platform's full cooldown.
  if(active&&q.lastStation>=0&&Math.abs(S.pos-stops[q.lastStation].km)>5.1)q.lastStation=-1;
+ const world=nearStationMovement300(near,18);
+ if(pa&&world&&t>=q.paNext&&!q.busy&&!recordedShots4.stationPA&&!recordedShots4.radio034&&!q.seenStops.has('w:'+world.serial)){
+  const variant=(q.paVariant++%(world.kind==='arrival'?6:3))+1,
+   file=world.kind==='arrival'?'pa-commuter-'+variant:'pa-depart-'+variant;
+  const valid=()=>stationPAEligible035(near)&&nearestMovementPA300()?.id===world.stationId&&nearStationMovement300(near,18)?.serial===world.serial;
+  if(queueSpeech034('stationPA',file,valid,()=>stationPAVolume032(Math.abs(S.pos-near.km)),()=>{
+   q.seenStops.add('w:'+world.serial);if(q.seenStops.size>96)q.seenStops.delete(q.seenStops.values().next().value);
+   q.station=near.id;q.lastPaStart201=ac.currentTime;q.paNext=ac.currentTime+28;
+   showStationMovementCaption300(world,near)
+  })){q.paNext=t+3;return}
+ }
  const named=near&&q.lastStation!==near.id&&stationPAFiles034.has(near.id);
  const stoppedAtNewStation=named&&Math.abs(S.pos-near.km)<=.48&&S.speed<=.15;
  if(!pa||!near||t<(stoppedAtNewStation?Math.min(q.paNext,q.lastPaStart201==null?q.paNext:q.lastPaStart201+8):q.paNext)||q.busy||recordedShots4.stationPA||recordedShots4.radio034)return;
@@ -6927,7 +7127,7 @@ function stationPAUpdate032(active){
  if(named){file=stationPAFiles034.get(near.id);}
  else if(stopped){file='pa-commuter-'+((q.paVariant++%6)+1);}
  else if(dep){file='pa-depart-'+((q.paVariant++%3)+1);}
- else{file='pa-platform-'+((q.paVariant++%5)+1);}
+ else{return;}
  const id=near.id;
  if(queueSpeech034('stationPA',file,()=>stationPAEligible035(stops[id])&&nearestPA034()?.id===id&&(!stopped||(!stopped.done&&stopped.routeState==='passenger_stop'&&stopped.from===id))&&(!dep||(!dep.b.done&&!dep.pa&&ac.currentTime-dep.t<12)),()=>stationPAVolume032(Math.abs(S.pos-stops[id].km)),()=>{
   if(named)q.lastStation=id;
@@ -9116,7 +9316,7 @@ function emitCommuter040(bot,kind,slot){
  events.push(Object.freeze({serial:++commuterEventSerial040,kind,stationId:slot.id,serviceNo:bot.serviceNo,
   serviceOrigin:bot.serviceOrigin,serviceDestination:bot.serviceDestination,plannedDeparture:planned,
   actualTime:clock,lateMinutes:defined==null?0:Math.max(0,Math.round((visual-bot.serviceStart040-defined)*COMMUTER_CLOCK_SCALE040)),
-  eventVisualTime:visual,terminal:slot.id===bot.serviceDestination}));
+  eventVisualTime:visual,lane:kind==='departure'?bot.departLane:bot.arriveLane,terminal:slot.id===bot.serviceDestination}));
  if(events.length>COMMUTER_RING040)events.splice(0,events.length-COMMUTER_RING040);
 }
 function commuterRoads040(b){
@@ -9356,6 +9556,8 @@ function yardCountTarget076(st,cold){
  const tracks=st.id===68?Math.max(10,stationTrackCount4(st.id)):stationTrackCount4(st.id),pick=yardRand158(shiftTrafficSeed158(),st.id*131+21);
  const limit=tracks>=14?(S.quality==='low'?2:3):tracks>=10&&S.quality!=='low'?2:1;
  if(cold&&st.id===0)return Math.min(limit,pick<.30?1:pick<.77?2:3);
+ if(cold&&st.id!==68)return Math.min(limit,pick<.55?1:2);
+ if(tracks<6)return 1;
  // A major reverse-route origin should not roll an empty visible yard.
  // Existing berth checks can still veto a train; never use the player's road.
  if(cold&&st.id===stops.at(-1).id)return Math.min(limit,pick<.79?2:3);
@@ -9372,8 +9574,8 @@ function yardProtectPlayer076(b,st,y){
  // The staffed terminal can work while its player train is standing in the berth.
  // The existing departure permit still checks the entire route and takes the
  // shared throat lock. If the driver requests departure first, yield as before.
- if(y.cold&&S.job.from===st.id){
-  const observing=st.id===68&&S.mode==='running'&&dir===1&&!S.auto&&S.speed<=.15&&S.throttle===0;
+ if(y.cold){
+  const observing=S.mode==='running'&&S.speed<=.15&&S.throttle===0&&!S.auto;
   if(observing)return false;
   return (throatCenter4(st,dir)-tail)*dir> -90
  }
@@ -9383,12 +9585,14 @@ function yardProtectPlayer076(b,st,y){
  const ahead=(center-front)*dir;
  return ahead<=stationYardLength4(st.id)+235&&(throatCenter4(st,dir)-tail)*dir> -85
 }
-function yardMayStageOrigin076(){
- const j=S.job,st=stops[j?.from];
- if(!st||st.op||!yardMajor045(st)||!(S.mode==='coupling'||S.mode==='running'||S.mode==='turnaround'))return false;
- // Continue on a train still at the original platform, not during the journey.
- return Math.abs(S.pos-st.km)<.19&&S.speed<.24
+function coldStation300(){
+ if(!S.job||S.speed>=.24||!(S.mode==='coupling'||S.mode==='running'||S.mode==='turnaround'))return null;
+ const from=stops[S.job.from];
+ if(from&&Math.abs(S.pos-from.km)<.19)return from;
+ // A stationary Continue can open at a different station or at a halt.
+ return stops.find(st=>Math.abs(S.pos-st.km)<.18)||null
 }
+function yardMayStageOrigin076(){return !!coldStation300()}
 
 function yardStockCap045(){return S.quality==='low'?3:S.quality==='high'?6:5}
 function yardStockLive045(){return traffic4.bots.filter(b=>!b.done&&b.yardStock045?.phase!=='released'&&b.yardStock045)}
@@ -9396,7 +9600,9 @@ function yardSidingLanes045(st,dir){
  const main=st.id===0?(dir>0?PERM2_PLAYER_MAIN4:PERM2_OPPOSITE_MAIN4):baseLaneForDir4(dir),
    lanes=stationOffsetsFor4(st.id).filter(x=>dir>0?x<main-.2:x>main+.2);
  // Leave the inner passing road and main to through and player reception traffic.
- return lanes.length>=2?lanes.filter(x=>Math.abs(x-main)>(st.id===0?6.2:5.2)).sort((a,b)=>Math.abs(a-main)-Math.abs(b-main)):[];
+ const outer=lanes.filter(x=>Math.abs(x-main)>(st.id===0?6.2:5.2));
+ return (outer.length?outer:lanes).sort((a,b)=>Math.abs(a-main)-Math.abs(b-main));
+
 }
 function yardRailRange045(b,lane){
  const r=botRange4(b);
@@ -9421,7 +9627,7 @@ function yardRoadAvailable045(st,b,cold){
  if(b.dir>0){
   const center=st.km*WORLD_PER_KM*S.job.dir,half=stationYardLength4(st.id),options=stationPlayerLanes12(st)
    .filter(l=>Math.abs(b.departLane-l)>.2&&!routeBlockers14(st,l).length);
-  if(options.length<2||Math.abs(b.z-center)>half-32)return false;
+  if(options.length<(stationTrackCount4(st.id)>=6?2:1)||Math.abs(b.z-center)>half-32)return false;
  }
  return true;
 }
@@ -9432,7 +9638,7 @@ function makeYardStock045(st,dir,cold,slot){
  if(!target)return null;
  const seed=shiftTrafficSeed158(),key=st.id*257+slot*73+(dir>0?7:29),pick=i=>yardRand158(seed,key+i),
   id=++traffic4.serial,canEmu=traffic4.bots.filter(b=>!b.done&&b.emu==='ed4m').length<3,
-  plan=canEmu&&(cold&&st.id===68&&slot===0||pick(1)<(slot===0?.37:.16))?commuterPlan040(st.km,geo,st.id):null,
+  plan=canEmu&&(cold&&slot===0||pick(1)<(slot===0?.37:.16))?commuterPlan040(st.km,geo,st.id):null,
   express=!plan&&pick(2)<(stationTrackCount4(st.id)>=10?.23:.09),
   fleet=express?['ВЛ10','ВЛ11','ВЛ23','2ЭС6']:['ВЛ8','ВЛ10','ВЛ11','ВЛ23','2ЭС6','2ЭС10','2ТЭ116','2ТЭ10В'],
   b={id,z:center,dir,count:(plan||express?[4,6,8]:[4,4,6,8])[Math.floor(pick(3)*(plan||express?3:4))],
@@ -9457,7 +9663,7 @@ function makeYardStock045(st,dir,cold,slot){
    if(!yardRoadAvailable045(st,b,cold))continue;
    b.committedPath036=true;
    // Some departures are due before the player reaches the yard. Others wait alongside.
-   const cityStart=cold&&st.id===68,dwell=cityStart?9+slot*22+Math.floor(pick(65)*10):12+Math.floor(pick(65)*76),early=!cold&&pick(66)<.45;
+   const cityStart=cold,dwell=cityStart?8+slot*22+Math.floor(pick(65)*10):12+Math.floor(pick(65)*76),early=!cold&&pick(66)<.45;
    b.yardStock045={station:st.id,phase:'staged',cold,due:cityStart?now+dwell:early?now+8+Math.floor(pick(67)*43):null,readyAt,born:now,dwell};
    b.routeState='yard_parked';b.wait=60;traffic4.bots.push(b);return b;
   }
@@ -9465,7 +9671,7 @@ function makeYardStock045(st,dir,cold,slot){
  return null;
 }
 function stageYard045(st,cold=false){
- if(!S.job||!yardMajor045(st)||yardStockLive045().length>=yardStockCap045()||!yardWorldRoom076())return 0;
+ if(!S.job||!(cold?st&&!st.op&&stationTrackCount4(st.id)>=4:yardMajor045(st))||yardStockLive045().length>=yardStockCap045()||!yardWorldRoom076())return 0;
  const t=traffic4,seen=t.yardSeen045??(t.yardSeen045=new Set()),attempt=t.yardRetry076??(t.yardRetry076=new Map()),now=S.visualTime||0;
  if(seen.has(st.id)||(!cold&&now<(attempt.get(st.id)||0)))return 0;
  const center=st.km*WORLD_PER_KM*S.job.dir,half=stationYardLength4(st.id);
@@ -9512,6 +9718,7 @@ function yardDepartureHold045(b){
   b.wait=.25;b.speed=0;b.routeState='awaiting_slot';return true;
  }
  y.phase='released';b.wait=0;b.routeState='departing';
+ if(!b.servicePlan040)b.stationDeparture300={stationId:station.id,z:b.z};
  // Once a berth is unlocked, preserve the normal electric train event workflow.
  if(b.servicePlan040)b.readyVisual040=Math.min(b.readyVisual040,now);
  return false;
@@ -9524,46 +9731,75 @@ function yardDispatch045(b){
 }
 // Place only the first inbound service before gameplay is visible. Further
 // traffic continues to use the normal out-of-sight portals and service clock.
-function seedEastTerminalArrival208(st){
- const j=S.job;
- if(st.id!==68||j?.from!==68||j.dir!==-1)return null;
- const roster=traffic4.bots,existing=roster.find(b=>!b.done&&b.dir===-1&&b.serviceDestination===68),
-  portal=existing&&trafficDistance037(existing)>AI_VIEW4&&!existing.committedPath036;
- if(existing&&!portal){existing.terminalInbound208=true;return existing}
- if(!existing&&roster.filter(b=>!b.done&&isCommuterEmu040(b)).length>=3)return null;
- const center=st.km*WORLD_PER_KM*j.dir,id=existing?.id??++traffic4.serial;
- let chosen=null;
- // Only a freshly generated, off-screen duplicate may be replaced here.
- // Leave it intact unless the earlier approach passes every admission check.
- if(portal)existing.done=true;
- try{
-  for(const start of [1130,1260,1420,1580]){
-   const z=center+start,plan=commuterPlan040(z/WORLD_PER_KM*j.dir,1);
-   if(!plan||plan.destination!==68||plan.route[plan.upcoming]?.id!==68)break;
-   const b={id,z,dir:-1,count:4,loco:'ВЛ10',cargo:passengerCargoId033,speed:15,wait:0,done:false,delivered:false};
-   configureCommuter040(b,plan);
-   for(const lane of stationOffsetsFor4(68).filter(l=>l>OPPOSITE_LANE4+.1)){
-    b.arriveLane=lane;b.routeLane=lane;
-    if(!botRailInvariant4(b)||!botConsistOnPhysicalRail1212(b)||anyBotOverlap1211(b,35)||overlapPlayer1211(b,45))continue;
-    if(!commuterPathClear040(b,z,center))continue;
-    b.committedPath036=true;b.terminalInbound208=true;chosen=b;break
+function seedStationApproach300(st){
+ const j=S.job;if(!j||!st)return null;
+ const roster=traffic4.bots,center=st.km*WORLD_PER_KM*j.dir,signedEnd=stops.at(-1).km*WORLD_PER_KM*j.dir,limit=[Math.min(0,signedEnd),Math.max(0,signedEnd)];
+ const withPassengerRoom=()=>roster.filter(b=>!b.done&&isCommuterEmu040(b)).length<3;
+ const valid=(bot,z,end)=>{
+  const r=botRange4(bot);
+  return r[0]>=limit[0]+8&&r[1]<=limit[1]-8&&botRailInvariant4(bot)&&botConsistOnPhysicalRail1212(bot)&&
+   !anyBotOverlap1211(bot,34)&&!overlapPlayer1211(bot,40)&&commuterPathClear040(bot,z,end)
+ };
+ // Use the opposite running line first. A valid stopping service enters
+ // a real loop; never move an existing train that can already be seen.
+ for(const d of [-1,1]){
+  const geo=d*j.dir;
+  if((d<0?limit[1]-center:center-limit[0])<320)continue;
+  const existing=roster.find(b=>!b.done&&b.dir===d&&b.servicePlan040&&b.servicePlan040.slice(b.serviceIndex040).some(p=>p.id===st.id));
+  const portal=existing&&trafficDistance037(existing)>AI_VIEW4&&!existing.committedPath036;
+  if(existing&&!portal){existing.stationInbound300=st.id;if(st.id===68)existing.terminalInbound208=true;return existing}
+  if(st.op||!existing&&!withPassengerRoom())continue;
+  let chosen=null;const id=existing?.id??++traffic4.serial;
+  if(portal)existing.done=true;
+  try{
+   for(const distance of [970,745,555,1130,1290,1480,1650,430]){
+    const z=center-d*distance,plan=commuterPlan040(z/WORLD_PER_KM*j.dir,geo);
+    if(!plan||plan.route[plan.upcoming]?.id!==st.id)continue;
+    const b={id,z,dir:d,count:4,loco:'ВЛ10',cargo:passengerCargoId033,speed:14,wait:0,done:false,delivered:false};
+    configureCommuter040(b,plan);
+    const main=st.id===0?(d>0?PERM2_PLAYER_MAIN4:PERM2_OPPOSITE_MAIN4):baseLaneForDir4(d);
+    const roads=stationOffsetsFor4(st.id).filter(lane=>(lane-main)*d<-.1);
+    if(d!==playerWorldDir4())roads.push(main);
+    for(const lane of roads){
+     b.arriveLane=lane;b.routeLane=lane;
+     if(!valid(b,z,center))continue;
+     b.committedPath036=true;b.stationInbound300=st.id;if(st.id===68)b.terminalInbound208=true;
+     chosen=b;break
+    }
+    if(chosen)break
    }
-   if(chosen)break
+  }finally{if(portal)existing.done=false}
+  if(chosen){
+   if(portal)roster.splice(roster.indexOf(existing),1,chosen);else roster.push(chosen);
+   return chosen
   }
- }finally{if(portal)existing.done=false}
- if(chosen){
-  if(portal)roster.splice(roster.indexOf(existing),1,chosen);else roster.push(chosen);
-  return chosen
+  if(existing){existing.stationInbound300=st.id;if(st.id===68)existing.terminalInbound208=true;return existing}
  }
- if(existing)existing.terminalInbound208=true;
- return existing||null
+ // No fictitious arrival down a blocked throat or at a two-track halt.
+ // Where an independent road is free, start a real passing freight service.
+ for(const d of [-1,1]){
+  const geo=d*j.dir,next=stops.filter(q=>!q.op&&(q.km-st.km)*geo>1.2).sort((a,b)=>(a.km-b.km)*geo)[0],
+   previous=stops.filter(q=>!q.op&&(q.km-st.km)*geo<-.3).sort((a,b)=>(b.km-a.km)*geo)[0];
+  if(!next||!previous)continue;
+  if(roster.some(b=>!b.done&&b.dir===d&&(center-b.z)*d>0&&Math.abs(center-b.z)<1850))continue;
+  for(const distance of [750,990,1210,1510]){
+   const z=center-d*distance,b={id:++traffic4.serial,z,dir:d,count:4,
+    loco:d<0?'ВЛ11':'2ЭС6',cargo:(st.id+4)%passengerCargoId033,speed:13,wait:0,done:false,delivered:false,from:previous.id,to:next.id};
+   configureBotRoute4(b);
+   if(!valid(b,z,center+d*150))continue;
+   b.committedPath036=true;b.stationPassing300=st.id;roster.push(b);return b
+  }
+ }
+ return null
 }
 const yardResetBase076=resetTraffic4;
 resetTraffic4=function(){
  yardResetBase076();
- if(yardMayStageOrigin076()){
-  const st=stops[S.job.from];stageYard045(st,true);
-  seedEastTerminalArrival208(st)
+ const st=coldStation300();
+ if(st){
+  restorePlayerRoute036();
+  if(!st.op)stageYard045(st,true);
+  seedStationApproach300(st)
  }
 };
 const yardAcceptBase045=acceptJob;

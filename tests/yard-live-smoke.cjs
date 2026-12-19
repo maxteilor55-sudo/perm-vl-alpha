@@ -6,7 +6,11 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
  const p=await browser.newPage({viewport:{width:411,height:780},isMobile:true,hasTouch:true,deviceScaleFactor:1});
  let errors=[];p.on('pageerror',e=>errors.push(e.message));await p.route('https://telegram.org/js/telegram-web-app.js*',r=>r.abort());
  await p.goto(process.env.PERM_URL);
- await p.locator('#menuNew').tap();await p.locator('#startLoco4').selectOption('2ЭС10');await p.locator('#beginNewGame4').tap();await p.locator('#cargoSelect').selectOption({label:'Пассажирский экспресс'});await p.locator('#countSelect').selectOption('8');await p.locator('#acceptBtn').tap();
+ await p.locator('#menuNew').tap();
+ if(await p.locator('#beginNewGame4').isVisible()){await p.locator('#startLoco4').selectOption('2ЭС10');await p.locator('#beginNewGame4').tap()}
+ await p.locator('#workshopLoco032').selectOption('2ЭС10');
+ if(await p.locator('#garageContract').isVisible())await p.locator('#garageContract').tap();
+ await p.locator('#cargoSelect').selectOption({label:'Пассажирский экспресс'});await p.locator('#countSelect').selectOption('8');await p.locator('#acceptBtn').tap();
  await p.waitForFunction(()=>!!GL&&!!sceneryActive4,undefined,{timeout:35000});
  const state=await p.evaluate(()=>{
   loop=()=>{};S.paused=true;S.mode='running';S.auto=true;S.speed=0;

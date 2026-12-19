@@ -1,0 +1,7 @@
+# Station audio events (Beta 3.0)
+
+The simulation calls `recordStationMovement300(bot, kind, stationId)` on a physical stop or the first outbound movement after a dwell. The ring carries the emitted lane, event time and service identity; a parked, missing, out-of-range or duplicate event is discarded. The simulation neither waits for audio nor performs network or audio work in a physics tick. Existing ED4M event logic stays unchanged.
+
+Movement cues use existing prerecorded assets. A nearby player can hear an actual arrival while stopped, including at a small halt that has an actual passenger event. Named venue clips are retained, but a quiet unnamed platform no longer reads unrelated generic announcements. A short departure horn is 3D-positioned at the real locomotive and only emitted for movement, with a train/global cooldown and the existing meeting/crossing salutes retained. A radio dispatch cue requires actual, still valid turnout ownership and the caption reflects the real service/road; existing player red/route and AI physical boundary messages remain. Voice, train sounds, radio streams and settings are unchanged.
+
+`actual-station-audio-smoke.cjs` uses normal mobile Chromium game entry and prerecorded audio. It checked no trigger before movement, no trigger outside the berth, station ID and physical route lane, no duplicate, stationary arrival PA at Кочкино, a spatial departure horn once, and a named dispatcher reservation with verified track assignment. This is a browser test, not a native Telegram audibility test.
