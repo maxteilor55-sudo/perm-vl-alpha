@@ -190,6 +190,17 @@ canvas{filter:saturate(.94) contrast(1.075) brightness(.985)}
 
 
 /* 0.9.1 — stable menu, mobile HUD safe zones, denser Perm-II presentation */
+/* The exact Telegram avatar film, composed as the menu's visual layer. */
+.perm-cover__art.perm-avatar-art147{overflow:hidden;background:#0b1720}
+.perm-avatar-art147 img,.perm-avatar-art147 video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:68% 47%;display:block}
+.perm-avatar-art147 video{opacity:0}
+.perm-avatar-art147 video.is-playing147{opacity:1}
+@media(min-width:681px){.perm-cover__art.perm-avatar-art147{left:clamp(0px,23vw,440px)}}
+@media(max-width:680px){
+ .perm-cover__art.perm-avatar-art147{height:clamp(280px,100vw,520px)}
+ .perm-avatar-art147 img,.perm-avatar-art147 video{object-position:65% 42%}
+}
+@media(prefers-reduced-motion:reduce){.perm-avatar-art147 video{display:none!important}}
 body.main-menu-open4 header,body.main-menu-open4 main.shell{visibility:hidden}
 body.main-menu-open4 .world{display:none!important}
 body.main-menu-open4 .overlay:not(.perm-home){background:#101d24;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
@@ -302,7 +313,7 @@ main.shell .controls3d .job-actions #endTrip035{background:#232b2e;border-color:
 </style><link rel="stylesheet" href="assets/menu-alpha02.css"><link rel="stylesheet" href="assets/telegram-safe-021.css"><link rel="stylesheet" href="assets/cockpit-alpha03.css"><script id="telegramSdk065" src="https://telegram.org/js/telegram-web-app.js?63" async></script><style>#railRadio034[data-radio-role=dispatcher] b{color:#8ce3ff}#railRadio034[data-radio-role=driver] b{color:#f4c888}#railRadio034[data-radio-role=line] b{color:#c6cddd}</style>
 </head><body><section id="programBoot146" aria-labelledby="programBootTitle146">
  <style>#programBoot146[hidden]{display:none}#programBoot146{position:fixed;inset:0;display:grid;place-items:center;box-sizing:border-box;z-index:3000;padding:16px;background:#0d1417;color:#e5ebe8}#programBoot146 .boot-card{box-sizing:border-box;width:min(410px,100%);padding:26px;border:1px solid #3c5052;border-radius:20px;background:#172225}#programBoot146 .boot-eyebrow{font-size:.77rem;letter-spacing:.13em;color:#a6c4ac}#programBoot146 h1{margin:.5rem 0 1rem;font:700 clamp(1.7rem,6vw,2.1rem)/1.1 system-ui,sans-serif}#programBootMeter146{display:block;width:100%;height:.65rem;accent-color:#b8d596}#programBootStatus146{margin:.65rem 0 0;min-height:2.6em;color:#bacbca}</style>
- <div class="boot-card"><div class="boot-eyebrow">PERM VL · УРАЛЬСКАЯ СМЕНА</div><h1 id="programBootTitle146">Подготовка графики</h1><progress id="programBootMeter146" value="0" max="3" aria-label="Подготовка графики"></progress><p id="programBootStatus146" role="status">Запускаем игру…</p></div>
+ <div class="boot-card"><div class="boot-eyebrow">PERM VL · УРАЛЬСКАЯ СМЕНА</div><h1 id="programBootTitle146">Подготовка графики</h1><progress id="programBootMeter146" value="0" max="4" aria-label="Подготовка графики"></progress><p id="programBootStatus146" role="status">Запускаем игру…</p></div>
  </section><style>main.shell .controls3d .job-actions #endTrip035{background:#232b2e;border-color:#788588;color:#eee9db;font-weight:600;white-space:normal;line-height:1.15}</style><header><div class="brand">PERM–<b>VL</b> <span style="color:#a3c5bf">3D</span><div class="eyebrow">Уральская смена</div></div><div class="topbuttons"><button id="menuBtn" aria-label="Главное меню">☰</button><button id="trafficBtn" aria-label="Диспетчер">ДЦ</button><button id="mapBtn">Карта</button><button id="settingsBtn" aria-label="Настройки">Настройки</button><button id="helpBtn" aria-label="Управление">?</button><button id="fullscreenBtn">⛶</button></div></header>
 <main class="shell"><section class="stats"><div class="stat"><div class="eyebrow">На линии</div><strong id="location">Пермь II</strong></div><div class="stat"><div class="eyebrow">Касса</div><strong id="money">5 000 ₽</strong></div><div class="stat"><div class="eyebrow">Уральское время</div><strong id="clock">06:20</strong></div></section><span id="trainStat"></span>
 <section class="world"><canvas id="world" width="960" height="540" aria-label="Трёхмерный поезд, железная дорога и уральский пейзаж"></canvas><div id="fallbackScene" class="fallback-scene" hidden><div class="fb-sky"></div><div class="fb-clouds"></div><div class="fb-hills"></div><div class="fb-ground"></div><div class="fb-station"></div><div class="fb-catenary"></div><div class="fb-wire"></div><div class="fb-tracks"></div><div class="fb-ties"></div><div class="fb-loco"></div><div class="fb-cars"></div><div class="fb-snow"></div><div id="fallbackNote" class="fallback-note" hidden></div></div><div id="clouds3d" class="clouds3d"></div><div id="snow3d" class="snow3d" hidden></div><div id="cabOverlay" class="cab-overlay" hidden><div class="cab-windshield4"></div><div class="cab-dashboard4"><div class="cab-gauge4"><span id="cabSpeed4">0</span><small>КМ/Ч</small></div><div class="cab-gauge4"><span id="cabAmp4">0</span><small>ПОЗИЦИЯ</small></div><div class="cab-panel4"><div><span id="cabSignalLamp4" class="cab-signal4"></span><b id="cabSignalText4">ЗЕЛЁНЫЙ</b></div><div>Тормоз: <b id="cabBrake4">0%</b></div><div>До сигнала: <b id="cabSignalDist4">—</b></div><div>Уклон: <b id="cabGrade4">0.0‰</b></div><div>Напряжение: <b id="cabVolt4">3.0 кВ</b></div><div>ТМ: <b id="cabPipe12">5.0 бар</b></div><div>Ток: <b id="cabCurrent12">0 А</b></div><div>Масса: <b id="cabMass12">— т</b></div><div>Маршрут: <b id="cabRoute12">главный</b></div></div></div></div><div id="label3d0" class="world-label" hidden></div><div id="label3d1" class="world-label" hidden></div><div id="label3d2" class="world-label" hidden></div><div id="label3d3" class="world-label" hidden></div><div id="sceneLabel" class="scene-label"></div><div id="weatherLabel" class="scene-label scene-right"></div><div class="signal-hud" id="signalHUD"><i id="signalLamp"></i><div><b id="signalAspect">Путь свободен</b><small id="signalDistance">Следующий сигнал</small></div></div><div id="routeOrder12" class="route-order12" hidden></div><div id="rain3d" class="rain3d" hidden></div><div id="cinematicFx" class="cinematic-fx"></div><div class="build-badge-ea">PERM VL ALPHA</div><div class="route-telemetry4"><span class="route-chip4">ПРОФИЛЬ <b id="routeGradeChip4">0.0‰</b></span><span class="route-chip4">ОГРАНИЧЕНИЕ <b id="routeLimitChip4">80</b></span><span class="route-chip4">СЛЕД. СТАНЦИЯ <b id="routeNextChip4">—</b></span></div><button id="collapseControls" class="collapse-controls" aria-label="Свернуть или развернуть управление">⌄</button><div class="speed-hud"><div class="speed"><strong id="speed">0</strong><span>км/ч<br>лимит <b id="limit">80</b></span></div><div class="meter"><div id="speedMeter"></div></div><small id="modeLabel">РУЧНОЕ УПРАВЛЕНИЕ</small></div><div class="camera-controls"><button id="cameraBtn">Камера: Обзор</button><button id="cabRadioToggle" type="button" aria-expanded="false" aria-controls="cabRadioPanel">Радио</button><button id="zoomOut3D" aria-label="Отдалить камеру">−</button><button id="zoomIn3D" aria-label="Приблизить камеру">+</button></div><section id="cabRadioPanel" class="cab-radio-panel" role="dialog" aria-modal="false" aria-label="Радио в кабине" hidden>
@@ -321,7 +332,7 @@ main.shell .controls3d .job-actions #endTrip035{background:#232b2e;border-color:
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-1.4.6';
+const PERM_VL_ALPHA_BUILD='beta-1.4.7';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -933,8 +944,8 @@ function save(){const payload=JSON.stringify({...S,version:2});volatileSave4=pay
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3500)}
 let previousFocus=null;
 function frontMenuStatic065(kind=modalKind){return kind==='mainmenu'||kind==='newgame_setup'||!!menuReturn4||(!S.job&&kind==='depot')}
-function openModal(kind,html){const rp=$('cabRadioPanel'),rt=$('cabRadioToggle');if(rp&&!rp.hidden){rp.hidden=true;rt?.setAttribute('aria-expanded','false')}garageCloseCanvas4();save();if(!modalKind)previousFocus=document.activeElement;modalKind=kind;menuPreview4=false;document.body.classList.toggle('main-menu-open4',frontMenuStatic065(kind));$('modal').className='modal';$('overlay').className='overlay';$('modal').innerHTML=html;$('modal').scrollTop=0;$('overlay').hidden=false;document.body.style.overflow='hidden';$('modal').querySelector('button:not([disabled]),select:not([disabled]),input:not([disabled])')?.focus({preventScroll:true});if(!frontMenuStatic065(kind))updateUI()}
-function closeModal(){if(!S.job&&garageVisit4){if(modalKind==='garage'){garageVisit4=false;mainMenu4();return}if(modalKind==='depot'||modalKind==='workshop'){stationGarage4();return}}if(menuReturn4){menuReturn4=false;mainMenu4();return}modalKind='';menuPreview4=false;menuPreviewReady4=false;document.body.classList.remove('main-menu-open4');$('overlay').hidden=true;document.body.style.overflow='';envCell=null;lastRenderSignature='';save();previousFocus?.focus?.({preventScroll:true});updateUI()}
+function openModal(kind,html){discardPermMenuAvatar147();const rp=$('cabRadioPanel'),rt=$('cabRadioToggle');if(rp&&!rp.hidden){rp.hidden=true;rt?.setAttribute('aria-expanded','false')}garageCloseCanvas4();save();if(!modalKind)previousFocus=document.activeElement;modalKind=kind;menuPreview4=false;document.body.classList.toggle('main-menu-open4',frontMenuStatic065(kind));$('modal').className='modal';$('overlay').className='overlay';$('modal').innerHTML=html;$('modal').scrollTop=0;$('overlay').hidden=false;document.body.style.overflow='hidden';$('modal').querySelector('button:not([disabled]),select:not([disabled]),input:not([disabled])')?.focus({preventScroll:true});if(!frontMenuStatic065(kind))updateUI()}
+function closeModal(){discardPermMenuAvatar147();if(!S.job&&garageVisit4){if(modalKind==='garage'){garageVisit4=false;mainMenu4();return}if(modalKind==='depot'||modalKind==='workshop'){stationGarage4();return}}if(menuReturn4){menuReturn4=false;mainMenu4();return}modalKind='';menuPreview4=false;menuPreviewReady4=false;document.body.classList.remove('main-menu-open4');$('overlay').hidden=true;document.body.style.overflow='';envCell=null;lastRenderSignature='';save();previousFocus?.focus?.({preventScroll:true});updateUI()}
 function isFrozen(){return S.paused||!!modalKind||document.hidden||!!prepShift144}
 function mass(){return (specs[S.loco].mass||184)+(S.job?S.job.count*cargoTypes[S.job.cargo].mass:0)}
 function distance(){return S.job?Math.abs(stops[S.job.to].km-S.pos):0}
@@ -1162,13 +1173,48 @@ function continueFromMenu4(){
  if(S.job){S.paused=false;last=0;accumulator=0;closeModal();startAudio();return}
  S.paused=false;openFromMainMenu4(depot);
 }
+const permMenuMotion147=window.matchMedia('(prefers-reduced-motion: reduce)');
+let permMenuAvatarBlocked147=null;
+function releasePermMenuAvatar147(){
+ const v=$('permMenuAvatar147');if(!v)return;
+ v.classList.remove('is-playing147');v.onplaying=null;v.onerror=null;
+ if(v.hasAttribute('src')){
+  // Remove the resource, not just pause: the WebView can release its decoder and buffer.
+  v.pause();v.removeAttribute('src');v.load()
+ }
+}
+function discardPermMenuAvatar147(){
+ const v=$('permMenuAvatar147');if(!v)return;
+ releasePermMenuAvatar147();v.remove();permMenuAvatarBlocked147=null;
+}
+function syncPermMenuAvatar147(){
+ const v=$('permMenuAvatar147');
+ if(!v||modalKind!=='mainmenu'||document.visibilityState==='hidden'||permMenuMotion147.matches||navigator.connection?.saveData){
+  releasePermMenuAvatar147();return
+ }
+ if(v===permMenuAvatarBlocked147||v.hasAttribute('src'))return;
+ const still=$('permMenuAvatarStill147');
+ if(!still?.complete){still?.addEventListener('load',syncPermMenuAvatar147,{once:true});return}
+ v.muted=true;v.defaultMuted=true;v.playsInline=true;
+ const fallback=()=>{if(v===$('permMenuAvatar147')&&v.hasAttribute('src')){permMenuAvatarBlocked147=v;releasePermMenuAvatar147()}};
+ v.onplaying=()=>{if(v===$('permMenuAvatar147')&&modalKind==='mainmenu'&&v.hasAttribute('src'))v.classList.add('is-playing147')};v.onerror=fallback;
+ v.src='assets/menu-perm-vl-avatar.mp4';
+ try{const playing=v.play();playing?.catch(e=>{if(e?.name!=='AbortError')fallback()})}catch(e){fallback()}
+}
+document.addEventListener('visibilitychange',syncPermMenuAvatar147);
+window.addEventListener('pagehide',releasePermMenuAvatar147);
+window.addEventListener('pageshow',syncPermMenuAvatar147);
+permMenuMotion147.addEventListener?.('change',syncPermMenuAvatar147);
 function mainMenu4(){
  menuReturn4=false;
  const hasJob=!!S.job,hasCareer=hasCareer4();
  S.paused=hasJob;audioUpdate(0,true);const saveOk=save();
  const saved=hasJob?esc(stops[S.job.from].name)+' → '+esc(stops[S.job.to].name)+' · '+esc(S.loco):hasCareer?'Депо · '+esc(stops[S.station].name):'Сохранённой смены пока нет';
  openModal('mainmenu',`<section class="perm-cover" aria-labelledby="permMenuTitle">
-  <picture class="perm-cover__art" aria-hidden="true"><source media="(max-width:680px)" srcset="assets/perm-winter-mobile.webp"><img src="assets/perm-winter.webp" alt="" fetchpriority="high" decoding="async" width="1600" height="1066"></picture>
+  <div class="perm-cover__art perm-avatar-art147" aria-hidden="true">
+   <img id="permMenuAvatarStill147" src="assets/menu-perm-vl-avatar.webp" alt="" fetchpriority="high" decoding="async" width="512" height="512">
+   <video id="permMenuAvatar147" muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" width="512" height="512"></video>
+  </div>
   <div class="perm-cover__top perm-mono"><span class="perm-cover__id"><strong class="perm-mark">VL</strong> PERM VL / ${PERM_VL_RELEASE_LABEL}</span><span class="perm-cover__signal">Пермь II · зима</span></div>
   <div class="perm-cover__main">
    <div class="perm-kicker perm-mono">Уральская магистраль / 01</div>
@@ -1184,7 +1230,7 @@ function mainMenu4(){
   </div>
   <div class="perm-cover__foot perm-mono"><span><b>380,3 км</b> · Уральская магистраль</span><span>${saveOk?(hasCareer?'Прогресс сохранён · ':''):'Только до закрытия · '}${PERM_VL_RELEASE_LABEL}</span></div>
  </section>`);
- $('modal').className='modal perm-home__dialog';$('overlay').classList.add('perm-home');
+ $('modal').className='modal perm-home__dialog';$('overlay').classList.add('perm-home');syncPermMenuAvatar147();
  $('menuContinue').onclick=continueFromMenu4;$('menuNew').onclick=newGameSetup4;
  $('menuFullRoute').onclick=()=>openFromMainMenu4(fullRouteDepot4);$('betaBriefHome').onclick=()=>betaDispatchBrief(true);
  $('menuMap').onclick=()=>openFromMainMenu4(routeMap);$('menuSettings').onclick=()=>openFromMainMenu4(settings);
@@ -1651,14 +1697,17 @@ void main(){
   if(a.x!=0.0 && vSurface.x*a.x>1.31 && abs(vSurface.z-a.y)<a.z
      && vSurface.y>=1.55 && vSurface.y<a.w)discard;
  }
- vec3 n=normalize(vNormal);float distanceEye=length(vPosition-uEye);
+ float distanceEye=length(vPosition-uEye);
+ // Fully fogged fragments have exactly the sky colour after the final mix.
+ if(distanceEye>=max(uFog,1.0)){gl_FragColor=vec4(uSky,1.0);return;}
+ vec3 n=normalize(vNormal);
  float skyFacing=n.y*.5+.5,sunFacing=max(0.0,dot(n,uSun.xyz));
  float daylight=.26+.74*uDay,overcast=uSun.w;
  float shade=mix(.67,.92,skyFacing)*mix(1.0,1.08,overcast);
  float sunFill=sunFacing*mix(.36,.11,overcast)*uDay;
  vec3 skyFill=mix(vec3(.79,.87,.96),vec3(.95,.97,1.0),uDay);
  vec3 sunColor=mix(vec3(1.03,1.00,.93),vec3(1.19,.85,.61),uTwilight*(1.0-overcast*.66));
- vec3 base=vColor*textureDetail(n,distanceEye);
+ vec3 base=vColor;if(distanceEye<95.0)base*=textureDetail(n,distanceEye);
  vec3 col=base*(skyFill*shade*daylight+sunColor*sunFill);
  // Rail signals and other explicitly emissive model colors stay legible in all weather.
  float emission=step(1.04,max(max(vColor.r,vColor.g),vColor.b));
@@ -1666,15 +1715,19 @@ void main(){
  float warmLamp=step(.93,vColor.r)*step(.90,vColor.g)*(1.0-step(.90,vColor.b));
  float redLamp=(1.0-uMatteRedPaint066)*step(.72,vColor.r)*(1.0-step(.36,vColor.g))*(1.0-step(.30,vColor.b));
  col+=vColor*warmLamp*(1.0-uDay)*1.75+vec3(1.0,.035,.02)*redLamp*(1.0-uDay)*1.35;
- vec3 delta=vPosition-uLamp;float lampDistance=length(delta);
- float head=max(0.0,delta.z)/max(lampDistance,.001);
- float beam=pow(head,30.0)*max(0.0,1.0-lampDistance/72.0)*(1.0-uDay);
- col+=vec3(.72,.58,.30)*beam;
+ vec3 delta=vPosition-uLamp;float lampDistance2=dot(delta,delta);
+ if(uDay<1.0&&delta.z>0.0&&lampDistance2<5184.0){
+  float lampDistance=sqrt(lampDistance2);
+  float head=delta.z/max(lampDistance,.001);
+  float beam=pow(head,30.0)*(1.0-lampDistance/72.0)*(1.0-uDay);
+  col+=vec3(.72,.58,.30)*beam;
+ }
  for(int i=0;i<16;i++){
   vec4 L=uLights[i];float radius=abs(L.w);
   if(radius>.1){
-   vec3 ld=vPosition-L.xyz;float distL=length(ld);
-   if(distL<radius){
+   vec3 ld=vPosition-L.xyz;float distance2=dot(ld,ld);
+   if(distance2<radius*radius){
+    float distL=sqrt(distance2);
     float att=1.0-distL/radius;att*=att;
     float facing=.30+.70*max(0.0,dot(n,-ld/max(distL,.001)));
     vec3 lc=L.w<0.0?vec3(1.0,.055,.025):vec3(1.0,.76,.38);
@@ -2204,14 +2257,17 @@ function wagonFar052(m,index,tail){
 function wagonModel052(index,z,bot=null,keepDetail=false){
  if(!keepDetail&&distantTrainVehicle065(z,bot))return trainProxy065(cargoTypes[S.job.cargo].type,index===S.job.count-1);
  if(Math.abs(z-wagonEyeZ052)<(S.quality==='high'?214:154))return model3D('wagon',index);
- const tail=index===S.job.count-1,key='wagon-far052-'+S.job.cargo+'-'+(index&1)+'-'+(tail?'tail':'mid');
+ return wagonFarModel147(index,index===S.job.count-1);
+}
+function wagonFarModel147(index,tail){
+ const key='wagon-far052-'+S.job.cargo+'-'+(index&1)+'-'+(tail?'tail':'mid');
  if(modelCache3D.has(key))return modelCache3D.get(key);
  const mesh=new Mesh3D(18000);wagonFar052(mesh,index,tail);
- const buffer=GL.createBuffer();upload3D(buffer,mesh);
+ mesh.data=mesh.data.slice(0,mesh.count);const buffer=GL.createBuffer();upload3D(buffer,mesh);
  const model={mesh,buffer};modelCache3D.set(key,model);return model;
 }
 function buildTrain3D(front){const mesh=train3D.clear();if(S.job){const slide=S.mode==='coupling'?Math.pow(1-clamp(S.couple/3.2,0,1),2)*40:0;for(let i=S.job.count-1;i>=0;i--)wagon3D(mesh,front-(S.loco==='ВЛ23'?23:39)-i*13.8-slide,i)}if(S.loco!=='ВЛ23')loco3D(mesh,front-24,false);loco3D(mesh,front-8,true);mesh.transform(0,0,0)}
-function init3D(){try{livingSky334=null;platformFigureBuffer334=null;platformFigureMesh334=null;platformFigureFrame334=null;platformFigureSet334=null;boardingMesh061=null;boardingBuffer061=null;boardingFrame061='';GL=c.getContext('webgl',{alpha:false,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:false});if(!GL)throw Error('WebGL недоступен');const gl=GL;railInst065=gl.getExtension('ANGLE_instanced_arrays');railBatchBuffer065=null;const compile=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s};program3D=gl.createProgram();gl.attachShader(program3D,compile(gl.VERTEX_SHADER,vertexShader3D));gl.attachShader(program3D,compile(gl.FRAGMENT_SHADER,fragmentShader3D));gl.linkProgram(program3D);if(!gl.getProgramParameter(program3D,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program3D));gl.useProgram(program3D);resetSceneryStream4();loc3D.uColorScale=gl.getUniformLocation(program3D,'uColorScale');gl.uniform1f(loc3D.uColorScale,1);for(const n of['aPosition','aNormal','aColor','aWheelPivot','aRailBatch065'])loc3D[n]=gl.getAttribLocation(program3D,n);for(const n of['uTranslate','uRotation','uWheelSpin','uMatteRedPaint066','uRailBatch065','uDoorAperture[0]','uMatrix','uOrigin','uSky','uEye','uLamp','uDay','uFog'])loc3D[n]=gl.getUniformLocation(program3D,n);loc3D.uLights=gl.getUniformLocation(program3D,'uLights[0]');loc3D.uSun=gl.getUniformLocation(program3D,'uSun');loc3D.uTwilight=gl.getUniformLocation(program3D,'uTwilight');envBuffer=gl.createBuffer();trainBuffer=gl.createBuffer();signalBuffer037=null;gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);modelCache3D.clear();lastRenderSignature='';envCell=null;contextBroken=false;$('renderError').hidden=true;return true}catch(e){contextBroken=true;$('renderError').hidden=false;$('renderError').textContent='3D-контекст не запустился. Симуляция не заблокирована: попробуйте качество «низкое», затем перезапустите страницу в Chrome.';console.error(e);return false}}
+function init3D(){try{couplerMesh070=null;couplerBuffer070=null;couplerKey070='';livingSky334=null;platformFigureBuffer334=null;platformFigureMesh334=null;platformFigureFrame334=null;platformFigureSet334=null;boardingMesh061=null;boardingBuffer061=null;boardingFrame061='';GL=c.getContext('webgl',{alpha:false,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:false});if(!GL)throw Error('WebGL недоступен');const gl=GL;railInst065=gl.getExtension('ANGLE_instanced_arrays');railBatchBuffer065=null;const compile=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s};program3D=gl.createProgram();gl.attachShader(program3D,compile(gl.VERTEX_SHADER,vertexShader3D));gl.attachShader(program3D,compile(gl.FRAGMENT_SHADER,fragmentShader3D));gl.linkProgram(program3D);if(!gl.getProgramParameter(program3D,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program3D));gl.useProgram(program3D);resetSceneryStream4();loc3D.uColorScale=gl.getUniformLocation(program3D,'uColorScale');gl.uniform1f(loc3D.uColorScale,1);for(const n of['aPosition','aNormal','aColor','aWheelPivot','aRailBatch065'])loc3D[n]=gl.getAttribLocation(program3D,n);for(const n of['uTranslate','uRotation','uWheelSpin','uMatteRedPaint066','uRailBatch065','uDoorAperture[0]','uMatrix','uOrigin','uSky','uEye','uLamp','uDay','uFog'])loc3D[n]=gl.getUniformLocation(program3D,n);loc3D.uLights=gl.getUniformLocation(program3D,'uLights[0]');loc3D.uSun=gl.getUniformLocation(program3D,'uSun');loc3D.uTwilight=gl.getUniformLocation(program3D,'uTwilight');envBuffer=gl.createBuffer();trainBuffer=gl.createBuffer();signalBuffer037=null;gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);modelCache3D.clear();lastRenderSignature='';envCell=null;contextBroken=false;$('renderError').hidden=true;return true}catch(e){contextBroken=true;$('renderError').hidden=false;$('renderError').textContent='3D-контекст не запустился. Симуляция не заблокирована: попробуйте качество «низкое», затем перезапустите страницу в Chrome.';console.error(e);return false}}
 function cameraView3D(front,aspect){if(menuPreviewActive4){const y=trackHeight(0);const target=[trackX(5)+38,y+5.4,8],eye=[trackX(-70)-62,y+16.5,-88];return{eye,target,matrix:multiply(perspective(Math.PI/3.25,aspect,.08,5200),lookAt(eye,target))}}const len=(S.loco==='ВЛ23'?16:32)+(S.job?S.job.count*13.8:0),locoCenter=front-(S.loco==='ВЛ23'?8:16),center=front-(len*.45),centerY=trackHeight(center),frontY=trackHeight(front);let target=[playerTrackX4(center),centerY+2.65,center-front],eye;
  if(camera3D.mode===0){const locoY=trackHeight(locoCenter);target=[playerTrackX4(locoCenter),locoY+2.8,locoCenter-front];const radius=clamp(78/Math.min(1.35,Math.max(.62,aspect)),58,112)*camera3D.zoom;eye=[target[0]+Math.cos(camera3D.azimuth)*radius*Math.cos(camera3D.elevation),target[1]+Math.sin(camera3D.elevation)*radius,target[2]+Math.sin(camera3D.azimuth)*radius*Math.cos(camera3D.elevation)]}
  else if(camera3D.mode===1){const z=front-52*camera3D.zoom;eye=[playerTrackX4(z)+17*camera3D.zoom,trackHeight(z)+7.0+3.5*camera3D.zoom,-52*camera3D.zoom];target[0]=playerTrackX4(front+30);target[1]=trackHeight(front+30)+3.0;target[2]=30}
@@ -2314,7 +2370,8 @@ function flushTrainBudget065(){
 }
 
 const modelCache3D=new Map();
-function model3D(kind,index=0,inTraffic=false){const paint=inTraffic?'factory':locomotivePaintKey032(),tail=kind==='wagon'&&S.job&&index===S.job.count-1,key=kind==='wagon'?kind+'-'+S.job.cargo+'-'+index%2+'-'+(tail?'tail':'mid'):kind+'-'+S.loco+'-'+paint+(inTraffic?'-low':'-hero');if(modelCache3D.has(key))return modelCache3D.get(key);const mesh=new Mesh3D(180000);if(kind==='wagon')wagon3D(mesh,0,index,true,tail);else loco3D(mesh,0,kind==='front',true,paint,inTraffic);mesh.data=mesh.data.slice(0,mesh.count);const buffer=GL.createBuffer();upload3D(buffer,mesh);const model={mesh,buffer};modelCache3D.set(key,model);return model}
+let stockScratch147=null;
+function model3D(kind,index=0,inTraffic=false){const paint=inTraffic?'factory':locomotivePaintKey032(),tail=kind==='wagon'&&S.job&&index===S.job.count-1,key=kind==='wagon'?kind+'-'+S.job.cargo+'-'+index%2+'-'+(tail?'tail':'mid'):kind+'-'+S.loco+'-'+paint+(inTraffic?'-low':'-hero');if(modelCache3D.has(key))return modelCache3D.get(key);const mesh=new Mesh3D(9);mesh.data=stockScratch147||(stockScratch147=new Float32Array(180000));if(kind==='wagon')wagon3D(mesh,0,index,true,tail);else loco3D(mesh,0,kind==='front',true,paint,inTraffic);stockScratch147=mesh.data;mesh.data=mesh.data.slice(0,mesh.count);const buffer=GL.createBuffer();upload3D(buffer,mesh);const model={mesh,buffer};modelCache3D.set(key,model);return model}
 function instance3D(model,z){return instance3DPose4(model,z,0,0)}
 function instance3DPose4(model,z,lateral=0,yawAdd=0,door=null){const yaw=playerTrackYaw4(z)+yawAdd,x=playerTrackX4(z)+lateral,y=trackHeight(z);
  if(!door?.length&&queueTrainProxy065(model,x,y,z,yaw))return;
@@ -2332,6 +2389,108 @@ function instance3DPose4(model,z,lateral=0,yawAdd=0,door=null){const yaw=playerT
 function renderPlayerLoco4(trainFront,lateral=0,facing=S.locoFacing||1){const flip=facing<0?Math.PI:0;if(S.loco==='ВЛ23'){instance3DPose4(model3D('front'),trainFront-8,lateral,flip);return}if(facing>0){instance3DPose4(model3D('front'),trainFront-8,lateral,0);instance3DPose4(model3D('back'),trainFront-24,lateral,0)}else{instance3DPose4(model3D('back'),trainFront-8,lateral,Math.PI);instance3DPose4(model3D('front'),trainFront-24,lateral,Math.PI)}}
 function smoothStep4(t){t=clamp(t,0,1);return t*t*(3-2*t)}
 function turnaroundPose4(front){const t=clamp(S.turnaround/TURNAROUND_DURATION4,0,1),base=S.loco==='ВЛ23'?23:39,lastWagon=front-base-(Math.max(1,S.job?.count||4)-1)*13.8,start=lastWagon-31,side=(S.station%2?1:-1)*8.5;let z=start,x=0;if(t<.16){const u=smoothStep4(t/.16);z=lerp(start,start-18,u)}else if(t<.31){const u=smoothStep4((t-.16)/.15);z=lerp(start-18,start-22,u);x=lerp(0,side,u)}else if(t<.72){const u=smoothStep4((t-.31)/.41);z=lerp(start-22,front+30,u);x=side}else if(t<.86){const u=smoothStep4((t-.72)/.14);z=lerp(front+30,front+23,u);x=lerp(side,0,u)}else{const u=smoothStep4((t-.86)/.14);z=lerp(front+23,front,u);x=0}return{trainFront:z,lateral:x,facing:S.locoFacing||-1}}
+/* One render-only connector batch. Its anchors follow each model's actual centre/yaw/grade;
+   nothing moves the vehicles, adds a collision volume, or changes the existing coupling ease. */
+let couplerMesh070=null,couplerBuffer070=null,couplerKey070='',couplerCount070=0;
+function locoCouplerHalf070(loco){
+ return Object.hasOwn(modernElectric053,loco)?7.65:(locoPrototype111[loco]||locoPrototype111.ВЛ10)[4]*.5
+}
+function couplerAnchor070(front,dir,slot,atFront,bot=null,lateral=0,hoseSide=0,hoseDrop=0){
+ const z=front-dir*slot.dist,x=(bot?trackX(z)+laneAt4(bot,z):playerTrackX4(z))+lateral,
+  yaw=bot?routeYawForBot4(bot,z):playerTrackYaw4(z)+(dir<0?Math.PI:0),
+  reach=slot.half*(atFront?1:-1);
+ return [x+Math.sin(yaw)*reach+Math.cos(yaw)*hoseSide,trackHeight(z)+slot.y-hoseDrop,z+Math.cos(yaw)*reach-Math.sin(yaw)*hoseSide]
+}
+function conventionalCouplerSlots070(loco,count,slide=0,mode='all'){
+ const single=loco==='ВЛ23',half=locoCouplerHalf070(loco),slots=[];
+ if(mode!=='wagons'){
+  slots.push({dist:8,half,y:1.19});if(!single)slots.push({dist:24,half,y:1.19})
+ }
+ if(mode!=='loco')for(let i=0;i<count;i++)slots.push({dist:(single?23:39)+i*13.8+slide,half:6.25,y:1.24,detached:slide>.42&&i===0&&mode==='all'});
+ return slots
+}
+function emuCouplerSlots070(train){
+ return emuConsist040(train).map(slot=>({dist:slot.dist,half:slot.lead?7.77:6.68,y:1.235}))
+}
+function flexibleHose070(mesh,a,b,sag,shade,segments=5){
+ const knots=[];
+ for(let i=0;i<=segments;i++){
+  const t=i/segments,low=4*t*(1-t)*sag;
+  knots.push([lerp(a[0],b[0],t),lerp(a[1],b[1],t)-low,lerp(a[2],b[2],t)])
+ }
+ for(let i=1;i<knots.length;i++)mesh.beam(knots[i-1],knots[i],.072,shade);
+ const n=knots.length-1,trim=(p,q,k)=>p.map((v,i)=>lerp(v,q[i],k));
+ for(const [p,q] of [[knots[0],knots[1]],[knots[n],knots[n-1]]])mesh.beam(p,trim(p,q,.32),.106,'#848683');
+ const t=.5,mid=[lerp(a[0],b[0],t),lerp(a[1],b[1],t)-sag,lerp(a[2],b[2],t)];
+ const span=Math.min(.09,.07/Math.hypot(b[0]-a[0],b[2]-a[2])),join=trim(mid,knots[Math.ceil(n*.5)],span*6);
+ mesh.beam(mid,join,.104,'#67716e')
+}
+function appendCouplers070(mesh,front,dir,slots,bot=null,lateral=0){
+ const v=trainView065,eyeZ=v?v.front+v.eye[2]:front,
+  range=S.quality==='high'?228:148,near=S.quality==='high'?112:76;
+ let added=0;
+ for(let i=1;i<slots.length;i++){
+  const p=slots[i-1],q=slots[i],midZ=front-dir*(p.dist+q.dist)*.5;
+  if(q.detached||Math.abs(midZ-eyeZ)>range||!visibleTrainVehicle065(midZ,bot,lateral))continue;
+  const a=couplerAnchor070(front,dir,p,false,bot,lateral),b=couplerAnchor070(front,dir,q,true,bot,lateral);
+  const gap=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);if(!Number.isFinite(gap)||gap<.065||gap>2.18)continue;
+  const m=a.map((n,k)=>(n+b[k])*.5),distance=v?Math.hypot(m[0]-v.eye[0],m[1]-v.eye[1],m[2]-eyeZ):Math.abs(midZ-eyeZ);
+  if(distance>range)continue;
+  mesh.transform(0,0,0);
+  mesh.beam(a,b,.136,'#454e51');
+  if(distance<near){
+   // The yokes move with the drawbars; their interlocking heads meet at the joint centre.
+   const f=Math.min(.48,.26/gap),l=a.map((n,k)=>lerp(n,b[k],.50-f)),r=a.map((n,k)=>lerp(n,b[k],.50+f));
+   const u=a.map((n,k)=>lerp(n,b[k],.55)),w=a.map((n,k)=>lerp(n,b[k],.45));
+   mesh.beam(l,u,.247,'#6d7476');mesh.beam(w,r,.22,'#535b5d');
+   if(distance<near*.70)for(const side of [-1,1]){
+    const hA=couplerAnchor070(front,dir,p,false,bot,lateral,side*.33,.039),
+     hB=couplerAnchor070(front,dir,q,true,bot,lateral,side*.33,.039),
+     sag=clamp(.24-(gap-.42)*.070+(side<0?.035:0),.09,.28);
+    flexibleHose070(mesh,hA,hB,sag,side<0?'#344247':'#2c363a');
+   }
+  }
+  added++;
+ }
+ return added
+}
+function drawTrainCouplers070(front){
+ if(!GL||!S.job||menuPreview4||menuPreviewActive4)return;
+ const v=trainView065;if(!v)return;
+ const eyeZ=v.front+v.eye[2],pad=S.quality==='high'?255:175,traffic=traffic4.bots.filter(b=>{
+  if(b.done)return false;const tail=b.z-b.dir*length4(b.count,b.loco);
+  return Math.min(tail,b.z)<eyeZ+pad&&Math.max(tail,b.z)>eyeZ-pad
+ });
+ // Stopped consist / steady view reuses the already-uploaded batch.
+ const signature=[front,S.job.count,S.loco,S.mode,S.turnaround,S.couple,S.locoFacing,localPax044(S.job),S.quality,
+  playerRoute11.stationId,playerRoute11.lane,...v.eye,v.m[0],v.m[4],v.m[8],v.m[9],camera3D.mode,
+  ...traffic.flatMap(b=>[b.id,b.z,b.dir,b.loco,b.count,b.emu,b.departStation,b.departLane,b.arriveStation,b.arriveLane,b.previousStation036,b.previousLane036])].join(':');
+ if(!couplerMesh070)couplerMesh070=new Mesh3D(18000);
+ if(signature!==couplerKey070){
+  const m=couplerMesh070.clear();couplerCount070=0;
+  if(S.mode==='turnaround'){
+   const p=turnaroundPose4(front);
+   couplerCount070+=appendCouplers070(m,front,1,conventionalCouplerSlots070(S.loco,S.job.count,0,'wagons'));
+   couplerCount070+=appendCouplers070(m,p.trainFront,1,conventionalCouplerSlots070(S.loco,0,0,'loco'),null,p.lateral)
+  }else if(camera3D.mode!==2){
+   const slide=S.mode==='coupling'?Math.pow(1-clamp(S.couple/3.2,0,1),2)*40:0;
+   const slots=localPax044(S.job)?emuCouplerSlots070({loco:S.loco,count:S.job.count}):conventionalCouplerSlots070(S.loco,S.job.count,slide);
+   couplerCount070+=appendCouplers070(m,front,1,slots)
+  }
+  for(const b of traffic)couplerCount070+=appendCouplers070(m,b.z,b.dir,
+   isCommuterEmu040(b)?emuCouplerSlots070(b):conventionalCouplerSlots070(b.loco,b.count),b);
+  if(m.count){
+   if(!couplerBuffer070)couplerBuffer070=GL.createBuffer();
+   upload3D(couplerBuffer070,m)
+  }
+  couplerKey070=signature
+ }
+ if(couplerMesh070.count){
+  GL.uniform3fv(loc3D.uTranslate,[0,0,0]);GL.uniform2fv(loc3D.uRotation,[1,0]);
+  renderMesh3D(couplerBuffer070,couplerMesh070)
+ }
+}
+
 function renderTurnaroundTrain4(front){if(!S.job)return;const base=S.loco==='ВЛ23'?23:39;for(let i=S.job.count-1;i>=0;i--){const z=front-base-i*13.8;if(visibleTrainVehicle065(z))instance3D(wagonModel052(i,z),z)}const p=turnaroundPose4(front);renderPlayerLoco4(p.trainFront,p.lateral,p.facing)}
 function renderTrain3D(front){if(camera3D.mode===2&&S.mode!=='turnaround')return;if(S.mode==='turnaround'){renderTurnaroundTrain4(front);return}const doors=framePlayerDoors064(front);if(localPax044(S.job)){drawPlayerLocal044(front,doors);return}if(S.job){const slide=S.mode==='coupling'?Math.pow(1-clamp(S.couple/3.2,0,1),2)*40:0;for(let i=S.job.count-1;i>=0;i--){const z=front-(S.loco==='ВЛ23'?23:39)-i*13.8-slide;const door=doorGroupForDraw068(doors,i,z);if(visibleTrainVehicle065(z))instance3DPose4(wagonModel052(i,z),z,0,0,door)}}renderPlayerLoco4(front,0,S.locoFacing||1)}
 
@@ -2767,7 +2926,7 @@ function driftFallbackSky334(){
 function draw(){if(menuPreview4&&!menuPreviewActive4){const snap={pos:S.pos,station:S.station,season:S.season,time:S.time,loco:S.loco,job:S.job,quality:S.quality,weather:S.weather,weatherMode:S.weatherMode},cam={mode:camera3D.mode,azimuth:camera3D.azimuth,elevation:camera3D.elevation,zoom:camera3D.zoom};menuPreviewActive4=true;try{S.pos=0;S.station=0;S.season=3;S.time=780;S.loco='ВЛ11';S.job={from:0,to:5,dir:1,cargo:2,count:6,km:19.3};S.quality=LOW_END_4?'low':'auto';S.weather=true;S.weatherMode='snow';camera3D.mode=0;camera3D.zoom=.88;if(!menuPreviewReady4&&GL){buildEnvironment3D(0,1);upload3D(envBuffer,environment3D);envCell=0;menuPreviewReady4=true}lastRenderSignature='';draw()}finally{Object.assign(S,snap);Object.assign(camera3D,cam);menuPreviewActive4=false}return}if(useFallbackCamera4()){updateFallbackScene4();driftFallbackSky334();return}if(!GL){if(!contextBroken)init3D();if(!GL){updateFallbackScene4();return}}if(contextBroken){updateFallbackScene4();return}const gl=GL,rect=c.getBoundingClientRect(),ratio=scenePixelRatio031(rect.width,rect.height,window.devicePixelRatio,S.quality,LOW_END_4),w=Math.max(1,Math.round(rect.width*ratio)),h=Math.max(1,Math.round(rect.height*ratio));$('fallbackScene').hidden=true;if(c.width!==w||c.height!==h){c.width=w;c.height=h}gl.viewport(0,0,w,h);renderAspect=w/h;const streamDir=S.job?.dir||1;drainScenery4(S.pos*WORLD_PER_KM*streamDir,streamDir);const signature=[S.pos,S.season,S.time,S.loco,S.passengerAlight,S.passengerStopId,S.job?.cargo,S.job?.count,S.job?.to,S.couple,S.turnaround,S.locoFacing,S.visualTime,camera3D.mode,camera3D.azimuth,camera3D.elevation,camera3D.zoom,w,h,S.weather,S.weatherMode,S.quality,traffic4.bots?.length||0].join('|');if(signature===lastRenderSignature)return;lastRenderSignature=signature;
  const dir=S.job?.dir||1,front=S.pos*WORLD_PER_KM*dir;if(sceneryRefreshNeeded146(front,dir)){refreshScenery4(front,dir)}
  const solar=railSolar032(S.time,S.season,S.pos,dir),day=solar.day,sky=skyColor4(day,solar.twilight),view=cameraView3D(front,renderAspect);lastMatrix3D=view.matrix;wagonEyeZ052=front+view.eye[2];beginTrainBudget065(front,view);
- gl.useProgram(program3D);gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(loc3D.uMatrix,false,view.matrix);gl.uniform3fv(loc3D.uOrigin,[0,0,front]);gl.uniform3fv(loc3D.uSky,sky);gl.uniform3fv(loc3D.uEye,view.eye);gl.uniform3fv(loc3D.uLamp,playerHeadlightOrigin1212(front));if(loc3D.uLights)gl.uniform4fv(loc3D.uLights,dynamicLights12(front));gl.uniform1f(loc3D.uDay,day);gl.uniform4f(loc3D.uSun,...solar.vector,cloudCover4());gl.uniform1f(loc3D.uTwilight,solar.twilight);gl.uniform1f(loc3D.uFog,weatherFog());gl.uniform3fv(loc3D.uTranslate,[0,0,0]);gl.uniform2fv(loc3D.uRotation,[1,0]);drawSceneryStream4(front,dir);drawPlatformPeople334(front,dir);renderTrain3D(front);renderPlayerBoarding061(front);renderTraffic3D(front,dir);flushTrainBudget065();renderCrossings125(front,dir);renderTrainLights11(front);if(!sceneryChunkClose4(sceneryActive4,front,dir))renderAIRailGuarantee1212(front);renderDieselSmoke1212(front);renderWeatherParticles11(front);drawLivingSky334(view,sky,solar);
+ gl.useProgram(program3D);gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(loc3D.uMatrix,false,view.matrix);gl.uniform3fv(loc3D.uOrigin,[0,0,front]);gl.uniform3fv(loc3D.uSky,sky);gl.uniform3fv(loc3D.uEye,view.eye);gl.uniform3fv(loc3D.uLamp,playerHeadlightOrigin1212(front));if(loc3D.uLights)gl.uniform4fv(loc3D.uLights,dynamicLights12(front));gl.uniform1f(loc3D.uDay,day);gl.uniform4f(loc3D.uSun,...solar.vector,cloudCover4());gl.uniform1f(loc3D.uTwilight,solar.twilight);gl.uniform1f(loc3D.uFog,weatherFog());gl.uniform3fv(loc3D.uTranslate,[0,0,0]);gl.uniform2fv(loc3D.uRotation,[1,0]);drawSceneryStream4(front,dir,view.matrix);drawPlatformPeople334(front,dir);renderTrain3D(front);renderPlayerBoarding061(front);renderTraffic3D(front,dir);drawTrainCouplers070(front);flushTrainBudget065();renderCrossings125(front,dir);renderTrainLights11(front);if(!sceneryChunkClose4(sceneryActive4,front,dir))renderAIRailGuarantee1212(front);renderDieselSmoke1212(front);renderWeatherParticles11(front);drawLivingSky334(view,sky,solar);
  updateWorldLabels3D(front,dir,view.matrix);$('cabOverlay').hidden=camera3D.mode!==2;
 }
 let labelTick=0;
@@ -5429,11 +5588,41 @@ let sceneryActive4=null,sceneryPending4=null,sceneryRetired4=[],bootstrapSpec4=n
 let sceneryUploadMaxBytes4=0,sceneryUploadFrames4=0;
 // Pure function: embedded in the scenery worker. Preserve position exactly; quantization
 // is confined to normals and color. The color range includes existing bright emissive lamps.
-function packScenery4(mesh){
+/* Spatially group complete triangles without changing their positions, material or order in
+   each tile. Bounds describe full triangles (not tile rectangles): long bridges remain whole. */
+function sceneryTilePlan147(mesh){
+ const src=mesh.data,triangles=mesh.count/27,assign=new Uint16Array(triangles),map=new Map(),tiles=[];
+ for(let i=0,a=0;i<triangles;i++,a+=27){
+  const x0=src[a],x1=src[a+9],x2=src[a+18],z0=src[a+2],z1=src[a+11],z2=src[a+20];
+  const col=Math.floor((x0+x1+x2)/960),row=Math.floor((z0+z1+z2)/900),key=col*65536+row;
+  let t=map.get(key);
+  if(!t){t={i:tiles.length,count:0,first:0,b:[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity]};tiles.push(t);map.set(key,t)}
+  assign[i]=t.i;t.count+=3;
+  const b=t.b,y0=src[a+1],y1=src[a+10],y2=src[a+19];
+  b[0]=Math.min(b[0],x0,x1,x2);b[1]=Math.min(b[1],y0,y1,y2);b[2]=Math.min(b[2],z0,z1,z2);
+  b[3]=Math.max(b[3],x0,x1,x2);b[4]=Math.max(b[4],y0,y1,y2);b[5]=Math.max(b[5],z0,z1,z2);
+ }
+ let at=0;for(const t of tiles){t.first=at;t.write=at;at+=t.count}
+ return {assign,tiles};
+}
+function sceneryTileVisible147(b,m,front){
+ const x=(b[0]+b[3])*.5,y=(b[1]+b[4])*.5,z=(b[2]+b[5])*.5-front,
+  w=(b[3]-b[0])*.5+.03,h=(b[4]-b[1])*.5+.03,d=(b[5]-b[2])*.5+.03;
+ for(let row=0;row<3;row++)for(let side=-1;side<=1;side+=2){
+  const a=m[3]+side*m[row],b=m[7]+side*m[row+4],c=m[11]+side*m[row+8],t=m[15]+side*m[row+12];
+  if(a*x+b*y+c*z+t+Math.abs(a)*w+Math.abs(b)*h+Math.abs(c)*d<0)return false;
+ }
+ return true;
+}
+
+function packScenery4(mesh,bins=null){
  const src=mesh.data,n=mesh.count/9,buffer=new ArrayBuffer(n*24);
  const xyz=new Float32Array(buffer),normal=new Int8Array(buffer),color=new Uint16Array(buffer);
+ let j=0;
  for(let i=0;i<n;i++){
-  const a=i*9,f=i*6,b=i*24,c=i*12+8;
+  if(bins){if(i%3===0){const t=bins.tiles[bins.assign[i/3]];j=t.write;t.write+=3}}else j=i;
+  const a=i*9,f=j*6,b=j*24,c=j*12+8;
+  j++;
   xyz[f]=src[a];xyz[f+1]=src[a+1];xyz[f+2]=src[a+2];
   normal[b+12]=Math.round(Math.max(-1,Math.min(1,src[a+3]))*127);
   normal[b+13]=Math.round(Math.max(-1,Math.min(1,src[a+4]))*127);
@@ -5454,7 +5643,8 @@ function sceneryRefreshNeeded146(front,dir){
  if(envCell===null||envSeason!==S.season||envDirection!==dir||envTarget!==S.job?.to)return true;
  if(sceneryWorkerFailed4||!sceneryActive4)return envCell!==Math.floor(front/180)||!sceneryMetaMatches4(sceneryActive4,dir);
  if(!sceneryMetaMatches4(sceneryActive4,dir))return true;
- return Math.abs(front-sceneryActive4.cell*180)>=360;
+ const direction=(S.reverse||1)<0?-1:1,offset=front-sceneryActive4.cell*180;
+ return offset*direction>=252||offset*direction<=-360;
 }
 function sceneryChunkClose4(s,front,dir){
  return sceneryMetaMatches4(s,dir)&&Math.abs(front-s.cell*180)<540;
@@ -5491,36 +5681,56 @@ function drainScenery4(front,dir){
  if(end===next.data.length){
   // Only fully loaded windows are visible. Keep the old scenery during the handoff.
   const current=sceneryActive4;
-  sceneryActive4={cell:next.cell,season:next.season,dir:next.dir,target:next.target,quality:next.quality,sections:next.sections,platforms:next.platforms||[]};
+  sceneryActive4={cell:next.cell,season:next.season,dir:next.dir,target:next.target,quality:next.quality,sections:next.sections,tiles:next.tiles,platforms:next.platforms||[]};
   sceneryPending4=null;retireScenery4(current);
   envCell=next.cell;envSeason=next.season;envDirection=next.dir;envTarget=next.target;
   lastRenderSignature='';
  }
 }
-function drawSceneryStream4(front,dir){
+function drawSceneryStream4(front,dir,matrix){
  const gl=GL,s=sceneryActive4;
  if(!sceneryChunkClose4(s,front,dir)){renderMesh3D(envBuffer,environment3D);return}
  gl.uniform1f(loc3D.uColorScale,4);
  gl.enableVertexAttribArray(loc3D.aPosition);gl.enableVertexAttribArray(loc3D.aNormal);gl.enableVertexAttribArray(loc3D.aColor);
- for(const part of s.sections){
+ function bind(part){
   gl.bindBuffer(gl.ARRAY_BUFFER,part.buffer);
   gl.vertexAttribPointer(loc3D.aPosition,3,gl.FLOAT,false,sceneryStride4,0);
   gl.vertexAttribPointer(loc3D.aNormal,3,gl.BYTE,true,sceneryStride4,12);
   gl.vertexAttribPointer(loc3D.aColor,3,gl.UNSIGNED_SHORT,true,sceneryStride4,16);
-  gl.drawArrays(gl.TRIANGLES,0,part.count);
+ }
+ if(!matrix||!s.tiles?.length){for(const part of s.sections){bind(part);gl.drawArrays(gl.TRIANGLES,0,part.count)}}
+ else{
+  // Tiles are contiguous in the packed VBOs. Merge adjacent visible intervals and split only
+  // at real buffer boundaries, so draw-call overhead remains bounded.
+  let buffer=-1,from=0,to=0;
+  function flush(){
+   for(let at=from;at<to;){
+    const i=Math.floor(at/sceneryBatchVertices4),base=i*sceneryBatchVertices4,part=s.sections[i];
+    if(!part)break;
+    const end=Math.min(to,base+part.count);if(end<=at)break;
+    if(i!==buffer){bind(part);buffer=i}
+    gl.drawArrays(gl.TRIANGLES,at-base,end-at);at=end;
+   }
+  }
+  for(const t of s.tiles){
+   if(!sceneryTileVisible147(t.b,matrix,front))continue;
+   if(t.first!==to){flush();from=t.first}
+   to=t.first+t.count;
+  }
+  flush();
  }
  gl.uniform1f(loc3D.uColorScale,1);
 }
 
 function sceneryWorkerSource4(){return `const clamp=${clamp.toString()},lerp=${lerp.toString()},rnd=${rnd.toString()};
 const V3={sub:${V3.sub.toString()},cross:${V3.cross.toString()},dot:${V3.dot.toString()},norm:${V3.norm.toString()}};
-const colorCache={};${rgb.toString()}${mixColor.toString()}${Mesh3D.toString()}${packScenery4.toString()}
+const colorCache={};${rgb.toString()}${mixColor.toString()}${Mesh3D.toString()}${sceneryTilePlan147.toString()}${packScenery4.toString()}
 const season3D=${JSON.stringify(season3D)},stops=${JSON.stringify(stops)},stationMeta4=${JSON.stringify(stationMeta4)},towns4=${JSON.stringify(towns4)},routeFeatures4=${JSON.stringify(routeFeatures4)},WORLD_PER_KM=${WORLD_PER_KM},STOP_ZONE=${STOP_ZONE},MAIN_TRACK_RIGHT=${MAIN_TRACK_RIGHT},TRACK_SPACING4=${TRACK_SPACING4},PLAYER_LANE4=${PLAYER_LANE4},OPPOSITE_LANE4=${OPPOSITE_LANE4},PERM2_PLAYER_MAIN4=${PERM2_PLAYER_MAIN4},PERM2_OPPOSITE_MAIN4=${PERM2_OPPOSITE_MAIN4},PERM2_EAST_LANES4=${JSON.stringify(PERM2_EAST_LANES4)},PERM2_WEST_LANES4=${JSON.stringify(PERM2_WEST_LANES4)},routeProfile4=${JSON.stringify(routeProfile4)},routeProfileTangents031=${JSON.stringify(routeProfileTangents031)};
 let S={},traffic4={junction:null},playerRoute11={stationId:-1,lane:null},envCell=null,envSeason=-1,envDirection=0,envTarget=null;const environment3D=new Mesh3D(1200000);
 ${routeElevationSample031.toString()}${routeElevationM4.toString()}${trackHeight.toString()}const routeAlignment4=${JSON.stringify(routeAlignment4)};${routeAlignmentSample4.toString()}${trackX.toString()}${trackYaw.toString()}${paintedTrackDistance034.toString()}${drawTrackMarker034.toString()}${drawRouteMarkers034.toString()}const stationYardKinds039=${JSON.stringify(stationYardKinds039)},stationYardRefs039=${JSON.stringify(stationYardRefs039)},stationYardCache039=new Map(),stationTerrainCache039=new Map();${yardProfile039.toString()}${throatProfile039.toString()}${fanLevel039.toString()}const extraServiceSpurs054=${JSON.stringify(extraServiceSpurs054)};${serviceSpurs039.toString()}${spurOffset039.toString()}${railFinish152.toString()}${railRibbon143.toString()}${railCrossSection152.toString()}${trackTie152.toString()}${trackBed152.toString()}${drawMainRail152.toString()}${drawServiceSpurs039.toString()}${stationTerrainBands039.toString()}${yardTerrainGrid039.toString()}${terrainPoint040.toString()}${terrainNearColor040.toString()}${terrainFarColor040.toString()}${terrainTile040.toString()}${terrainFineEdge040.toString()}${terrainOuterTicks040.toString()}${drawTerrainWindow040.toString()}const stationTurnoutCache034=new Map();${stationTurnoutPlan034.toString()}${stationTurnoutEase034.toString()}${stationBlendOffset4.toString()}${stationTurnoutShared034.toString()}${stationYaw034.toString()}${perm2MainLaneAtZ4.toString()}${playerRouteLane11.toString()}${playerTrackX4.toString()}${oppositeTrackX4.toString()}const PERM2_KEEP_OUT_MIN4=${PERM2_KEEP_OUT_MIN4},PERM2_KEEP_OUT_MAX4=${PERM2_KEEP_OUT_MAX4};${perm2LaneClear4.toString()}${physicalPlayerMainX1213.toString()}const mainTrackXForLane4=${mainTrackXForLane4.toString()};${mainTrackYawForLane4.toString()}${playerTrackYaw4.toString()}${terrainHeight.toString()}
 ${routeZone4.toString()}${stationMetaFor4.toString()}const baseTree4=${baseTree4.toString()};const tree3D=${tree3D.toString()};${bush3D.toString()}${roadsideHouse4.toString()}${buildingFoot040.toString()}${townBuilding4.toString()}${stationGreenery032.toString()}${stationTrackCount4.toString()}${stationYardLength4.toString()}${stationYardHalf4.toString()}${stationOffsets4.toString()}${stationOffsetsFor4.toString()}${drawStationYardTrack4.toString()}${drawTurnoutDetails4.toString()}${platformLayout041.toString()}${stationPlatformPeople032.toString()}${clearanceRails034.toString()}${clearanceRanges034.toString()}${clearancePlace034.toString()}${clearanceAxis034.toString()}const paxSlabCache061=new Map();${makePaxSlab061.toString()}${clearancePlatformPlan061.toString()}${makeHaltSlabs061.toString()}${paxSlabs061.toString()}${platformDeck145.toString()}${drawPaxSlabs061.toString()}${permForecourt144.toString()}${stationBuilding4.toString()}${stationPortal4.toString()}${drawStationWire4.toString()}
 ${permCityLot071.toString()}${cityGroundQuad071.toString()}${cityGround071.toString()}${cityRibbon071.toString()}${permCityBuilding071.toString()}${drawPermCity071.toString()}${drawMeadowClusters071.toString()}${drawForestDrifts071.toString()}${footbridge11.toString()};const stationFloodlights11=${stationFloodlights11.toString()};${stationExtras11.toString()}${car11.toString()}${crossingGround122.toString()}${crossingFlatPoint122.toString()}${crossingProfile122.toString()}${crossingDeckY122.toString()}${crossingRoadPoint122.toString()}${crossingRibbon122.toString()}${nearCrossingRoad122.toString()}const crossings11=${JSON.stringify(crossings11)};${crossing11.toString()}${drawWaysideDetails152.toString()}const baseBuildEnvironment10=${baseBuildEnvironment10.toString()};const buildEnvironment3D=${buildEnvironment3D.toString()};
-onmessage=function(e){const q=e.data;S=q.state;buildEnvironment3D(q.front,q.dir);const data=q.packed?packScenery4(environment3D):environment3D.data.slice(0,environment3D.count);postMessage({data,packed:!!q.packed,cell:envCell,season:envSeason,dir:envDirection,target:envTarget,quality:S.quality,platforms:environment3D.platforms334||[]},[data.buffer])};`}
+onmessage=function(e){const q=e.data;S=q.state;buildEnvironment3D(q.front,q.dir);const bins=q.packed?sceneryTilePlan147(environment3D):null,data=q.packed?packScenery4(environment3D,bins):environment3D.data.slice(0,environment3D.count);postMessage({data,tiles:bins?.tiles.map(({first,count,b})=>({first,count,b})),packed:!!q.packed,cell:envCell,season:envSeason,dir:envDirection,target:envTarget,quality:S.quality,platforms:environment3D.platforms334||[]},[data.buffer])};`}
 function startSceneryWorker4(){
  if(sceneryWorker4||sceneryWorkerFailed4)return;if(typeof Worker==='undefined'){sceneryWorkerFailed4=true;return}
  try{
@@ -5538,15 +5748,15 @@ function startSceneryWorker4(){
   };
  }catch(e){sceneryWorkerFailed4=true;sceneryWorker4=null}
 }
-function refreshScenery4(front,dir){
+function refreshScenery4(front,dir,underLoading=false){
  if(!sceneryWorker4&&!sceneryWorkerFailed4)startSceneryWorker4();
  if(sceneryWorker4&&!sceneryWorkerFailed4){
   if(!sceneryBusy4&&!sceneryPending4){
    sceneryBusy4=true;
-   try{sceneryWorker4.postMessage({front,dir,packed:true,state:{season:S.season,quality:S.quality,time:S.time,job:S.job?{to:S.job.to,dir:S.job.dir}:null},junction:traffic4.junction})}
+   try{sceneryWorker4.postMessage({front:Math.round((front+((S.reverse||1)<0?-180:180))/180)*180,dir,packed:true,state:{season:S.season,quality:S.quality,time:S.time,job:S.job?{to:S.job.to,dir:S.job.dir}:null},junction:traffic4.junction})}
    catch(e){sceneryBusy4=false;sceneryWorkerFailed4=true;sceneryWorker4?.terminate();sceneryWorker4=null}
   }
-  if(!sceneryChunkClose4(sceneryActive4,front,dir)&&(!sceneryMetaMatches4(bootstrapSpec4,dir)||!Number.isFinite(bootstrapFront4)||Math.abs(front-bootstrapFront4)>180)){
+  if(!underLoading&&!sceneryChunkClose4(sceneryActive4,front,dir)&&(!sceneryMetaMatches4(bootstrapSpec4,dir)||!Number.isFinite(bootstrapFront4)||Math.abs(front-bootstrapFront4)>180)){
    buildBootstrapEnvironment4(front,dir);upload3D(envBuffer,environment3D);
    bootstrapSpec4={season:S.season,dir,target:S.job?.to,quality:S.quality};
   }
@@ -6872,6 +7082,50 @@ function beginPrepShift144(){
  $('shiftPreparationSkip144').focus({preventScroll:true});
  p.timer=window.setTimeout(()=>finishPrepShift144(p,contextBroken?'webgl':'timeout'),9000);
 }
+/* Only persistent cached train meshes become resident; several small builds are interleaved with
+   the existing worker. The world's full 3D geometry is still streamed one window at a time. */
+function departureWarmList147(front){
+ const queue=[],keys=new Set(),j=S.job;
+ const add=(key,fn)=>{if(!keys.has(key)){keys.add(key);queue.push(fn)}};
+ function wheel(m){if(m.mesh.wheelRuns063?.length)rollingWheelBuffer063(m.mesh)}
+ function stock(loco,kind,index,job,traffic,far){
+  const cargo=job.cargo,n=job.count,tail=index===n-1;
+  add([loco,kind,kind==='wagon'?cargo:traffic,index%2,tail,far].join(':'),()=>{
+   const save=S.job,old=S.loco;
+   try{S.job=job;S.loco=loco;wheel(kind==='wagon'&&far?wagonFarModel147(index,tail):model3D(kind,index,traffic))}
+   finally{S.job=save;S.loco=old}
+  });
+ }
+ function consist(loco,job,traffic,includeFar){
+  stock(loco,'front',0,job,traffic,false);
+  if(loco!=='ВЛ23')stock(loco,'back',0,job,traffic,false);
+  for(const index of new Set([0,1,job.count-1].filter(i=>i>=0&&i<job.count))){
+   stock(loco,'wagon',index,job,traffic,false);
+   if(includeFar)stock(loco,'wagon',index,job,traffic,true);
+  }
+ }
+ if(!localPax044(j))consist(S.loco,j,false,true);
+ // The regional stock uses a small fixed number of forms and the same cache for AI and player.
+ for(const [type,lead] of [['head',true],['motor',true],['motor',false],['saloon',false],['rear',false]]){
+  add('emu:'+type+':'+lead,()=>wheel(emuModel040(type,lead)));
+ }
+ const bots=traffic4.bots.filter(b=>!b.done&&Math.abs(b.z-front)<620&&!isCommuterEmu040(b))
+  .sort((a,b)=>Math.abs(a.z-front)-Math.abs(b.z-front)).slice(0,5);
+ for(const b of bots)if(cargoTypes[b.cargo]&&b.count>0)consist(b.loco,{cargo:b.cargo,count:b.count},true,true);
+ for(const cargo of cargoTypes)for(const tail of [false,true])add('proxy:'+cargo.type+':'+tail,()=>trainProxy065(cargo.type,tail));
+ for(const type of ['eng-electric','eng-modern','eng-diesel','emu-head','emu-motor','emu-motor-lead','emu-saloon','emu-rear'])
+  add('proxy:'+type,()=>trainProxy065(type));
+ return queue;
+}
+function warmDepartureSlice147(p){
+ const deadline=performance.now()+3.5;
+ for(let count=0;p.warmIndex<p.warmItems.length&&count<4;count++){
+  p.warmItems[p.warmIndex++]();
+  if(performance.now()>=deadline)break;
+ }
+ return p.warmIndex>=p.warmItems.length;
+}
+
 function tickPrepShift144(){
  const p=prepShift144;if(!p)return;
  if(p.job!==S.job){finishPrepShift144(p,'skip');return}
@@ -6882,25 +7136,26 @@ function tickPrepShift144(){
  }
  if(p.phase===1){
   if(contextBroken||(!GL&&!init3D())){updateFallbackScene4();finishPrepShift144(p,'webgl');return}
-  refreshScenery4(front,dir);
+  refreshScenery4(front,dir,true);
+  p.warmItems=departureWarmList147(front);p.warmIndex=0;
   prepShiftStatus144(1,'Загружаем первый участок пути…');p.phase=2;return;
  }
  if(contextBroken||!GL||GL.isContextLost()){finishPrepShift144(p,'webgl');return}
  if(p.phase===2){
   // Passive wait: advance the existing worker upload, not a second render/scene.
   drainScenery4(front,dir);
+  if(!sceneryPending4)warmDepartureSlice147(p);
   if(!sceneryChunkClose4(sceneryActive4,front,dir)&&!sceneryWorkerFailed4){
    const b=sceneryPending4;
    if(b&&sceneryChunkClose4(b,front,dir))prepShiftStatus144(1,'Загружаем первый участок пути: '+Math.floor(b.offset*100/b.data.length)+'%');
-   else if(!sceneryBusy4&&!b)refreshScenery4(front,dir);
+   else if(!sceneryBusy4&&!b)refreshScenery4(front,dir,true);
    return;
   }
   if(sceneryWorkerFailed4&&!sceneryChunkClose4(sceneryActive4,front,dir)&&envCell===null)refreshScenery4(front,dir);
   prepShiftStatus144(2,'Подготавливаем состав и двери…');p.phase=3;return;
  }
  if(p.phase===3){
-  if(localPax044(S.job)){emuModel040('head',true);emuModel040('motor',false)}
-  else{model3D('front');if(S.loco!=='ВЛ23')model3D('back');if(S.job.count)model3D('wagon',0)}
+  if(!warmDepartureSlice147(p)){prepShiftStatus144(2,'Подготавливаем составы: '+p.warmIndex+' из '+p.warmItems.length);return}
   if(passengerJob033(S.job)){
    if(!boardingMesh061)boardingMesh061=new Mesh3D(20000);
    // Warm the same model generator used for boarding, without opening doors or changing the save.
@@ -6953,7 +7208,7 @@ function warmWorldPipeline146(){
   gl.uniform3f(loc3D.uEye,0,0,1);
   gl.uniform3f(loc3D.uSky,.29,.39,.45);
   gl.uniform4f(loc3D.uSun,.50,.70,.50,.1);
-  gl.uniform1f(loc3D.uDay,.78);
+  gl.uniform1f(loc3D.uDay,.78);gl.uniform1f(loc3D.uFog,1200);
   gl.bindBuffer(gl.ARRAY_BUFFER,probe);
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertex),gl.STREAM_DRAW);
   gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -6996,6 +7251,26 @@ function warmGaragePipeline146(){
 function startProgramBoot146(){
  const pane=$('programBoot146'),meter=$('programBootMeter146'),status=$('programBootStatus146');
  const jobs=[['Компилируем графику мира…',warmWorldPipeline146],['Готовим освещение и облака…',warmSkyPipeline146],['Готовим графику депо…',warmGaragePipeline146]];
+ if(!contextBroken){
+  const models=[()=>model3D('front'),...(S.loco==='ВЛ23'?[]:[()=>model3D('back')])];
+  for(const [kind,lead] of [['head',true],['motor',true],['motor',false],['saloon',false],['rear',false]])
+   models.push(()=>emuModel040(kind,lead));
+  for(const type of ['eng-electric','eng-modern','eng-diesel','passenger','tank'])models.push(()=>trainProxy065(type));
+  let cursor=0;
+  jobs.push(['Готовим базовые модели…',()=>{
+   // Small reusable model VBOs only, never start the route worker from the menu.
+   if(!GL||contextBroken)return false;
+   const until=performance.now()+3.5;
+   for(let n=0;cursor<models.length&&n<3;n++){
+    const m=models[cursor++]();
+    if(m.mesh.wheelRuns063?.length)rollingWheelBuffer063(m.mesh);
+    if(performance.now()>=until)break;
+   }
+   if(cursor<models.length){status.textContent='Готовим базовые модели: '+cursor+' из '+models.length;return null}
+   return true;
+  }]);
+ }
+
  let step=0,finished=false;
  const finish=(fallback=false)=>{
   if(finished)return;finished=true;
@@ -7013,6 +7288,7 @@ function startProgramBoot146(){
    if(finished)return;
    let ok=false;
    try{ok=run()}catch(e){if(!step)contextBroken=true;console.warn('[PERM VL: подготовка графики]',e)}
+   if(ok===null){requestAnimationFrame(next);return}
    if(!step&&!ok){status.textContent='3D недоступно. Запускаем игру с облегчённым видом…';contextBroken=true;requestAnimationFrame(()=>finish(true));return}
    // Count a completed check; report unavailable optional passes honestly.
    meter.value=++step;

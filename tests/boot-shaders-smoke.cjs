@@ -26,10 +26,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    return {p,errors};
   }
   const {p,errors}=await open();
-  const result=await p.evaluate(()=>({boot:bootCounts,hidden:$('programBoot146').hidden,filters:[GL.getError(),garageScene4.gl.getError()],depotGeo:garageScene4.counts[0]}));
-  assert.deepEqual(result.boot.stages,[0,1,2,3],JSON.stringify(result));assert(result.hidden);
+  const result=await p.evaluate(()=>({boot:bootCounts,hidden:$('programBoot146').hidden,filters:[GL.getError(),garageScene4.gl.getError()],depotAssets:modelCache3D.size,depotGeo:garageScene4.counts[0]}));
+  assert.deepEqual(result.boot.stages,[0,1,2,3,4],JSON.stringify(result));assert(result.hidden);
   assert.deepEqual(result.boot.firstMenu,{links:3,draws:[[3,[0,0,2,2]],[3,[0,0,2,2]],[3,[0,0,2,2]]],workers:0});
-  assert.deepEqual(result.filters,[0,0]);assert.equal(result.depotGeo,0);
+  assert.deepEqual(result.filters,[0,0]);assert.equal(result.depotGeo,0);assert(result.depotAssets>=11);
   await p.waitForTimeout(100);
   assert.equal(await p.evaluate(()=>bootCounts.workerStarts),0);
   await p.evaluate(()=>{window.programRefs=[GL,program3D,livingSky334.program,garageScene4.program];});
