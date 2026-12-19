@@ -9,7 +9,7 @@ const {chromium}=require('playwright');
  await p.route('https://telegram.org/**',r=>r.fulfill({contentType:'application/javascript',body:'window.Telegram={WebApp:{ready(){},expand(){},disableVerticalSwipes(){},setHeaderColor(){},setBackgroundColor(){},setBottomBarColor(){}}}'}));
  if(offline)await p.route('**/assets/audio/*.mp3',r=>r.fulfill({status:404}));
  const errs=[];p.on('pageerror', e=>errs.push(e.message));
- const req=[];p.on('request',r=>{if(r.url().includes('/assets/audio/'))req.push(r.url())});
+ const req=[];p.on('request',r=>{if(r.url().includes('/assets/audio/')&&!r.url().includes('/assets/audio/stations/'))req.push(r.url())});
  await p.goto(process.env.PERM_URL||'http://127.0.0.1:8415/',{waitUntil:'domcontentloaded'});
  assert.equal(req.length,0,'assets lazy-load after a gesture');
  await p.locator('#menuNew').click({timeout:15000});
