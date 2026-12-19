@@ -1,0 +1,29 @@
+Perm VL Alpha — использованные полевые аудиозаписи / field-recording credits
+
+rail-roll.mp3 and rail-joint.mp3
+«Стук колёс поезда» — Ural-66; train wheels recorded inside a carriage.
+Source: https://commons.wikimedia.org/wiki/File:Стук_колёс_поезда.ogg
+License: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+Changes: excerpts, EQ, crossfade for rolling loop / fades for joint, mono MP3 encoding.
+
+train-horn.mp3
+“WWS Signalhorntrainhorn” — Work With Sounds / Konrad Gutkowski; the source also
+credits Konrad Gutkowski and Juilan Blaschke as sound recordists.
+A recording of the pneumatic horn of a DB class 332 museum shunting locomotive;
+used as a proxy, not a recording of a VL-series locomotive.
+Source: https://commons.wikimedia.org/wiki/File:WWS_Signalhorntrainhorn.ogg
+License: Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+Changes: excerpt of the first horn blast, EQ, fades, mono MP3 encoding.
+
+air-brake.mp3
+“Train Air Brake 01.wav” — totalcult; train releasing air brake at a platform.
+Source: https://freesound.org/people/totalcult/sounds/388568/
+License: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+Changes: excerpt from source-hosted preview, EQ, gain, fades, mono MP3 encoding.
+
+forest-birds.mp3
+“Birds forest.ogg” — Barracuda1983; woodland bird calls in Fontainebleau, France.
+Source: https://commons.wikimedia.org/wiki/File:Birds_forest.ogg
+Rights: released into the public domain by the copyright holder. Where that is
+not legally possible, the uploader grants unrestricted use as described at source.
+Changes: excerpt, EQ, gain, fades, mono MP3 encoding.

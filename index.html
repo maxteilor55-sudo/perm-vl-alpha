@@ -244,7 +244,7 @@ html.telegram-miniapp body{overscroll-behavior:none}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='alpha-0.2.1';
+const PERM_VL_ALPHA_BUILD='alpha-0.2.2';
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
  const mobileHost=/^(android|android_x|ios)$/i.test(tg.platform||'');
@@ -382,7 +382,7 @@ function continueFromMenu4(){
 function mainMenu4(){
  menuReturn4=false;
  const hasJob=!!S.job,hasCareer=hasCareer4();
- S.paused=hasJob;const saveOk=save();
+ S.paused=hasJob;audioUpdate(0,true);const saveOk=save();
  const saved=hasJob?esc(stops[S.job.from].name)+' → '+esc(stops[S.job.to].name)+' · '+esc(S.loco):hasCareer?'Депо · '+esc(stops[S.station].name):'Сохранённой смены пока нет';
  openModal('mainmenu',`<section class="perm-cover" aria-labelledby="permMenuTitle">
   <picture class="perm-cover__art" aria-hidden="true"><source media="(max-width:680px)" srcset="assets/perm-winter-mobile.webp"><img src="assets/perm-winter.webp" alt="" fetchpriority="high" decoding="async" width="1600" height="1066"></picture>
@@ -433,9 +433,36 @@ let pendingImport=null;
 let ac,master,motor,motorGain,noiseGain,noiseFilter,noteClock=0,noteStep=0,railClock=0;
 function startAudio(){try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.65;master.connect(ac.destination);motor=ac.createOscillator();motor.type='sawtooth';motorGain=ac.createGain();motorGain.gain.value=0;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=350;motor.connect(f);f.connect(motorGain);motorGain.connect(master);motor.start();const buffer=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),arr=buffer.getChannelData(0);for(let i=0;i<arr.length;i++)arr[i]=Math.random()*2-1;const n=ac.createBufferSource();n.buffer=buffer;n.loop=true;noiseFilter=ac.createBiquadFilter();noiseFilter.type='lowpass';noiseFilter.frequency.value=900;noiseGain=ac.createGain();noiseGain.gain.value=0;n.connect(noiseFilter);noiseFilter.connect(noiseGain);noiseGain.connect(master);n.start()}if(ac.state==='suspended')ac.resume().catch(()=>{});}catch(e){}}
 function tone(freq,dur,vol=.06,type='sine',delay=0){if(!ac)return;let o=ac.createOscillator(),a=ac.createGain(),t=ac.currentTime+delay;o.type=type;o.frequency.value=freq;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(vol,t+.02);a.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(a);a.connect(master);o.start(t);o.stop(t+dur+.03)}
-function horn(){startAudio();if(!S.audio)return;[196,247,294].forEach(f=>tone(f,1,.05,'sawtooth'));toast('Ту-у-у!')}
+let hornLast4=-Infinity;
+function horn(){
+ startAudio();if(!S.audio||!ac||document.hidden)return;
+ const now=ac.currentTime;if(now-hornLast4<1.27)return;hornLast4=now;
+ if(!playRecorded4('horn',.54))[196,247,294].forEach(f=>tone(f,1,.05,'sawtooth'));
+ toast('Ту-у-у!');
+}
 function chime(){if(S.audio)[392,494,587,784].forEach((f,i)=>tone(f,.6,.055,'sine',i*.12))}
-function audioUpdate(dt,frozen){if(!ac)return;const active=S.audio&&!frozen;motor.frequency.setTargetAtTime(48+S.speed*2+S.throttle*6,ac.currentTime,.15);motorGain.gain.setTargetAtTime(active?(S.throttle*.002+S.speed*.00012):0,ac.currentTime,.2);noiseGain.gain.setTargetAtTime(active?(S.speed*.0007+S.air*.0002):0,ac.currentTime,.15);if(frozen)return;railClock+=dt;if(S.audio&&S.speed>2&&railClock>Math.max(.13,43.2/S.speed)){railClock=0;tone(65,.065,.025,'triangle');tone(92,.05,.02,'triangle',.09)}noteClock+=dt;if(S.music&&noteClock>.42){noteClock=0;const seq=[0,7,12,16,19,16,12,7,0,7,12,14,19,14,12,7],roots=[146.83,130.81,110,130.81];let root=roots[Math.floor(noteStep/32)%4];tone(root*Math.pow(2,seq[noteStep%16]/12),1.6,.023,'sine');if(noteStep%8===0)tone(root/2,3.8,.035,'triangle');noteStep++}}
+function audioUpdate(dt,frozen){
+ if(!ac)return;
+ const active=!frozen&&ac.state==='running',engine=active&&S.audio;
+ motor.frequency.setTargetAtTime(48+S.speed*2+S.throttle*6,ac.currentTime,.15);
+ motorGain.gain.setTargetAtTime(engine?(S.throttle*.002+S.speed*.00012):0,ac.currentTime,.20);
+ noiseGain.gain.setTargetAtTime(engine?(S.speed*.0007+S.air*.0002)*((recordedBuffers4.roll && S.railSound) ? .30 : 1):0,ac.currentTime,.15);
+ if(!active)return;
+ if(S.railSound&&S.speed>2){
+  railClock+=dt;
+  if(railClock>=Math.max(.26,43.2/S.speed)){
+   railClock=0;
+   if(recordedBuffers4.joint)playRecorded4('joint',.11+Math.min(S.speed,85)*.002,.86+Math.min(S.speed,85)*.0035);
+   else{tone(65,.065,.025,'triangle');tone(92,.05,.02,'triangle',.09)}
+  }
+ }else railClock=0;
+ noteClock+=dt;
+ if(S.music&&noteClock>.42){
+  noteClock=0;const seq=[0,7,12,16,19,16,12,7,0,7,12,14,19,14,12,7],roots=[146.83,130.81,110,130.81];
+  let root=roots[Math.floor(noteStep/32)%4];tone(root*Math.pow(2,seq[noteStep%16]/12),1.6,.023,'sine');
+  if(noteStep%8===0)tone(root/2,3.8,.035,'triangle');noteStep++;
+ }
+}
 
 function autopilot(){const remaining=distance(),targetDir=Math.sign(stops[S.job.to].km-S.pos)||S.job.dir;
  if(S.speed<.1&&targetDir!==netDir())S.reverse=targetDir*S.job.dir;
@@ -965,7 +992,7 @@ function syncPermDeviceClock4(){const n=new Date(),m=n.getHours()*60+n.getMinute
 const baseUI4=updateUI;
 updateUI=function(){syncPermDeviceClock4();baseUI4();const sig=nextSignal4(),names={red:'СТОЙ',yellow:'Внимание · 40',green:'Разрешено'},colors={red:'#ff806d',yellow:'#ffdb73',green:'#a9ee8d'};$('signalAspect').textContent=S.job?names[sig.aspect]:'Депо';$('signalDistance').textContent=S.job?`${Math.round(sig.distance)} м · ${sig.aspect==='red'?'блок занят':sig.aspect==='yellow'?'следующий блок занят':'маршрут свободен'}`:'Нет активного рейса';$('signalLamp').style.background=colors[sig.aspect];$('signalLamp').style.color=colors[sig.aspect];const months=[4,7,10,1],date=new Date(Date.UTC(1986,months[S.season]-1,S.dayNumber||1));$('clock').textContent=String(date.getUTCDate()).padStart(2,'0')+'.'+String(date.getUTCMonth()+1).padStart(2,'0')+' · '+String(Math.floor(S.time/60)).padStart(2,'0')+':'+String(Math.floor(S.time%60)).padStart(2,'0');if(protection4&&S.mode==='running'&&!S.paused)$('dispatch').textContent=sig.aspect==='red'?'АЛСН/защита: впереди занятый блок, служебное торможение.':'АЛСН/защита: ограничение 40 км/ч.';if(S.job&&playerRoute11.stationId>=0&&playerRoute11.lane!==PLAYER_LANE4){const st=stops[playerRoute11.stationId],d=Math.abs(st.km-S.pos);if(d<4.2)$('dispatch').textContent=`Диспетчер: ${st.name}, маршрут на ${playerRoute11.trackNo}-й путь — ${playerRoute11.reason}.`;}if(S.job&&S.speed<.2&&sig.aspect==='green'&&S.brake>90&&!S.auto)$('dispatch').textContent='Маршрут открыт. Отпустите тормоз и добавьте тягу.';if($('cabSpeed4'))$('cabSpeed4').textContent=Math.round(S.speed);if($('cabAmp4'))$('cabAmp4').textContent=S.throttle;if($('cabBrake4'))$('cabBrake4').textContent=Math.round(S.brake)+'%';if($('cabSignalText4'))$('cabSignalText4').textContent=names[sig.aspect].toUpperCase();if($('cabSignalDist4'))$('cabSignalDist4').textContent=Math.round(sig.distance)+' м';if($('cabSignalLamp4')){const cc=colors[sig.aspect];$('cabSignalLamp4').style.background=cc;$('cabSignalLamp4').style.color=cc}const grade=routeGrade4(S.pos)*1000;if($('cabGrade4'))$('cabGrade4').textContent=(grade>=0?'+':'')+grade.toFixed(1)+'‰';if($('cabVolt4'))$('cabVolt4').textContent=(S.throttle>0?(2.85+Math.min(.18,S.speed/600)).toFixed(1):'3.0')+' кВ';if($('routeGradeChip4'))$('routeGradeChip4').textContent=(grade>=0?'+':'')+grade.toFixed(1)+'‰';if($('routeLimitChip4'))$('routeLimitChip4').textContent=S.limit+' км/ч';if($('routeNextChip4'))$('routeNextChip4').textContent=segmentInfo().next.name;$('physics').textContent=`Тяга ${Math.round(S.tractionForce)} кН · уклон ${(grade>=0?'+':'')+grade.toFixed(1)}‰ · ТМ ${(5-S.air*.015).toFixed(1)} бар`};
 const baseSettings4=settings;
-settings=function(){baseSettings4();const extra=`<h3>Погода, звук и графика</h3><div class="settingsgrid"><div><label for="weatherSelect4">Погода</label><select id="weatherSelect4">${Object.entries(weatherNames4).map(([k,v])=>`<option value="${k}" ${S.weatherMode===k?'selected':''}>${v}</option>`).join('')}</select></div><div><label for="qualitySelect4">Качество изображения</label><select id="qualitySelect4"><option value="auto" ${S.quality==='auto'?'selected':''}>Авто · баланс</option><option value="low" ${S.quality==='low'?'selected':''}>Экономия батареи</option><option value="high" ${S.quality==='high'?'selected':''}>Высокое</option></select></div><button id="railSound4">Стук колёс: ${S.railSound?'вкл':'выкл'}</button><button id="ambientSound4">Природа и дождь: ${S.ambientSound?'вкл':'выкл'}</button></div><p class="notice">Звуки локомотива, стук колёс, окружение и музыка включаются независимо. Для звука сначала коснитесь кнопки игры. Проведите вверх — камера поднимается; щипок меняет расстояние. Игровое ускорение движения ×4,2: Пермь II → Кунгур занимает около 22–26 минут, весь путь до Екатеринбурга — примерно 80–96 минут в зависимости от сигналов и профиля. Все 69 путевых точек идут в исходном порядке; станционные схемы, застройка и диспетчерские маршруты являются игровым приближением.</p>`;const box=document.createElement('section');box.innerHTML=extra;$('modal').appendChild(box);$('weatherSelect4').onchange=e=>{S.weatherMode=e.target.value;S.weather=true;envCell=null;save()};$('qualitySelect4').onchange=e=>{S.quality=e.target.value;save()};for(const [id,key,label]of[['railSound4','railSound','Стук колёс'],['ambientSound4','ambientSound','Природа и дождь']])$(id).onclick=()=>{S[key]=!S[key];$(id).textContent=label+': '+(S[key]?'вкл':'выкл');startAudio();save()};$('soundBtn').textContent='Локомотив: '+(S.audio?'вкл':'выкл');$('soundBtn').onclick=()=>{S.audio=!S.audio;$('soundBtn').textContent='Локомотив: '+(S.audio?'вкл':'выкл');startAudio();save()};$('weatherBtn').textContent='Погода: '+(S.weather?'вкл':'выкл');$('weatherBtn').onclick=()=>{S.weather=!S.weather;$('weatherBtn').textContent='Погода: '+(S.weather?'вкл':'выкл');save()}}
+settings=function(){baseSettings4();const extra=`<h3>Погода, звук и графика</h3><p class="notice"><a href="./assets/audio/credits.txt" target="_blank" rel="noopener noreferrer">Источники и лицензии аудиозаписей</a></p><div class="settingsgrid"><div><label for="weatherSelect4">Погода</label><select id="weatherSelect4">${Object.entries(weatherNames4).map(([k,v])=>`<option value="${k}" ${S.weatherMode===k?'selected':''}>${v}</option>`).join('')}</select></div><div><label for="qualitySelect4">Качество изображения</label><select id="qualitySelect4"><option value="auto" ${S.quality==='auto'?'selected':''}>Авто · баланс</option><option value="low" ${S.quality==='low'?'selected':''}>Экономия батареи</option><option value="high" ${S.quality==='high'?'selected':''}>Высокое</option></select></div><button id="railSound4">Стук колёс: ${S.railSound?'вкл':'выкл'}</button><button id="ambientSound4">Природа и дождь: ${S.ambientSound?'вкл':'выкл'}</button></div><p class="notice">Звуки локомотива, стук колёс, окружение и музыка включаются независимо. Для звука сначала коснитесь кнопки игры. Проведите вверх — камера поднимается; щипок меняет расстояние. Игровое ускорение движения ×4,2: Пермь II → Кунгур занимает около 22–26 минут, весь путь до Екатеринбурга — примерно 80–96 минут в зависимости от сигналов и профиля. Все 69 путевых точек идут в исходном порядке; станционные схемы, застройка и диспетчерские маршруты являются игровым приближением.</p>`;const box=document.createElement('section');box.innerHTML=extra;$('modal').appendChild(box);$('weatherSelect4').onchange=e=>{S.weatherMode=e.target.value;S.weather=true;envCell=null;save()};$('qualitySelect4').onchange=e=>{S.quality=e.target.value;save()};for(const [id,key,label]of[['railSound4','railSound','Стук колёс'],['ambientSound4','ambientSound','Природа и дождь']])$(id).onclick=()=>{S[key]=!S[key];$(id).textContent=label+': '+(S[key]?'вкл':'выкл');startAudio();save()};$('soundBtn').textContent='Локомотив: '+(S.audio?'вкл':'выкл');$('soundBtn').onclick=()=>{S.audio=!S.audio;$('soundBtn').textContent='Локомотив: '+(S.audio?'вкл':'выкл');startAudio();save()};$('weatherBtn').textContent='Погода: '+(S.weather?'вкл':'выкл');$('weatherBtn').onclick=()=>{S.weather=!S.weather;$('weatherBtn').textContent='Погода: '+(S.weather?'вкл':'выкл');save()}}
 
 // ===== EARLY ACCESS 0.12.14: living railway / route diversity pass =====
 let playerRoute11={stationId:-1,lane:null,trackNo:0,reason:'',assigned:false};
@@ -1049,13 +1076,102 @@ function renderTrainLights11(front){if(!GL||!(S.time<390||S.time>1080))return;if
  for(const b of traffic4.bots){if(b.done||b.routeState==='parked'||Math.abs(b.z-front)>AI_VIEW4)continue;const p=botLampPose125(b);for(let i=0;i<2;i++){const a=p.fronts[i],q=p.beams[i],r=p.rears[i],g=p.rearGlow[i];mesh.beam(a,q,.065,'#ffe8a6');mesh.transform(a[0],a[1],a[2]);mesh.box(0,0,0,.24,.24,.20,'#fff6c9');mesh.transform(r[0],r[1],r[2]);mesh.box(0,0,0,.22,.22,.18,'#ef3d32');mesh.beam(r,g,.035,'#c72f2b')}}
  upload3D(lightBuffer11,mesh);GL.uniform3fv(loc3D.uTranslate,[0,0,0]);GL.uniform2fv(loc3D.uRotation,[1,0]);renderMesh3D(lightBuffer11,mesh)}
 const dynamicLightsBase126=dynamicLights12;dynamicLights12=function(front){const data=dynamicLightsBase126(front),night=(S.time<390||S.time>1080);if(!night||!S.job)return data;const p=playerLampPose126(front);const slots=[{x:(p.fronts[0][0]+p.fronts[1][0])*.5,y:(p.fronts[0][1]+p.fronts[1][1])*.5,z:(p.fronts[0][2]+p.fronts[1][2])*.5-front,r:56},{x:(p.rears[0][0]+p.rears[1][0])*.5,y:(p.rears[0][1]+p.rears[1][1])*.5,z:(p.rears[0][2]+p.rears[1][2])*.5-front,r:-16}];for(let i=0;i<Math.min(2,slots.length);i++){const o=(14+i)*4,L=slots[i];if(o+3<data.length){data[o]=L.x;data[o+1]=L.y;data[o+2]=L.z;data[o+3]=L.r}}return data}
-let environmentGain4=null,environmentFilter4=null,birdClock4=0;
+// Recorded audio bank. The files are small, local, and fetched once after a play gesture.
+// Attribution and edits: assets/audio/credits.txt.
+const recordedFiles4={roll:'rail-roll.mp3',joint:'rail-joint.mp3',horn:'train-horn.mp3',brake:'air-brake.mp3',birds:'forest-birds.mp3'};
+const recordedBuffers4=Object.create(null),recordedShots4=Object.create(null);
+let recordedLoad4=false,rollingSource4=null,rollingGain4=null,brakeLast4=null,brakePending4=false,brakeCooldown4=0,birdWait4=7,brakeNoise4=null;
+function loadRecorded4(){
+ if(!ac||recordedLoad4)return;
+ recordedLoad4=true;
+ for(const [key,file] of Object.entries(recordedFiles4)){
+  fetch('./assets/audio/'+file)
+   .then(r=>{if(!r.ok)throw Error('audio asset '+r.status);return r.arrayBuffer()})
+   .then(data=>new Promise((resolve,reject)=>ac.decodeAudioData(data,resolve,reject)))
+   .then(buffer=>{if(buffer?.duration>0)recordedBuffers4[key]=buffer})
+   .catch(()=>{}); // The offline and unsupported-codec paths use the original synthesis.
+ }
+}
+function stopRecordedShot4(key){
+ const item=recordedShots4[key];if(!item)return;
+ delete recordedShots4[key];
+ const t=ac.currentTime;
+ try{item.gain.gain.cancelScheduledValues(t);item.gain.gain.setTargetAtTime(0,t,.015);item.source.stop(t+.075)}catch(e){}
+}
+function playRecorded4(key,gain,rate=1,buffer=recordedBuffers4[key]){
+ if(!ac||ac.state!=='running'||!buffer||recordedShots4[key])return false;
+ try{
+  const source=ac.createBufferSource(),node=ac.createGain();
+  source.buffer=buffer;source.playbackRate.value=rate;node.gain.value=gain;
+  source.connect(node);node.connect(master);
+  const item={source,gain:node};recordedShots4[key]=item;
+  source.onended=()=>{source.disconnect();node.disconnect();if(recordedShots4[key]===item)delete recordedShots4[key]};
+  source.start();return true;
+ }catch(e){delete recordedShots4[key];return false}
+}
+function playBrake4(gain){
+ if(recordedBuffers4.brake){playRecorded4('brake',gain,1.05);return}
+ // Soft, filtered hiss also works when the recording is unavailable.
+ if(!brakeNoise4){
+  const n=Math.floor(ac.sampleRate*.56);brakeNoise4=ac.createBuffer(1,n,ac.sampleRate);
+  const samples=brakeNoise4.getChannelData(0);let smoothing=0;
+  for(let i=0;i<n;i++){smoothing=smoothing*.68+(Math.random()*2-1)*.32;const p=i/n;samples[i]=smoothing*Math.min(1,p*22)*(1-p)*(1-p)}
+ }
+ playRecorded4('brake',gain*.16,1,brakeNoise4);
+}
+function recordedRolling4(active,speed){
+ if(!ac||!recordedBuffers4.roll)return;
+ if(active&&speed>1.5&&!rollingSource4&&ac.state==='running'){
+  try{
+   const source=ac.createBufferSource(),gain=ac.createGain();
+   source.buffer=recordedBuffers4.roll;source.loop=true;gain.gain.value=0;
+   source.connect(gain);gain.connect(master);source.start();
+   rollingSource4=source;rollingGain4=gain;
+  }catch(e){return}
+ }
+ if(!rollingSource4)return;
+ const t=ac.currentTime,linear=clamp(speed/85,0,1);
+ rollingGain4.gain.setTargetAtTime(active&&speed>1.5?(.09+.46*linear)*Math.min(1,speed/12):0,t,.15);
+ if(active&&speed>1.5)rollingSource4.playbackRate.setTargetAtTime(.70+.58*linear,t,.25);
+}
+
+let environmentGain4=null,environmentFilter4=null;
 const baseAudioStart4=startAudio;
-startAudio=function(){baseAudioStart4();if(!ac||environmentGain4)return;try{const buffer=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),data=buffer.getChannelData(0);let brown=0;for(let i=0;i<data.length;i++){brown=(brown+(Math.random()*2-1)*.06)/1.04;data[i]=brown*3}const source=ac.createBufferSource();source.buffer=buffer;source.loop=true;environmentFilter4=ac.createBiquadFilter();environmentFilter4.type='lowpass';environmentFilter4.frequency.value=600;environmentGain4=ac.createGain();environmentGain4.gain.value=0;source.connect(environmentFilter4);environmentFilter4.connect(environmentGain4);environmentGain4.connect(master);source.start()}catch(e){}};
+startAudio=function(){baseAudioStart4();loadRecorded4();if(!ac||environmentGain4)return;try{const buffer=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),data=buffer.getChannelData(0);let brown=0;for(let i=0;i<data.length;i++){brown=(brown+(Math.random()*2-1)*.06)/1.04;data[i]=brown*3}const source=ac.createBufferSource();source.buffer=buffer;source.loop=true;environmentFilter4=ac.createBiquadFilter();environmentFilter4.type='lowpass';environmentFilter4.frequency.value=600;environmentGain4=ac.createGain();environmentGain4.gain.value=0;source.connect(environmentFilter4);environmentFilter4.connect(environmentGain4);environmentGain4.connect(master);source.start()}catch(e){}};
 const baseAudioUpdate4=audioUpdate;
-audioUpdate=function(dt,frozen){const rail=S.railSound;const clock=railClock; // separate rhythmic joint clicks from motor/running noise
- if(!rail)railClock=-1e6;baseAudioUpdate4(dt,frozen);if(!rail)railClock=clock;
- if(!ac)return;if(rail&&!S.audio&&!frozen&&S.speed>2&&railClock>Math.max(.13,43.2/S.speed)){railClock=0;tone(65,.065,.025,'triangle');tone(92,.05,.02,'triangle',.09)}if(environmentGain4){const w=weather4(),rain=w==='rain';environmentGain4.gain.setTargetAtTime(!frozen&&S.ambientSound?(rain?.15:.035):0,ac.currentTime,.25);environmentFilter4.frequency.setTargetAtTime(rain?1800:450,ac.currentTime,.5)}if(frozen)return;birdClock4+=dt;if(S.ambientSound&&S.time>330&&S.time<1140&&weather4()!=='rain'&&S.season!==3&&birdClock4>7){birdClock4=0;tone(1380,.12,.011,'sine');tone(1780,.10,.009,'sine',.15);tone(1490,.15,.008,'sine',.3)}};
+audioUpdate=function(dt,frozen){
+ if(!ac)return;
+ const active=!frozen&&ac.state==='running',w=weather4(),rain=w==='rain',speed=Math.max(0,S.speed);
+ baseAudioUpdate4(dt,!active);
+ recordedRolling4(active&&S.railSound,speed);
+ if(!active||!S.railSound)stopRecordedShot4('joint');
+ if(environmentGain4){
+  environmentGain4.gain.setTargetAtTime(active&&S.ambientSound?(rain?.15:.035):0,ac.currentTime,.25);
+  environmentFilter4.frequency.setTargetAtTime(rain?1800:450,ac.currentTime,.5);
+ }
+ const birds=active&&S.ambientSound&&S.time>330&&S.time<1140&&!rain&&S.season!==3&&speed<45;
+ if(!birds)stopRecordedShot4('birds');
+ else{
+  birdWait4-=dt;
+  if(birdWait4<=0){
+   if(recordedBuffers4.birds){playRecorded4('birds',.19*(1-speed/70),.96+Math.random()*.08);birdWait4=16+Math.random()*14}
+   else{tone(1380,.12,.011,'sine');tone(1780,.10,.009,'sine',.15);tone(1490,.15,.008,'sine',.3);birdWait4=7+Math.random()*4}
+  }
+ }
+ if(!active||!S.audio||!S.job||S.mode!=='running'){
+  brakeLast4=null;brakePending4=false;stopRecordedShot4('brake');
+  if(!active||!S.audio)stopRecordedShot4('horn');return;
+ }
+ brakeCooldown4=Math.max(0,brakeCooldown4-dt);
+ const brake=S.brake;
+ if(brakeLast4!==null&&Math.abs(brake-brakeLast4)>=14){
+  brakePending4=true;brakeLast4=brake;
+ }else if(brakeLast4===null)brakeLast4=brake;
+ if(brakePending4&&brakeCooldown4===0){
+  brakePending4=false;brakeCooldown4=3.0;playBrake4(.42);
+ }
+};
+
 function setupUpgrade4(){if(S.weatherMode==='clear')S.weatherMode='auto';if(MOBILE_4&&S.quality==='auto')S.quality='low';startSceneryWorker4();$('trafficBtn').onclick=trafficPanel4;$('settingsBtn').onclick=settings;$('collapseControls').onclick=()=>{const collapsed=document.body.classList.toggle('controls-collapsed');$('collapseControls').textContent=collapsed?'⌃':'⌄'};resetTraffic4()}
 
 // Stable renderer bootstrap: the UI/game loop must never wait for the full scenery mesh.
