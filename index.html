@@ -459,7 +459,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-3.0.8';
+const PERM_VL_ALPHA_BUILD='beta-3.0.9';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -9741,9 +9741,30 @@ function refreshCommuterSlots040(){
   if(!traffic4.interlocks[key])traffic4.interlocks[key]={owner:b.id,stationId:r.stationId,side:r.side,tc:r.tc};
  }
 }
+// A displaced or previously released train can retain a dwell token after its
+// last vehicle has cleared those points. Reconcile only that old token;
+// movement still goes through the actual next signal and collision guards.
+function retirePassedCommuterDwell309(b,st,now){
+ if(!S.job||S.mode!=='running'||!st||st.op||b.done||b.terminal040||b.departureArmed040||
+    (b.dir!==1&&b.dir!==-1)||b.serviceStop040!==st.id||b.serviceSlot040?.id!==st.id||
+    b.from!==st.id||b.departStation!==st.id||!(b.readyVisual040<=now))return false;
+ const next=b.servicePlan040?.[b.serviceIndex040],dest=stops[next?.id];
+ if(!dest||dest.id!==b.to||b.arriveStation!==dest.id)return false;
+ const tc=throatCenter4(st,b.dir),end=dest.km*WORLD_PER_KM*S.job.dir;
+ if((end-tc)*b.dir<=75||(end-b.z)*b.dir<0)return false;
+ const range=botRange4(b),tail=b.dir>0?range[0]:range[1];
+ if(!Number.isFinite(tail)||(tail-tc)*b.dir<=75)return false;
+ const key=throatKey4(st.id,b.dir),slots=traffic4.commuterThroats040;
+ if(slots?.[key]?.id===b.id)delete slots[key];
+ b.wait=0;b.delivered=false;b.serviceStop040=null;b.serviceSlot040=null;
+ b.routeState='line';
+ b.plannedDeparture=next.depart==null?null:b.serviceClock040+next.depart*COMMUTER_CLOCK_SCALE040;
+ return true;
+}
 function holdCommuter040(b){
  if(!b.servicePlan040||b.serviceStop040==null||b.departureArmed040)return false;
  const now=S.visualTime||0,remaining=b.readyVisual040-now;
+ if(retirePassedCommuterDwell309(b,stops[b.serviceStop040],now))return false;
  if(remaining>0){b.wait=remaining;b.speed=0;b.routeState=b.terminal040?'terminal_dwell':'passenger_stop';return true}
  if(b.terminal040){b.wait=0;b.speed=0;b.routeState='terminus';return true;}
  if(!commuterDeparturePermit040(b,stops[b.serviceStop040])){
