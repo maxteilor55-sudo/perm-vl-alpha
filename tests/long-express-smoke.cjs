@@ -8,7 +8,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
  await p.route('https://telegram.org/js/telegram-web-app.js*',r=>r.abort());
  await p.addInitScript(()=>{let s=54108;Math.random=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}});
  await p.goto(process.env.PERM_URL||'http://127.0.0.1:8552/');
- assert.equal(await p.evaluate(()=>PERM_VL_ALPHA_BUILD),'beta-2.0.7');
+ assert.equal(await p.evaluate(()=>PERM_VL_ALPHA_BUILD),'beta-2.0.8');
  await p.locator('#menuNew').click();
  if(await p.locator('#garageMenu').isVisible()){await p.locator('#garageMenu').click();await p.locator('#menuNew').click()}
  const dir=process.env.PERM_EAST==='1'?1:-1,from=dir>0?0:68,to=process.env.PERM_SHORT==='1'?57:dir>0?68:0;

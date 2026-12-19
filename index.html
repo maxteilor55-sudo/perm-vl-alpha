@@ -459,7 +459,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-2.0.7';
+const PERM_VL_ALPHA_BUILD='beta-2.0.8';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -9369,8 +9369,14 @@ function yardWorldRoom076(){
 function yardProtectPlayer076(b,st,y){
  const dir=playerWorldDir4(),p=playerRange4(),center=st.km*WORLD_PER_KM*S.job.dir,
    tail=dir>0?p[0]:p[1],front=playerFront4();
- // At a fresh origin, hold seed traffic until the whole player train has cleared its exit.
- if(y.cold&&S.job.from===st.id)return (throatCenter4(st,dir)-tail)*dir> -90;
+ // The staffed terminal can work while its player train is standing in the berth.
+ // The existing departure permit still checks the entire route and takes the
+ // shared throat lock. If the driver requests departure first, yield as before.
+ if(y.cold&&S.job.from===st.id){
+  const observing=st.id===68&&S.mode==='running'&&dir===1&&!S.auto&&S.speed<=.15&&S.throttle===0;
+  if(observing)return false;
+  return (throatCenter4(st,dir)-tail)*dir> -90
+ }
  // A staged train on the same outbound throat should not seize it from a through player
  // already near its entry. Normal dispatcher arbitration resumes when the tail clears.
  if(b.dir!==dir||st.id===S.job.to)return false;
@@ -9426,7 +9432,7 @@ function makeYardStock045(st,dir,cold,slot){
  if(!target)return null;
  const seed=shiftTrafficSeed158(),key=st.id*257+slot*73+(dir>0?7:29),pick=i=>yardRand158(seed,key+i),
   id=++traffic4.serial,canEmu=traffic4.bots.filter(b=>!b.done&&b.emu==='ed4m').length<3,
-  plan=canEmu&&pick(1)<(slot===0?.37:.16)?commuterPlan040(st.km,geo,st.id):null,
+  plan=canEmu&&(cold&&st.id===68&&slot===0||pick(1)<(slot===0?.37:.16))?commuterPlan040(st.km,geo,st.id):null,
   express=!plan&&pick(2)<(stationTrackCount4(st.id)>=10?.23:.09),
   fleet=express?['ВЛ10','ВЛ11','ВЛ23','2ЭС6']:['ВЛ8','ВЛ10','ВЛ11','ВЛ23','2ЭС6','2ЭС10','2ТЭ116','2ТЭ10В'],
   b={id,z:center,dir,count:(plan||express?[4,6,8]:[4,4,6,8])[Math.floor(pick(3)*(plan||express?3:4))],
@@ -9451,8 +9457,8 @@ function makeYardStock045(st,dir,cold,slot){
    if(!yardRoadAvailable045(st,b,cold))continue;
    b.committedPath036=true;
    // Some departures are due before the player reaches the yard. Others wait alongside.
-   const dwell=12+Math.floor(pick(65)*76),early=!cold&&pick(66)<.45;
-   b.yardStock045={station:st.id,phase:'staged',cold,due:early?now+8+Math.floor(pick(67)*43):null,readyAt,born:now,dwell};
+   const cityStart=cold&&st.id===68,dwell=cityStart?9+slot*22+Math.floor(pick(65)*10):12+Math.floor(pick(65)*76),early=!cold&&pick(66)<.45;
+   b.yardStock045={station:st.id,phase:'staged',cold,due:cityStart?now+dwell:early?now+8+Math.floor(pick(67)*43):null,readyAt,born:now,dwell};
    b.routeState='yard_parked';b.wait=60;traffic4.bots.push(b);return b;
   }
  }
@@ -9516,9 +9522,49 @@ function yardDispatch045(b){
  const seconds=Number.isFinite(y.due)?Math.max(0,Math.ceil(Math.max(y.due,y.readyAt)-(S.visualTime||0))):null;
  return '<small>Стоянка на боковом пути'+(seconds===null?' · рейс назначен':' · отправление через '+seconds+' с')+'</small>';
 }
+// Place only the first inbound service before gameplay is visible. Further
+// traffic continues to use the normal out-of-sight portals and service clock.
+function seedEastTerminalArrival208(st){
+ const j=S.job;
+ if(st.id!==68||j?.from!==68||j.dir!==-1)return null;
+ const roster=traffic4.bots,existing=roster.find(b=>!b.done&&b.dir===-1&&b.serviceDestination===68),
+  portal=existing&&trafficDistance037(existing)>AI_VIEW4&&!existing.committedPath036;
+ if(existing&&!portal){existing.terminalInbound208=true;return existing}
+ if(!existing&&roster.filter(b=>!b.done&&isCommuterEmu040(b)).length>=3)return null;
+ const center=st.km*WORLD_PER_KM*j.dir,id=existing?.id??++traffic4.serial;
+ let chosen=null;
+ // Only a freshly generated, off-screen duplicate may be replaced here.
+ // Leave it intact unless the earlier approach passes every admission check.
+ if(portal)existing.done=true;
+ try{
+  for(const start of [1130,1260,1420,1580]){
+   const z=center+start,plan=commuterPlan040(z/WORLD_PER_KM*j.dir,1);
+   if(!plan||plan.destination!==68||plan.route[plan.upcoming]?.id!==68)break;
+   const b={id,z,dir:-1,count:4,loco:'ВЛ10',cargo:passengerCargoId033,speed:15,wait:0,done:false,delivered:false};
+   configureCommuter040(b,plan);
+   for(const lane of stationOffsetsFor4(68).filter(l=>l>OPPOSITE_LANE4+.1)){
+    b.arriveLane=lane;b.routeLane=lane;
+    if(!botRailInvariant4(b)||!botConsistOnPhysicalRail1212(b)||anyBotOverlap1211(b,35)||overlapPlayer1211(b,45))continue;
+    if(!commuterPathClear040(b,z,center))continue;
+    b.committedPath036=true;b.terminalInbound208=true;chosen=b;break
+   }
+   if(chosen)break
+  }
+ }finally{if(portal)existing.done=false}
+ if(chosen){
+  if(portal)roster.splice(roster.indexOf(existing),1,chosen);else roster.push(chosen);
+  return chosen
+ }
+ if(existing)existing.terminalInbound208=true;
+ return existing||null
+}
 const yardResetBase076=resetTraffic4;
 resetTraffic4=function(){
- yardResetBase076();if(yardMayStageOrigin076())stageYard045(stops[S.job.from],true)
+ yardResetBase076();
+ if(yardMayStageOrigin076()){
+  const st=stops[S.job.from];stageYard045(st,true);
+  seedEastTerminalArrival208(st)
+ }
 };
 const yardAcceptBase045=acceptJob;
 acceptJob=function(){
