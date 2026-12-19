@@ -459,7 +459,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-3.0.2';
+const PERM_VL_ALPHA_BUILD='beta-3.0.3';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -6317,7 +6317,34 @@ function stationFloodlights11(mesh,st,z){const yard=st.op?12:stationYardHalf4(st
 function stationExtras11(mesh,st,z){const y=trackHeight(z),night=(S.time??780)<360||(S.time??780)>1110;if(st.op){const dir=z<0?-1:1,slabs=paxSlabs061(st,dir);drawPaxSlabs061(mesh,st,dir,night);for(const q of slabs){mesh.transform(q.x,q.y,q.z,q.yaw);const shelterZ=(st.id%2?5:-5);mesh.box(0,2.15,shelterZ,2.5,.16,4.8,['#6c7a74','#7d7365','#687a7c','#77736b'][st.id%4]);mesh.box(0,1.25,shelterZ,2.1,2.5,.12,night?'#d9b677':'#577980');for(const end of[-1,1])mesh.box(end*1.04,1.39,shelterZ+.06,.12,1.65,.18,'#546665');mesh.box(0,1.04,shelterZ+.68,1.6,.12,.43,'#775f4c');mesh.box(0,.84,shelterZ+.68,.09,.35,.30,'#444e50')}footbridge11(mesh,st,z+(st.id%2?12:-12),18,true);stationFloodlights11(mesh,st,z);return}
  const yard=stationYardHalf4(st.id);if(st.id!==0)footbridge11(mesh,st,z+(st.id%2?26:-26),yard*2+18,false);stationFloodlights11(mesh,st,z);const kind=stationMetaFor4(st.id).kind,garages=kind==='sorting'||kind==='industrial'?5:kind==='city'||kind==='junction'?3:2;for(const side of[-1,1])for(let g=0;g<garages;g++){const xx=trackX(z)+side*(yard+26+g*10),zz=z-85+g*34+(side>0?12:0),yy=terrainHeight(xx,zz),col=['#77796f','#74695c','#65736c','#8b8372'][(st.id+g)%4];mesh.transform(xx,yy,zz);mesh.box(0,2.3,0,8,4.6,12,col);mesh.box(0,4.75,0,8.7,.30,12.7,'#434f4b');mesh.box(side<0?4.05:-4.05,2.0,0,.10,3.5,5.4,'#344846');if(night)mesh.box(side<0?4.12:-4.12,3.0,-4,.06,1.1,1.5,'#f1d488')}}
 function car11(mesh,x,z,seed,truck=false,hatch=false,yaw=0,roadY=null){const y=roadY??terrainHeight(x,z),col=['#6e7f86','#a75f4a','#d2c6a6','#476c5e','#808087'][Math.floor(rnd(seed)*5)];mesh.transform(x,y,z,yaw);if(truck){mesh.box(0,.75,0,2.5,1.5,5.8,col);mesh.box(0,1.9,1.2,2.4,2.3,3.0,'#b9b4a3');mesh.box(0,.48,-2.8,2.4,.65,1.0,'#4a514e')}else{mesh.box(0,.55,0,1.8,1.1,hatch?3.2:4.2,col);mesh.box(0,1.15,hatch?.1:.4,1.55,.75,hatch?1.65:2.0,'#729098');for(const sx of[-.78,.78])for(const zz of[-1.25,1.25])mesh.cylinder(sx,.32,zz,.30,.16,'#283330',7,'x')}}
-const crossings11=[6.6,17.2,31.5,47.8,61.2,78.4,92.8,116.4,139.5,159.2,181.8,204.1,224.6,248.7,272.8,295.6,320.2,344.4,365.5];
+// Road map anchors are approximate. Snap every level crossing onto plain track,
+// outside platforms and station switches, without moving the rail or passenger stops.
+const crossingAnchors303=[6.6,17.2,31.5,47.8,61.2,78.4,92.8,116.4,139.5,159.2,181.8,204.1,224.6,248.7,272.8,295.6,320.2,344.4,365.5];
+function planCrossings303(anchors){
+ const end=stops.at(-1).km*WORLD_PER_KM,
+  protectedStops=stops.map(st=>({z:st.km*WORLD_PER_KM,
+   // A halt has two short side decks; at larger stops include the entire turnout fan.
+   half:st.op?(30+(st.id%4)*5)*.5+12:stationYardLength4(st.id)+42}));
+ const legal=z=>{
+  const yaw=trackYaw(z);
+  // Project the whole 640 m road strip (including its 6.8 m gravel verges)
+  // onto chainage. Checking the center alone misses diagonal overlaps.
+  const extent=320*Math.abs(Math.sin(yaw))+6.8*Math.abs(Math.cos(yaw));
+  return protectedStops.every(p=>Math.abs(p.z-z)>p.half+extent);
+ };
+ return anchors.flatMap((km,i)=>{
+  const origin=km*WORLD_PER_KM,
+   lo=i===0?36:(anchors[i-1]+km)*WORLD_PER_KM*.5+36,
+   hi=i===anchors.length-1?end-36:(km+anchors[i+1])*WORLD_PER_KM*.5-36;
+  for(let offset=0;offset<=Math.max(origin-lo,hi-origin);offset+=4)
+   for(const z of offset===0?[origin]:[origin-offset,origin+offset])
+    if(z>=lo&&z<=hi&&legal(z))return [z/WORLD_PER_KM];
+  // If a future layout leaves no safe gap, omit this crossing rather than paving a platform.
+  return [];
+ });
+}
+// Mesh, worker, map, traffic, gates and bells all consume the same resolved coordinates.
+const crossings11=planCrossings303(crossingAnchors303);
 function crossingGround122(x,z){
  // Sample the same two coarse triangles as the near terrain, not a second flat plane.
  const step=S.quality==='low'?66:S.quality==='high'?38:48;
