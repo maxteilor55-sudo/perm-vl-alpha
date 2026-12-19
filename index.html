@@ -342,7 +342,7 @@ main.shell .controls3d .job-actions #endTrip035{background:#232b2e;border-color:
 .garage-palette161{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
 .garage-palette161 select{width:100%;margin-top:5px}.garage-palette161 label{font-size:12px}
 .garage-work161{padding:9px 0;border-top:1px solid #554f43}.garage-work161 summary{cursor:pointer;color:#ecd5a7}
-.garage-work161 .depot-grid{gap:7px}body:has(.garage-modal) .toast{top:auto!important;bottom:calc(18px + env(safe-area-inset-bottom))!important}.garage-shift161{color:#ddd3bf;margin-top:8px;font-size:11px}
+.garage-work161 .depot-grid{gap:7px}.garage-modal.order-open162 .garage-hero{position:sticky;top:0;z-index:5;height:clamp(177px,42dvh,350px)}.garage-orders162{padding:9px 0}.garage-orders162 summary{font-weight:750;color:#e9cf9d;cursor:pointer;padding:9px 0}.garage-secondary162{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.garage-secondary162 button{min-height:37px}.garage-home162 .garage-hero{height:clamp(337px,61dvh,620px)}body:has(.garage-modal) .toast{top:auto!important;bottom:calc(18px + env(safe-area-inset-bottom))!important}.garage-shift161{color:#ddd3bf;margin-top:8px;font-size:11px}
 .garage-unavailable161{display:grid;place-items:center;position:absolute;inset:0;text-align:center;padding:35px;color:#eddfca;background:#282727}
 .garage-unavailable161[hidden]{display:none}
 @media(max-width:520px){.garage-hero{height:clamp(320px,57dvh,539px)}.garage-tool161{column-gap:3px}.garage-tool161 button{padding-inline:6px;min-height:34px}}
@@ -369,12 +369,12 @@ main.shell .controls3d .job-actions #endTrip035{background:#232b2e;border-color:
 </section>
 <div id="pauseBadge" class="pausebadge" hidden>ПАУЗА</div><div id="renderError" class="render-error" hidden></div></section>
 <div class="dispatch"><i class="lamp"></i><span id="dispatch">Получите задание в депо.</span></div><div class="progress"><div id="progress"></div></div><button id="miniMapBtn" class="routebar"><span id="routeStart">ПЕРМЬ II</span><span id="routeDistance">Карта маршрута ↗</span><span id="routeEnd">ЕКАТЕРИНБУРГ</span></button>
-<section class="controls3d" aria-label="Пульт машиниста"><div class="drive-actions"><button id="pauseBtn">Ⅱ Пауза</button><button id="autoBtn" aria-label="Автоведение" aria-pressed="false">Авто: выкл</button><button id="hornBtn">Гудок</button><button id="reverseBtn">Реверс</button><button id="emergencyBtn" class="danger" aria-label="Экстренное торможение" title="Экстренное торможение">Экстр. стоп</button></div><div class="levers"><div class="lever"><label for="throttle">Тяга <b id="throttleValue">0 / 8</b></label><div class="lever-row"><button id="powerMinus" aria-label="Уменьшить тягу">−</button><input id="throttle" type="range" min="0" max="8" value="0"><button id="powerPlus" aria-label="Добавить тягу">+</button></div></div><div class="lever"><label for="brake">Тормоз <b id="brakeValue">0%</b></label><div class="lever-row"><button id="brakeMinus" aria-label="Отпустить тормоз">−</button><input id="brake" type="range" min="0" max="100" value="0"><button id="brakePlus" aria-label="Затормозить">+</button></div></div></div><div class="status3d"><span id="physics">ТМ 5.0 бар</span><span id="reverserLabel">ВПЕРЁД</span><button id="coastBtn">Тяга 0</button></div><div class="contract3d"><div><small id="jobNumber"></small><div class="route-name" id="destination">Первый рейс</div><div class="jobline" id="cargoLine">Выберите груз в депо</div><div class="jobline" id="arrivalLine"></div></div><div class="job-actions"><button id="depotBtn" class="primary">Депо</button><button id="unloadBtn" class="primary" hidden>Сдать груз</button><button id="endTrip035" class="end-trip035" hidden>Прервать рейс</button></div></div></section></main><div id="overlay" class="overlay" hidden><div id="modal" class="modal" role="dialog" aria-modal="true" aria-label="Меню игры"></div></div><div id="toast" class="toast" hidden></div><div id="railRadio034" class="radio-caption034" role="status" aria-live="polite" hidden></div>
+<section class="controls3d" aria-label="Пульт машиниста"><div class="drive-actions"><button id="pauseBtn">Ⅱ Пауза</button><button id="autoBtn" aria-label="Автоведение" aria-pressed="false">Авто: выкл</button><button id="hornBtn">Гудок</button><button id="reverseBtn">Реверс</button><button id="emergencyBtn" class="danger" aria-label="Экстренное торможение" title="Экстренное торможение">Экстр. стоп</button></div><div class="levers"><div class="lever"><label for="throttle">Тяга <b id="throttleValue">0 / 8</b></label><div class="lever-row"><button id="powerMinus" aria-label="Уменьшить тягу">−</button><input id="throttle" type="range" min="0" max="8" value="0"><button id="powerPlus" aria-label="Добавить тягу">+</button></div></div><div class="lever"><label for="brake">Тормоз <b id="brakeValue">0%</b></label><div class="lever-row"><button id="brakeMinus" aria-label="Отпустить тормоз">−</button><input id="brake" type="range" min="0" max="100" value="0"><button id="brakePlus" aria-label="Затормозить">+</button></div></div></div><div class="status3d"><span id="physics">ТМ 5.0 бар</span><span id="reverserLabel">ВПЕРЁД</span><button id="coastBtn">Тяга 0</button></div><div class="contract3d"><div><small id="jobNumber"></small><div class="route-name" id="destination">Первый рейс</div><div class="jobline" id="cargoLine">Выберите груз в депо</div><div class="jobline" id="arrivalLine"></div></div><div class="job-actions"><button id="depotBtn" class="primary">Депо</button><button id="unloadBtn" class="primary" hidden>Сдать груз</button><button id="endTrip035" class="end-trip035" hidden>Отказаться от груза</button></div></div></section></main><div id="overlay" class="overlay" hidden><div id="modal" class="modal" role="dialog" aria-modal="true" aria-label="Меню игры"></div></div><div id="toast" class="toast" hidden></div><div id="railRadio034" class="radio-caption034" role="status" aria-live="polite" hidden></div>
 <script>
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-1.5.11';
+const PERM_VL_ALPHA_BUILD='beta-1.5.12';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -1002,7 +1002,7 @@ function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(
 let previousFocus=null;
 function frontMenuStatic065(kind=modalKind){return kind==='mainmenu'||kind==='newgame_setup'||!!menuReturn4||(!S.job&&kind==='depot')}
 function openModal(kind,html){discardPermMenuAvatar147();const rp=$('cabRadioPanel'),rt=$('cabRadioToggle');if(rp&&!rp.hidden){rp.hidden=true;rt?.setAttribute('aria-expanded','false')}garageCloseCanvas4();save();if(!modalKind)previousFocus=document.activeElement;modalKind=kind;menuPreview4=false;document.body.classList.toggle('main-menu-open4',frontMenuStatic065(kind));$('modal').className='modal';$('overlay').className='overlay';$('modal').innerHTML=html;$('modal').scrollTop=0;$('overlay').hidden=false;document.body.style.overflow='hidden';$('modal').querySelector('button:not([disabled]),select:not([disabled]),input:not([disabled])')?.focus({preventScroll:true});if(!frontMenuStatic065(kind))updateUI()}
-function closeModal(){discardPermMenuAvatar147();if(!S.job&&garageVisit4){if(modalKind==='garage'){garageVisit4=false;mainMenu4();return}if(modalKind==='depot'||modalKind==='workshop'){stationGarage4();return}}if(menuReturn4){menuReturn4=false;mainMenu4();return}modalKind='';menuPreview4=false;menuPreviewReady4=false;document.body.classList.remove('main-menu-open4');$('overlay').hidden=true;document.body.style.overflow='';envCell=null;lastRenderSignature='';save();previousFocus?.focus?.({preventScroll:true});updateUI()}
+function closeModal(){discardPermMenuAvatar147();if(modalKind==='garage')garageCloseCanvas4();if(!S.job&&garageVisit4){if(modalKind==='garage'){garageVisit4=false;mainMenu4();return}if(modalKind==='depot'||modalKind==='workshop'){stationGarage4();return}}if(menuReturn4){menuReturn4=false;mainMenu4();return}modalKind='';menuPreview4=false;menuPreviewReady4=false;document.body.classList.remove('main-menu-open4');$('overlay').hidden=true;document.body.style.overflow='';envCell=null;lastRenderSignature='';save();previousFocus?.focus?.({preventScroll:true});updateUI()}
 function isFrozen(){return S.paused||!!modalKind||document.hidden||!!prepShift144}
 function mass(){return (specs[S.loco].mass||184)+(S.job?S.job.count*cargoTypes[S.job.cargo].mass:0)}
 function distance(){return S.job?Math.abs(stops[S.job.to].km-S.pos):0}
@@ -1039,9 +1039,9 @@ const energyTariff4=5.8;
 function tractionEnergy4(power,force,seconds,motor){
  return (power+(force>0?140:0))*seconds/3600*3*(1-.08*motor);
 }
-function estimatedEnergy(j){
+function estimatedEnergy(j,loco=S.loco){
  const from=stops[S.station].km,to=stops[j.to].km,dir=Math.sign(to-from)||1,segments=Math.max(1,Math.min(32,Math.ceil(j.km/8)));
- const locomotive=specs[S.loco],tonnes=locomotive.mass+j.count*cargoTypes[j.cargo].mass;
+ const locomotive=specs[loco],tonnes=locomotive.mass+j.count*cargoTypes[j.cargo].mass;
  let energy=0;
  for(let i=0;i<segments;i++){
   const position=from+(to-from)*(i+.5)/segments;
@@ -1070,36 +1070,65 @@ function contractQuote(){
  const localStops=passengerPlan038(full).length-1;
  return {...j,passengerAll044:true,pay:j.pay+localStops*(58+j.count*9),localStops};
 }
-function depot(preselect){if(S.job){toast('Сначала завершите текущий рейс');return}const destinations=stops.filter(s=>!s.op&&s.id!==S.station).sort((a,b)=>Math.abs(a.km-S.pos)-Math.abs(b.km-S.pos));const def=Number.isInteger(preselect)&&destinations.some(x=>x.id===preselect)?preselect:S.station===0?5:destinations[0].id;
- openModal('depot',`<div class="eyebrow">Депо ${esc(stops[S.station].name)} · Смена ${S.completed+1} · PERM VL / ${PERM_VL_RELEASE_LABEL}</div><h1>Смена на полной линии.</h1><p class="lead">Выберите грузовой или пассажирский рейс и оцените прибыль. Бережное вождение уменьшает расходы, хорошая репутация повышает тариф.</p><div class="tags"><span class="tag">КАССА ${fmt(S.money)} ₽</span><span class="tag">РЕПУТАЦИЯ ${S.reputation.toFixed(0)} / 100</span><span class="tag">СОСТОЯНИЕ ${S.condition.toFixed(0)}%</span></div><div class="depot-grid"><div class="choice"><h3>01 / Локомотив и состав</h3><label for="locoSelect">Локомотив</label><select id="locoSelect"><option>ВЛ10</option><option>ВЛ8</option><option>ВЛ23</option><option>2ТЭ10В</option><option>2ТЭ116</option><option value="2ЭС10">2ЭС10 «Гранит»</option><option value="2ЭС6">2ЭС6 «Синара»</option><option ${!S.vl11?'disabled':''}>ВЛ11</option></select><label for="cargoSelect">Тип рейса / груз</label><select id="cargoSelect">${cargoTypes.map((x,i)=>`<option value="${i}">${i===passengerCargoId033?'Пассажирский экспресс':x.name}</option>`).join('')}<option value="local044">Электричка со всеми остановками</option></select><label for="countSelect">Вагоны</label><select id="countSelect"><option value="4">4 вагона · лёгкий состав</option><option value="6">6 вагонов · стандарт</option><option value="8">8 вагонов · тяжёлый состав</option><option value="16">16 вагонов · длинный грузовой</option><option value="32">32 вагона · полный тяжёлый состав</option></select><div class="contractdesc" id="cargoDescription"></div></div><div class="choice"><h3>02 / Перевозочный договор</h3><label for="destSelect">Куда доставить?</label><select id="destSelect">${destinations.map(s=>`<option value="${s.id}" ${s.id===def?'selected':''}>${s.name} · ${Math.abs(s.km-S.pos).toFixed(1)} км</option>`).join('')}</select><div class="tags" id="contractTags"></div><div class="eyebrow">Оценка прибыли без премии</div><div class="reward" id="contractReward"></div><div id="quoteLines" class="ledger"></div><button id="acceptBtn" class="primary wide">Принять рейс →</button><button id="previewMap" class="wide">Посмотреть путь на карте</button><button id="betaBriefDepot" class="wide" type="button">Профиль пути и памятка</button></div></div><p class="notice">Проведите пальцем по сцене, чтобы повернуть камеру. Пермь II → Кунгур теперь занимает примерно 19–22 минуты реального времени при нормальном ходе; короткие рейсы заметно быстрее, а станции разнесены сильнее. После сцепки отпустите тормоз и добавьте тягу. Деньги за аренду, энергию и обслуживание списываются из выручки после доставки.</p><div class="row"><button id="depotClose">На дорогу</button><button id="depotHelp">Управление</button><button id="workshopBtn">Мастерская и локомотивы</button></div>`);
- $('locoSelect').value=S.loco;['cargoSelect','countSelect','destSelect'].forEach(id=>$(id).onchange=contractPreview);$('locoSelect').onchange=()=>{S.loco=$('locoSelect').value;save();contractPreview()};$('acceptBtn').onclick=acceptJob;$('previewMap').onclick=()=>routeMap(+$('destSelect').value);$('betaBriefDepot').onclick=()=>betaDispatchBrief(false);$('depotClose').onclick=closeModal;$('depotHelp').onclick=help;$('workshopBtn').onclick=()=>{stationGarage4();const w=$('garageWorkshop');if(w)w.open=true};contractPreview();
+function depot(preselect){
+ if(S.job){toast('Сначала завершите текущий рейс');return}
+ stationGarage4({orders:true,preselect})
 }
-function contractPreview(){const j=contractQuote(),costs=contractLedger4(j,estimatedEnergy(j)),pressure=passengerJob033(j)?0:deliveryPressure4(j.to,j.cargo);const passenger=passengerJob033(j);
- const local=localPax044(j),locoNode=$('locoSelect');
- if(local){locoNode.disabled=true;if(locoNode.value!=='ВЛ10'){locoNode.dataset.beforeLocal044=locoNode.value;locoNode.value='ВЛ10';S.loco='ВЛ10';}}
- else if(locoNode.disabled){locoNode.disabled=false;if(locoNode.dataset.beforeLocal044){locoNode.value=locoNode.dataset.beforeLocal044;S.loco=locoNode.value;delete locoNode.dataset.beforeLocal044;}}
- for(const option of $('countSelect').options)option.disabled=passenger&&+option.value>8;if(passenger&&+$('countSelect').value!==j.count)$('countSelect').value=String(j.count);$('cargoDescription').textContent=local?'ЭД4М · игровые параметры тяги · действуют все остановки, включая платформы.':locoLabel053(S.loco)+' · '+specs[S.loco].power+' кВт · '+(S.loco==='ВЛ23'?'одна секция':isDiesel4(S.loco)?'двухсекционный тепловоз':'две секции')+'. '+cargoTypes[j.cargo].desc;$('contractTags').innerHTML=`<span class="tag">${j.km.toFixed(1)} КМ</span><span class="tag">${specs[S.loco].mass+j.count*cargoTypes[j.cargo].mass} Т</span><span class="tag">${local?(j.localStops+1)+' ОСТАНОВОК':passenger?passengers033(j.count,j.demand)+' ПАССАЖИРОВ':'СПРОС ×'+j.demand.toFixed(2)}</span>`;$('contractReward').textContent='~ '+fmt(costs.base)+' ₽';$('quoteLines').innerHTML=`<div><span>Выручка по договору</span><b>${fmt(j.pay)} ₽</b></div><div><span>Аренда вагонов</span><b>−${fmt(costs.wagons)} ₽</b></div><div><span>Обслуживание</span><b>−${fmt(costs.service)} ₽</b></div><div><span>Энергия · оценка</span><b>~ −${fmt(costs.energy)} ₽</b></div><div><span>${passenger?'Премия за комфорт':'Премия за сохранность'}</span><b>до +${fmt(costs.bonus)} ₽</b></div>${pressure?'<div><span>Недавние поставки этого груза</span><b>−'+Math.round(pressure*100)+'% к спросу</b></div>':''}`}
+function depotOrders162(preselect){
+ const destinations=stops.filter(st=>!st.op&&st.id!==S.station).sort((a,b)=>Math.abs(a.km-S.pos)-Math.abs(b.km-S.pos)),
+  def=Number.isInteger(preselect)&&destinations.some(x=>x.id===preselect)?preselect:S.station===0?5:destinations[0].id;
+ return `<div class="depot-grid depot-order-fields162">
+ <div class="choice"><h3>Состав</h3><select id="locoSelect" hidden aria-hidden="true">${Object.keys(specs).map(loco=>`<option value="${esc(loco)}" ${loco===S.loco?'selected':''}>${esc(loco)}</option>`).join('')}</select>
+ <label for="cargoSelect">Груз или пассажиры</label><select id="cargoSelect">${cargoTypes.map((x,i)=>`<option value="${i}">${i===passengerCargoId033?'Пассажирский экспресс':esc(x.name)}</option>`).join('')}<option value="local044">Электричка со всеми остановками</option></select>
+ <label for="countSelect">Вагоны</label><select id="countSelect">${[4,6,8,16,32].map(n=>`<option value="${n}">${n} ваг.</option>`).join('')}</select>
+ <div class="contractdesc" id="cargoDescription"></div></div>
+ <div class="choice"><h3>Договор</h3><label for="destSelect">Куда доставить?</label><select id="destSelect">${destinations.map(st=>`<option value="${st.id}" ${st.id===def?'selected':''}>${esc(st.name)} · ${Math.abs(st.km-S.pos).toFixed(1)} км</option>`).join('')}</select>
+ <div class="tags" id="contractTags"></div><div class="eyebrow">Оценка прибыли</div><div class="reward" id="contractReward"></div><div id="quoteLines" class="ledger"></div>
+ <button id="acceptBtn" class="primary wide">Принять рейс →</button></div></div>`
+}
+function contractPreview(){
+ if(!$('cargoSelect')||!$('destSelect')||!$('locoSelect'))return;
+ const j=contractQuote(),local=localPax044(j),previewLoco=local?'ВЛ10':S.loco,
+  costs=contractLedger4(j,estimatedEnergy(j,previewLoco)),pressure=passengerJob033(j)?0:deliveryPressure4(j.to,j.cargo),passenger=passengerJob033(j),locoNode=$('locoSelect');
+ locoNode.value=previewLoco;locoNode.disabled=local;
+ if($('workshopPaint032'))$('workshopPaint032').disabled=local&&$('garageOrders162')?.open;
+ if($('workshopLoco032'))$('workshopLoco032').disabled=local&&$('garageOrders162')?.open;
+ garageLast161=-Infinity;
+ for(const option of $('countSelect').options)option.disabled=passenger&&+option.value>8;if(passenger&&+$('countSelect').value!==j.count)$('countSelect').value=String(j.count);$('cargoDescription').textContent=local?'ЭД4М · игровые параметры тяги · действуют все остановки, включая платформы.':locoLabel053(previewLoco)+' · '+specs[previewLoco].power+' кВт · '+(previewLoco==='ВЛ23'?'одна секция':isDiesel4(S.loco)?'двухсекционный тепловоз':'две секции')+'. '+cargoTypes[j.cargo].desc;$('contractTags').innerHTML=`<span class="tag">${j.km.toFixed(1)} КМ</span><span class="tag">${specs[previewLoco].mass+j.count*cargoTypes[j.cargo].mass} Т</span><span class="tag">${local?(j.localStops+1)+' ОСТАНОВОК':passenger?passengers033(j.count,j.demand)+' ПАССАЖИРОВ':'СПРОС ×'+j.demand.toFixed(2)}</span>`;$('contractReward').textContent='~ '+fmt(costs.base)+' ₽';$('quoteLines').innerHTML=`<div><span>Выручка по договору</span><b>${fmt(j.pay)} ₽</b></div><div><span>Аренда вагонов</span><b>−${fmt(costs.wagons)} ₽</b></div><div><span>Обслуживание</span><b>−${fmt(costs.service)} ₽</b></div><div><span>Энергия · оценка</span><b>~ −${fmt(costs.energy)} ₽</b></div><div><span>${passenger?'Премия за комфорт':'Премия за сохранность'}</span><b>до +${fmt(costs.bonus)} ₽</b></div>${pressure?'<div><span>Недавние поставки этого груза</span><b>−'+Math.round(pressure*100)+'% к спросу</b></div>':''}`}
 const TURNAROUND_DURATION4=11.5;
 function acceptJob(){if(S.job)return;garageVisit4=false;menuReturn4=false;S.careerStarted=true;const j=contractQuote(),newDir=Math.sign(stops[j.to].km-S.pos)||1,returnRun=!!S.lastArrivalDir&&newDir!==S.lastArrivalDir;S.loco=$('locoSelect').value;S.job={...j,from:S.station,dir:newDir};if(freightJob035(S.job))freightReceptionState035(S.job);S.passengerAlight=0;S.passengerStopId=-1;if(typeof envCell!=='undefined')envCell=null;S.couple=0;S.speed=0;S.integrity=100;S.energy=0;S.elapsed=0;S.jobDistance=0;S.reverse=1;S.auto=false;S.paused=false;S.air=0;S.lastStop=S.station;S.turnaround=0;S.turnaroundFromDir=S.lastArrivalDir||newDir;S.turnaroundToDir=newDir;if(returnRun){S.mode='turnaround';S.locoFacing=1;camera3D.mode=0;camera3D.azimuth=.92;camera3D.elevation=.23;camera3D.zoom=.78;toast('Обратный рейс: вагоны закреплены. Локомотив отцепляется и обгоняет состав по соседнему пути.')}else{S.mode='coupling';toast(passengerJob033(j)?'Посадка пассажиров. Дождитесь закрытия дверей.':'Подача вагонов. Сцепка займёт три секунды.')}setControls(0,0);closeModal();startAudio();save();updateUI()}
+// A major freight yard has at least eight physical tracks in the game data.
 function stopForTripEnd035(){
- if(!S.job||S.mode!=='running'||S.speed>.15||S.passengerAlight>0)return null;
- const st=segmentInfo().near;
- return Math.abs(st.km-S.pos)<=STOP_ZONE?st:null;
+ const j=S.job;
+ if(!freightJob035(j)||S.mode!=='running'||Math.abs(S.speed)>.01)return null;
+ const from=stops[j.from]?.km,to=stops[j.to]?.km;
+ if(!Number.isFinite(from)||!Number.isFinite(to))return null;
+ const lower=Math.min(from,to),upper=Math.max(from,to);
+ let best=null,delta=Infinity;
+ for(const st of stops){
+  const d=Math.abs(st.km-S.pos);
+  if(st.op||st.km<=lower||st.km>=upper||d>=delta||stationTrackCount4(st.id)<8)continue;
+  if(d*WORLD_PER_KM>stationYardLength4(st.id))continue;
+  best=st;delta=d;
+ }
+ return best;
 }
 function confirmTripEnd035(){
- const st=stopForTripEnd035(), job=S.job;
+ const st=stopForTripEnd035(),job=S.job;
  if(!st||modalKind)return;
- openModal('trip-end',`<button id="endTripKeep035" class="modalclose">Назад</button><div class="eyebrow">СТАНЦИЯ · ${esc(st.name)}</div><h2>Прервать рейс?</h2><p>За этот рейс выплат не будет. Ты сможешь взять новый рейс с этой станции. Касса и число выполненных рейсов не изменятся.</p><div class="row"><button id="endTripBack035" class="primary">Продолжить рейс</button><button id="endTripConfirm035">Прервать без выплаты</button></div>`);
+ openModal('trip-end',`<button id="endTripKeep035" class="modalclose">Назад</button><div class="eyebrow">СТАНЦИЯ · ${esc(st.name)}</div><h2>Отказаться от груза?</h2><p>Заказ будет отменён. Выплата за него: <b>0 ₽</b>. Договорная стоимость ${fmt(job.pay)} ₽ получена не будет.</p><p>Деньги на счёте, репутация и число выполненных рейсов не изменятся. Локомотив останется в депо станции ${esc(st.name)}.</p><p class="notice">Досрочный отказ доступен только на крупной промежуточной станции (от 8 путей), после полной остановки.</p><div class="row"><button id="endTripBack035" class="primary">Продолжить рейс</button><button id="endTripConfirm035">Отказаться без выплаты</button></div>`);
  $('endTripKeep035').onclick=$('endTripBack035').onclick=closeModal;
+ $('endTripBack035').focus({preventScroll:true});
  $('endTripConfirm035').onclick=()=>{
   if(modalKind!=='trip-end'||S.job!==job||stopForTripEnd035()?.id!==st.id)return;
-  S.station=st.id;S.pos=st.km;S.lastStop=st.id;S.lastArrivalDir=job.dir;
+  const lastDirection=netDir();
+  S.station=st.id;S.pos=st.km;S.lastStop=st.id;S.lastArrivalDir=lastDirection;
   S.job=null;S.mode='depot';S.speed=0;S.air=0;S.auto=false;S.paused=false;
-  S.passengerAlight=0;S.passengerStopId=-1;S.turnaround=0;S.turnaroundFromDir=job.dir;S.turnaroundToDir=0;
+  S.passengerAlight=0;S.passengerStopId=-1;S.turnaround=0;S.turnaroundFromDir=lastDirection;S.turnaroundToDir=0;
+  S.couple=0;S.reverse=1;S.energy=0;S.elapsed=0;S.jobDistance=0;
   S.tractionPower=0;S.tractionForce=0;setControls(0,0);
   garageVisit4=false;menuReturn4=false;envCell=null;envTarget=null;lastRenderSignature='';
-  resetTraffic4();stationPAUpdate032(false);save();depot();
-  toast('Рейс прерван без выплаты. Можно выбрать новый.');
+  resetTraffic4();updatePlayerRoute11();stationPAUpdate032(false);save();stationGarage4();
  };
 }
 function settlement(){return contractLedger4(S.job,S.energy,S.integrity)}
@@ -1228,7 +1257,7 @@ function continueFromMenu4(){
  if(!hasCareer4())return;
  menuReturn4=false;
  if(S.job){S.paused=false;last=0;accumulator=0;closeModal();startAudio();return}
- S.paused=false;openFromMainMenu4(depot);
+ S.paused=false;openFromMainMenu4(()=>stationGarage4());
 }
 const permMenuMotion147=window.matchMedia('(prefers-reduced-motion: reduce)');
 let permMenuAvatarBlocked147=null;
@@ -1277,7 +1306,7 @@ function setupMenuTheme148(){
  const sync=()=>{btn.textContent='Музыка: '+(menuThemeOn148?'вкл':'выкл');btn.setAttribute('aria-pressed',String(menuThemeOn148))};
  function play(){
   releaseMenuTheme148();
-  if(!menuThemeOn148||modalKind!=='mainmenu'||document.hidden)return;
+  if(!menuThemeOn148||!$('menuMusic148')||document.hidden)return;
   const audio=new Audio('assets/audio/menu-winter-theme.m4a');audio.loop=true;audio.preload='none';
   menuTheme148=audio;updateMenuThemeMix148();
   audio.play()?.catch(()=>{if(menuTheme148===audio){menuThemeOn148=false;releaseMenuTheme148();sync()}});
@@ -1285,41 +1314,14 @@ function setupMenuTheme148(){
  btn.onclick=()=>{menuThemeOn148=!menuThemeOn148;sync();if(menuThemeOn148)play();else releaseMenuTheme148()};
  sync();play();
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseMenuTheme148();else if(modalKind==='mainmenu')setupMenuTheme148()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseMenuTheme148();else if($('menuMusic148'))setupMenuTheme148()});
 window.addEventListener('permvl:audio-volume',e=>{if(e.detail?.key==='music')updateMenuThemeMix148()});
 window.addEventListener('pagehide',releaseMenuTheme148);
-window.addEventListener('pageshow',()=>{if(modalKind==='mainmenu'&&menuThemeOn148&&!menuTheme148)setupMenuTheme148()});
+window.addEventListener('pageshow',()=>{if($('menuMusic148')&&menuThemeOn148&&!menuTheme148)setupMenuTheme148()});
 
-function mainMenu4(){
- menuReturn4=false;
- const hasJob=!!S.job,hasCareer=hasCareer4();
- S.paused=hasJob;audioUpdate(0,true);const saveOk=save();
- const saved=hasJob?esc(stops[S.job.from].name)+' → '+esc(stops[S.job.to].name)+' · '+esc(S.loco):hasCareer?'Депо · '+esc(stops[S.station].name):'Сохранённой смены пока нет';
- openModal('mainmenu',`<section class="perm-cover" aria-labelledby="permMenuTitle">
-  <div class="perm-cover__art perm-avatar-art147" aria-hidden="true">
-   <img id="permMenuAvatarStill147" src="assets/menu-granit-148.webp" alt="" fetchpriority="high" decoding="async" width="512" height="512">
-   <video id="permMenuAvatar147" muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" width="512" height="512"></video>
-  </div>
-  <div class="perm-cover__top perm-mono"><span class="perm-cover__id"><strong class="perm-mark">VL</strong> PERM VL / ${PERM_VL_RELEASE_LABEL}</span><span class="perm-cover__signal">Пермь II · зима</span></div>
-  <div class="perm-cover__main">
-   <div class="perm-kicker perm-mono">Уральская магистраль / 01</div>
-   <h1 id="permMenuTitle">Уральская<br><em>смена</em></h1>
-   <p class="perm-subtitle">Пермь II — Екатеринбург. Урал за стеклом кабины.</p>
-   <nav class="perm-actions" aria-label="Главное меню">
-    <button id="menuContinue" type="button" class="${hasCareer?'perm-action--hot':''}" ${hasCareer?'':'disabled'}><span class="perm-action-no" aria-hidden="true">01</span><span><strong>Продолжить игру</strong><small>${saved}</small></span><span class="perm-action-arrow" aria-hidden="true">→</span></button>
-    <button id="menuNew" type="button" class="${hasCareer?'':'perm-action--hot'}"><span class="perm-action-no" aria-hidden="true">02</span><span><strong>Новая игра</strong><small>Выбрать станцию, локомотив и время</small></span><span class="perm-action-arrow" aria-hidden="true">＋</span></button>
-   </nav>
-   <nav class="perm-links" aria-label="Дополнительно">
-    <button id="betaBriefHome" type="button">${hasJob?'Памятка рейса':'Дежурная смена'}</button><button id="menuFullRoute" ${hasJob?'disabled':''}>Сквозной рейс</button><button id="menuMap">Карта</button><button id="menuSettings">Настройки</button><button id="menuHelp">Управление</button><button id="menuMusic148" type="button" aria-pressed="false">Музыка: выкл</button>
-   </nav>
-  </div>
-  <div class="perm-cover__foot perm-mono"><span><b>380,3 км</b> · Уральская магистраль</span><span>${saveOk?(hasCareer?'Прогресс сохранён · ':''):'Только до закрытия · '}${PERM_VL_RELEASE_LABEL}</span></div>
- </section>`);
- $('modal').className='modal perm-home__dialog';$('overlay').classList.add('perm-home');syncPermMenuAvatar147();setupMenuTheme148();
- $('menuContinue').onclick=continueFromMenu4;$('menuNew').onclick=newGameSetup4;
- $('menuFullRoute').onclick=()=>openFromMainMenu4(fullRouteDepot4);$('betaBriefHome').onclick=()=>betaDispatchBrief(true);
- $('menuMap').onclick=()=>openFromMainMenu4(routeMap);$('menuSettings').onclick=()=>openFromMainMenu4(settings);
- $('menuHelp').onclick=()=>openFromMainMenu4(help);lastRenderSignature='';
+function mainMenu4(force=false){
+ if(S.job)S.paused=true;
+ return stationGarage4({home:true,defer:!force&&!$('programBoot146')?.hidden});
 }
 // The solar presets use the same calculation as the scene. The fixed clock
 // presets do not promise darkness: 17:00 and 23:00 differ sharply by season.
@@ -1333,7 +1335,7 @@ function refreshTimePresetLabels067(select,season,km){
  }
 }
 function newGameSetup4(){const starts=stops.filter(s=>!s.op);openModal('newgame_setup',`<button id="newGameBack" class="modalclose">Назад</button><div class="eyebrow">Новая игра · настройка смены</div><h2>Откуда начинаем?</h2><p>Выберите стартовую станцию, локомотив, сезон и время. После подтверждения откроется депо выбранной станции — только там вы принимаете первый рейс.</p><div class="newgame-grid4"><div><label for="startStation4">Стартовая станция</label><select id="startStation4">${starts.map(s=>`<option value="${s.id}" ${s.id===0?'selected':''}>${s.name} · ${s.km.toFixed(1)} км</option>`).join('')}</select></div><div><label for="startLoco4">Стартовый электровоз</label><select id="startLoco4"><option>ВЛ10</option><option>ВЛ11</option><option>ВЛ8</option><option>ВЛ23</option><option value="2ЭС10">2ЭС10 «Гранит»</option><option value="2ЭС6">2ЭС6 «Синара»</option></select></div><div><label for="startSeason4">Сезон</label><select id="startSeason4"><option value="3" selected>Зима</option><option value="0">Весна</option><option value="1">Лето</option><option value="2">Осень</option></select></div><div><label for="startTime4">Время</label><select id="startTime4"><option value="1020" selected>17:00 · по часам</option><option value="380">Рассвет</option><option value="780">13:00 · день</option><option value="1380">23:00 · по часам</option></select></div></div>${hasCareer4()?'<div class="perm-confirm"><label><input id="confirmReset4" type="checkbox"> Заменить текущую смену и её прогресс</label></div>':''}<div class="row"><button id="beginNewGame4" class="primary" ${hasCareer4()?'disabled':''}>Начать смену →</button><button id="cancelNewGame4">Отмена</button></div><p class="notice">Настройки графики и звука сохраняются.</p>`);$('modal').classList.add('perm-setup');const refreshStartTime067=()=>refreshTimePresetLabels067($('startTime4'),+$('startSeason4').value,stops[+$('startStation4').value]?.km??0);refreshStartTime067();$('startSeason4').onchange=refreshStartTime067;$('startStation4').onchange=refreshStartTime067;$('newGameBack').onclick=mainMenu4;$('cancelNewGame4').onclick=mainMenu4;$('beginNewGame4').onclick=startNewGameFromSetup4;const confirmation=$('confirmReset4');if(confirmation)confirmation.onchange=()=>{$('beginNewGame4').disabled=!confirmation.checked}}
-function startNewGameFromSetup4(){if(hasCareer4()&&!$('confirmReset4')?.checked)return;garageVisit4=false;menuReturn4=false;const station=+$('startStation4').value,loco=$('startLoco4').value,season=+$('startSeason4').value,time=+$('startTime4').value;const prefs={audio:S.audio,music:S.music,weather:S.weather,railSound:S.railSound,ambientSound:S.ambientSound,quality:S.quality,weatherMode:S.weatherMode,seasonAuto:S.seasonAuto};S={...freshGameState4(),...prefs,careerStarted:true};S.station=Number.isInteger(station)&&stops[station]?station:0;S.pos=stops[S.station].km;S.loco=['ВЛ10','ВЛ11','ВЛ8','ВЛ23','2ЭС10','2ЭС6'].includes(loco)?loco:'ВЛ10';S.vl11=S.loco==='ВЛ11';S.season=clamp(season,0,3);S.time=clamp(visualTimePreset032(time,S.season,S.pos),0,1439);camera3D.mode=0;camera3D.azimuth=1.02;camera3D.elevation=.24;camera3D.zoom=.82;lastRenderSignature='';if(typeof resetTraffic4==='function')resetTraffic4();envCell=null;envSeason=-1;envDirection=0;envTarget=null;setControls(0,0);last=0;accumulator=0;saveTimer=0;uiTimer=0;modalKind='';document.body.classList.remove('main-menu-open4');$('overlay').hidden=true;document.body.style.overflow='';save();depot();toast('Новая смена создана на станции '+stops[S.station].name+'. Выберите первый рейс.')}
+function startNewGameFromSetup4(){if(hasCareer4()&&!$('confirmReset4')?.checked)return;garageVisit4=false;menuReturn4=false;const station=+$('startStation4').value,loco=$('startLoco4').value,season=+$('startSeason4').value,time=+$('startTime4').value;const prefs={audio:S.audio,music:S.music,weather:S.weather,railSound:S.railSound,ambientSound:S.ambientSound,quality:S.quality,weatherMode:S.weatherMode,seasonAuto:S.seasonAuto};S={...freshGameState4(),...prefs,careerStarted:true};S.station=Number.isInteger(station)&&stops[station]?station:0;S.pos=stops[S.station].km;S.loco=['ВЛ10','ВЛ11','ВЛ8','ВЛ23','2ЭС10','2ЭС6'].includes(loco)?loco:'ВЛ10';S.vl11=S.loco==='ВЛ11';S.season=clamp(season,0,3);S.time=clamp(visualTimePreset032(time,S.season,S.pos),0,1439);camera3D.mode=0;camera3D.azimuth=1.02;camera3D.elevation=.24;camera3D.zoom=.82;lastRenderSignature='';if(typeof resetTraffic4==='function')resetTraffic4();envCell=null;envSeason=-1;envDirection=0;envTarget=null;setControls(0,0);last=0;accumulator=0;saveTimer=0;uiTimer=0;modalKind='';document.body.classList.remove('main-menu-open4');$('overlay').hidden=true;document.body.style.overflow='';save();stationGarage4();toast('Выбери локомотив, ливрею и первый заказ.')}
 function freshGameState4(){return {pos:0,station:0,money:5000,completed:0,logs:[],speed:0,throttle:0,brake:0,air:0,loco:'ВЛ10',job:null,mode:'depot',couple:0,integrity:100,energy:0,time:780,dayNumber:1,weatherMode:'auto',railSound:true,ambientSound:true,quality:'auto',season:1,seasonAuto:true,seasonTimer:0,reverse:1,auto:false,paused:false,audio:true,music:true,weather:true,simRate:TRAVEL_RATE,limit:80,lastStop:0,elapsed:0,visualTime:0,condition:100,reputation:50,upgrades:{motor:0,brakes:0},vl11:false,jobDistance:0,tractionPower:0,tractionForce:0,slip:false,autoPhase:0,lastArrivalDir:0,locoFacing:1,turnaround:0,turnaroundFromDir:0,turnaroundToDir:0}}
 function startNewGame4(){
  const prefs={audio:S.audio,music:S.music,weather:S.weather,railSound:S.railSound,ambientSound:S.ambientSound,quality:S.quality,weatherMode:S.weatherMode,seasonAuto:S.seasonAuto};
@@ -1347,7 +1349,7 @@ function startNewGame4(){
  setControls(0,0);last=0;accumulator=0;saveTimer=0;uiTimer=0;
  modalKind='';document.body.classList.remove('main-menu-open4');$('overlay').hidden=true;document.body.style.overflow='';
  save();
- depot();
+ stationGarage4();
  toast('Новая смена начата. Выберите локомотив, груз и станцию назначения.');
 }
 function confirmNewGame4(){newGameSetup4()}
@@ -6693,7 +6695,7 @@ function nextPaintTime155(t,deadline){
  return Math.max(t-FRAME_PERIOD155*.60,deadline+FRAME_PERIOD155)
 }
 function loop(t){
- if(document.hidden||frontMenuStatic065()||(!S.job&&garageVisit4&&(modalKind==='garage'||modalKind==='workshop'||modalKind==='depot'))){
+ if(document.hidden||modalKind==='garage'||frontMenuStatic065()||(!S.job&&garageVisit4&&(modalKind==='garage'||modalKind==='workshop'||modalKind==='depot'))){
   last=t;nextPaint155=-Infinity;requestAnimationFrame(loop);return;
  }
  if(prepShift144){
@@ -6716,7 +6718,7 @@ $('powerPlus').onclick=()=>action(()=>S.throttle=clamp(S.throttle+1,0,8));$('pow
 $('fullscreenBtn').setAttribute('aria-label','Полный экран');
 $('fullscreenBtn').onclick=async()=>{try{const tg=window.Telegram?.WebApp;if(/^(android|android_x|ios)$/i.test(tg?.platform||'')&&typeof tg.requestFullscreen==='function'){if(tg.isFullscreen)tg.exitFullscreen?.();else tg.requestFullscreen();return}if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){toast('Полный экран недоступен в этом браузере')}};
 // Hotkeys remain available after touching a slider. Keep typing in menus native.
-document.addEventListener('keydown',e=>{if(e.code==='Escape'){if(modalKind==='beta-report'){settings('game');return}if(modalKind==='beta-brief'){$('betaBriefBack')?.click();return}if(modalKind==='mainmenu'){if(S.job)continueFromMenu4()}else if(modalKind==='newgame_setup')mainMenu4();else if(modalKind)closeModal();else mainMenu4();return}if(modalKind){if(e.key==='Tab'){const nodes=[...$('modal').querySelectorAll('button:not([disabled]),select,input:not([hidden]),[tabindex="0"]')],first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}return}const actions={KeyW:'powerPlus',KeyS:'powerMinus',ArrowUp:'brakePlus',ArrowDown:'brakeMinus',KeyC:'coastBtn',Space:'emergencyBtn',KeyR:'reverseBtn',KeyH:'hornBtn',KeyP:'pauseBtn',KeyM:'mapBtn',Enter:'unloadBtn'};if(actions[e.code]){e.preventDefault();if(e.repeat&&['KeyR','KeyP','KeyM','KeyH','Enter'].includes(e.code))return;$(actions[e.code]).click()}});
+document.addEventListener('keydown',e=>{if(e.code==='Escape'){if(modalKind==='beta-report'){settings('game');return}if(modalKind==='beta-brief'){$('betaBriefBack')?.click();return}if(modalKind==='mainmenu'||modalKind==='garage'&&garageHome162){if(S.job)continueFromMenu4()}else if(modalKind==='newgame_setup')mainMenu4();else if(modalKind)closeModal();else mainMenu4();return}if(modalKind){if(e.key==='Tab'){const nodes=[...$('modal').querySelectorAll('button:not([disabled]),select,input:not([hidden]),[tabindex="0"]')],first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}return}const actions={KeyW:'powerPlus',KeyS:'powerMinus',ArrowUp:'brakePlus',ArrowDown:'brakeMinus',KeyC:'coastBtn',Space:'emergencyBtn',KeyR:'reverseBtn',KeyH:'hornBtn',KeyP:'pauseBtn',KeyM:'mapBtn',Enter:'unloadBtn'};if(actions[e.code]){e.preventDefault();if(e.repeat&&['KeyR','KeyP','KeyM','KeyH','Enter'].includes(e.code))return;$(actions[e.code]).click()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S.job)S.paused=true;save();if(ac)ac.suspend().catch(()=>{})}else{last=0;if(ac)ac.resume().catch(()=>{})}updateUI()});window.addEventListener('pagehide',save);$('overlay').addEventListener('click',e=>{if(e.target===$('overlay'))closeModal()});
 
 
@@ -7187,7 +7189,7 @@ function garageCloseCanvas4(){
 }
 const garageViews161=['orbit','cab','walk'];
 const garageLook161={mode:'orbit',yaw:.65,pitch:.20,zoom:1,walkX:6.4,walkZ:18,walking:false,keys:new Set(),points:new Map()};
-let garageStation161=-1,garageTime161=0,garageLast161=-Infinity,garageCrewTick161=-1,garageHornLast161=-Infinity;
+let garageHome162=false,garageTime161=0,garageLast161=-Infinity,garageCrewTick161=-1,garageHornLast161=-Infinity;
 function garageLayout161(st=stops[S.station]||stops[0]){
  const groups=[
   {name:'Кирпичное депо',walls:'#905f49',floor:'#656056',steel:'#485157',trim:'#a18d6a',warm:[1,.79,.53],cool:[.54,.73,.92],cargo:'parts'},
@@ -7237,9 +7239,9 @@ function garageHorn161(){
  };
  if(ac.state==='running')play();else ac.resume().then(play).catch(()=>{});
 }
-function stationGarage4(){
- if(S.job)return;garageVisit4=true;
- const st=stops[S.station]||stops[0],info=garageLayout161(st),condition=clamp(S.condition,0,100);
+function stationGarage4(config={}){
+ const home=config.home===true;if(S.job&&!home)return;garageVisit4=true;garageHome162=home;
+ const st=stops[S.station]||stops[0],info=garageLayout161(st),condition=clamp(S.condition,0,100),fresh=!hasCareer4();
  openModal('garage',`<section class="service-garage" aria-labelledby="garageTitle">
  <div class="garage-hero" id="garagePreview">
   <div class="garage-unavailable161" id="garageFallback">Подготавливаем 3D-бокс…</div>
@@ -7253,33 +7255,59 @@ function stationGarage4(){
   </div>
  </div>
  <div class="garage-body">
-  <div class="garage-top"><div><div class="eyebrow">СТАНЦИЯ · ${esc(st.name)}</div><h1 id="garageTitle">Свой бокс</h1></div><b class="garage-cash" id="garageCash161">${fmt(S.money)} ₽</b></div>
+  <div class="garage-top"><div><div class="eyebrow">СТАНЦИЯ · ${esc(st.name)}</div><h1 id="garageTitle">${home?'Пермь ВЛ':'Свой бокс'}</h1></div><b class="garage-cash" id="garageCash161">${fmt(S.money)} ₽</b></div>
   <div class="garage-status"><span>Состояние локомотива</span><strong id="garageCondition161">${condition.toFixed(1)}%</strong></div>
   <div class="garage-meter" aria-hidden="true"><i id="garageMeter161" style="width:${condition.toFixed(2)}%"></i></div>
   <div class="garage-shift161" id="garageHint161"></div>
-  <div class="garage-palette161">
+  ${home?`<div class="garage-actions">
+    <button class="primary" id="menuNew">Новая игра</button><button id="menuContinue" ${fresh?'disabled':''}>Продолжить</button>
+    <button id="menuSettings">Настройки</button></div>
+    ${S.job?`<p class="garage-shift161">Сохранённый рейс: ${esc(stops[S.job.from].name)} → ${esc(stops[S.job.to].name)}. Поезд остаётся на маршруте.</p>`:''}
+    <details class="garage-work161"><summary>Карта и помощь · ${PERM_VL_RELEASE_LABEL}</summary><div class="garage-secondary162">
+     <button id="menuFullRoute">Полный маршрут</button><button id="menuMap">Карта</button><button id="menuHelp">Управление</button><button id="betaBriefHome">Профиль пути</button><button id="menuMusic148">Музыка: выкл</button>
+    </div></details>`:`  <div class="garage-palette161">
    <div><label for="workshopLoco032">Локомотив</label><select id="workshopLoco032">${Object.keys(specs).map(loco=>`<option value="${esc(loco)}" ${loco==='ВЛ11'&&!S.vl11?'disabled':''} ${loco===S.loco?'selected':''}>${esc(locoLabel053(loco))}</option>`).join('')}</select></div>
    <div><label for="workshopPaint032">Ливрея</label><select id="workshopPaint032">${Object.entries(locomotivePaint032).map(([id,q])=>`<option value="${id}" ${locomotivePaintKey032()===id?'selected':''}>${q.label}</option>`).join('')}</select></div>
   </div>
   <details id="garageWorkshop" class="garage-work161"><summary>Обслуживание и детали</summary><div id="garageParts161" class="depot-grid"></div></details>
-  <div class="garage-actions"><button class="primary" id="garageContract">Новый рейс <span aria-hidden="true">→</span></button><button id="garageMenu">Главное меню</button></div>
+
+  <details id="garageOrders162" class="garage-orders162" ${config.orders?'open':''}><summary>Заказы · выбрать рейс</summary>${depotOrders162(config.preselect)}</details>
+  <div class="garage-actions"><button id="garageContract" class="primary">Выбрать заказ</button><button id="garageMenu">Главное меню</button><button id="garageSettings162">Настройки</button></div>`}
  </div></section>`);
  $('modal').classList.add('garage-modal');$('toast').hidden=true;
- $('garageContract').onclick=()=>depot();
- $('garageMenu').onclick=()=>{garageVisit4=false;mainMenu4()};
+ if(home){
+  $('modal').classList.add('garage-home162');
+  $('menuNew').onclick=()=>{if(hasCareer4())newGameSetup4();else{S.station=0;S.pos=0;S.careerStarted=true;save();stationGarage4()}};
+  $('menuContinue').onclick=continueFromMenu4;
+  $('menuSettings').onclick=()=>openFromMainMenu4(settings);
+  $('menuHelp').onclick=()=>openFromMainMenu4(help);
+  $('menuMap').onclick=()=>openFromMainMenu4(routeMap);
+  $('betaBriefHome').onclick=()=>betaDispatchBrief(true);
+  $('menuFullRoute').onclick=()=>openFromMainMenu4(fullRouteDepot4);setupMenuTheme148();
+ }else{
+  const sheet=$('garageOrders162');
+  const fit=()=>{if($('garageOrders162')!==sheet)return;$('modal').classList.toggle('order-open162',sheet.open);contractPreview()};
+  sheet.addEventListener('toggle',fit);
+  ['cargoSelect','countSelect','destSelect'].forEach(id=>$(id).onchange=contractPreview);
+  $('acceptBtn').onclick=acceptJob;
+  $('garageContract').onclick=()=>{sheet.open=true;fit();sheet.querySelector('summary').scrollIntoView?.({block:'nearest',behavior:'smooth'})};
+  $('garageMenu').onclick=()=>{garageVisit4=false;mainMenu4(true)};
+  $('garageSettings162').onclick=()=>openFromMainMenu4(settings);
+  fit();
+ }
  $('garageHorn161').onclick=garageHorn161;
  $('garagePreview').querySelectorAll('[data-garage-view161]').forEach(b=>b.onclick=()=>pickGarageCamera161(b.dataset.garageView161));
  $('garageZoomOut161').onclick=()=>zoomGarage161(1.16);$('garageZoomIn161').onclick=()=>zoomGarage161(.86);
  $('garageForward161').onclick=()=>stepGarage161(1.3,0);$('garageBack161').onclick=()=>stepGarage161(-1.3,0);
- $('workshopLoco032').onchange=e=>{
+ if(!home)$('workshopLoco032').onchange=e=>{
   const loco=e.target.value;if(S.job||!Object.hasOwn(specs,loco)||(loco==='ВЛ11'&&!S.vl11))return;
-  S.loco=loco;$('workshopPaint032').value=locomotivePaintKey032();save();garageUpdatePanel161();garageLast161=-Infinity;
+  S.loco=loco;$('workshopPaint032').value=locomotivePaintKey032();contractPreview();save();garageUpdatePanel161();garageLast161=-Infinity;
  };
- $('workshopPaint032').onchange=e=>{
+ if(!home)$('workshopPaint032').onchange=e=>{
   const paint=e.target.value;if(S.job||!Object.hasOwn(locomotivePaint032,paint))return;
   S.liveries??={};if(paint==='factory')delete S.liveries[S.loco];else S.liveries[S.loco]=paint;save();garageLast161=-Infinity;
  };
- garageUpdatePanel161();pickGarageCamera161('orbit');mountGarageCanvas4();
+ garageUpdatePanel161();pickGarageCamera161('orbit');if(!config.defer)mountGarageCanvas4();
 }
 function zoomGarage161(factor){garageLook161.zoom=clamp(garageLook161.zoom*factor,.62,1.48);garageLast161=-Infinity}
 function stepGarage161(forward,side){
@@ -7464,7 +7492,15 @@ function garageUpgradeMesh161(mesh){
  }
  if(S.condition>=99.999)for(const x of [-.47,.47])mesh.box(x,1.59,locoLength125(S.loco)*.5-.44,.19,.038,.16,'#a09c8b');
 }
+function garageEmu162(){return !S.job&&!garageHome162&&$('garageOrders162')?.open&&$('cargoSelect')?.value==='local044'}
 function loadGarageLocomotive4(scene){
+ if(garageEmu162()){
+  for(const [i,kind] of [[1,'head'],[2,'motor']]){
+   const m=new Mesh3D(58000);m.captureCabShell077=kind==='head';emuGeometry040(m,kind,true,false);
+   if(m.captureCabShell077)makeLocoCab071(m,'ЭД4М',true,{lead:true});loadGarageMesh4(scene,i,m)
+  }
+  return
+ }
  const front=new Mesh3D(98000);loco3D(front,0,true,true,locomotivePaintKey032(),false);front.transform(0,0,0);garageUpgradeMesh161(front);
  if(S.loco!=='ВЛ23'){
   const end=-locoLength125(S.loco)*.5,gap=17.6+end*2;
@@ -7509,15 +7545,15 @@ function refreshGarageScene161(scene){
  if(!scene.info||scene.info.id!==info.id||!scene.counts[0]){
   scene.info=info;loadGarageMesh4(scene,0,buildGarageShell4(info));garageCrewTick161=-1;
  }
- const k=[S.loco,locomotivePaintKey032(),S.upgrades.motor,S.upgrades.brakes,S.condition>=99.999].join(':');
- if(scene.locoKey!==k){scene.locoKey=k;loadGarageLocomotive4(scene)}
+ const emu=garageEmu162(),k=[emu?'ЭД4М':S.loco,locomotivePaintKey032(),S.upgrades.motor,S.upgrades.brakes,S.condition>=99.999].join(':');
+ if(scene.locoKey!==k){scene.locoKey=k;loadGarageLocomotive4(scene);if($('garageSceneLabel161'))$('garageSceneLabel161').textContent=emu?'ЭД4М · пригородный':locoLabel053(S.loco)}
  if(garageLook161.mode==='cab'&&!scene.counts[4]){
   loadGarageMesh4(scene,4,buildDriverCab148());
   const face=new Mesh3D(14000);buildDriverFaces148(face,0,'red',0,8,8);loadGarageMesh4(scene,5,face);
  }
 }
 function garageCameraPose161(aspect){
- const q=garageLook161,frontZ=S.loco==='ВЛ23'?4.6+locoLength125(S.loco)*.5:9.2+locoLength125(S.loco)*.5;
+ const q=garageLook161,frontZ=garageEmu162()?17.2:S.loco==='ВЛ23'?4.6+locoLength125(S.loco)*.5:9.2+locoLength125(S.loco)*.5;
  if(q.mode==='cab'||q.mode==='walk'){
   const eye=q.mode==='cab'?[.64,4.06,frontZ-2.16]:[q.walkX,1.69,q.walkZ],f=Math.cos(q.pitch);
   const target=[eye[0]+Math.sin(q.yaw)*f,eye[1]+Math.sin(q.pitch),eye[2]+Math.cos(q.yaw)*f];
@@ -7550,7 +7586,7 @@ function drawGarageCanvas4(t=performance.now()){
   gl.viewport(0,0,w,h);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(.09,.084,.085,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.useProgram(program);gl.uniformMatrix4fv(loc.m,false,multiply(perspective(view.fov,aspect,.075,100),lookAt(view.eye,view.target)));
   gl.uniform3fv(loc.amber,info.warm);gl.uniform3fv(loc.mist,info.cool);gl.uniform2f(loc.rows,info.lightShift,info.posts);
-  const cab=garageLook161.mode==='cab',single=S.loco==='ВЛ23';
+  const cab=garageLook161.mode==='cab',single=S.loco==='ВЛ23'&&!garageEmu162();
   for(const [i,z] of [[0,0],...(cab?[]:[[1,single?4.6:9.2]]),[2,-8.4],[3,0],...(cab?[[4,view.frontZ],[5,view.frontZ]]:[])]){
    if(!counts[i])continue;
    gl.bindBuffer(gl.ARRAY_BUFFER,buffers[i]);
@@ -8507,7 +8543,7 @@ continueFromMenu4=function(){
  return r;
 };
 // Initial main menu is constructed before this script tail; subsequent menus bind the new function directly.
-if(modalKind==='mainmenu'&&$('menuContinue'))$('menuContinue').onclick=continueFromMenu4;
+if((modalKind==='mainmenu'||modalKind==='garage')&&$('menuContinue'))$('menuContinue').onclick=continueFromMenu4;
 
 /* Precompile and draw only a tiny GPU warmup, never terrain, before opening the main menu. */
 function warmWorldPipeline146(){
@@ -8593,7 +8629,7 @@ function startProgramBoot146(){
   if(finished)return;finished=true;
   clearTimeout(timer);
   if(fallback)status.textContent='Основная игра доступна без 3D';
-  mainMenu4();pane.hidden=true;
+  pane.hidden=true;mainMenu4(true);
   requestAnimationFrame(loop);
  };
  const timer=setTimeout(()=>finish(contextBroken),6000);
