@@ -1,0 +1,19 @@
+# Night shift · 20 December 2026
+
+This checkpoint is for the PERM–VL Telegram Mini App. Beta 3.0.3 is the baseline. A candidate is not a verified production deployment.
+
+## Candidate 3.0.4
+
+- The dispatcher panel now has a movement board: actual arrivals/departures for the current simulated shift, with station and event filters. It reads event rings, logs nothing to a save and has no influence on route authority. It is not a timetable. UI tested with a parked train at Yekaterinburg Passenger and audio muted.
+- New Game offers all eight locomotives before entering the depot, including 2ТЭ10В and 2ТЭ116. ED4M remains a contract, not a locomotive entry.
+- Existing freight trains draw a regional mixture of commodities without increasing spawn counts; every cargo type can still be found in every area. Cargo and service classification agree. Freight remains in loading state during actual handling time, then departs under existing signal protection.
+
+## Verification coverage (read the counts literally)
+
+- Contract matrix: 913,920 requested quotes across 1,904 directed origin–destination combinations. All 28 stations and 41 change points as origins, all eight locomotives, ten freight commodities plus the two passenger modes, and all five requested lengths. This is not a count of complete rides.
+- Station world: 54 directional station starts and 82 directional restarts at minor stops. The night Kungur → Mulyanka scenario (VL10, 16 wagons of cement, winter 23:00) with real arrivals and departures at a standstill completed through actual freight receipt in mobile Chromium.
+- The recorded browser checks do not certify native Telegram Android performance or all full trajectories.
+
+## Pending high-priority investigation
+
+An infrequent long-haul halt on the westbound approach to Kukushtan was seen in one Beta 3.0.3 browser run of a Granite with 32 tank cars; another run of the same headline scenario completed as far as Perm II. Capture the precise seed and occupancy state and reproduce before attributing cause or claiming a fix. Keep hard red-signal/occupancy invariants. A separate morning report should distinguish published, tested but unreleased, and unresolved.
