@@ -17,11 +17,11 @@ const {chromium,devices}=require('playwright'),assert=require('node:assert/stric
   const j={...quote(24,passengerCargoId033,4),from:S.station,dir:1};
   setTimeout(()=>{},0);window.requestAnimationFrame=()=>0;menuReturn4=false;S.job=j;S.mode='coupling';S.paused=false;S.couple=passengerBoardTime033(j)-.005;closeModal();update(.02);updateUI();
  });
- const toast=page.locator('#toast');
+ const toast=page.locator('#permFlashCard165');
  await toast.waitFor();
  assert.equal(await toast.innerText(),'Посадка завершена. Двери закрыты.');
  const r=await page.evaluate(()=>{
- const n=$('toast'),q=n.getBoundingClientRect(),cs=getComputedStyle(n),p=document.querySelector('.drive-actions').getBoundingClientRect();
+ const n=$('permFlashCard165'),q=n.getBoundingClientRect(),cs=getComputedStyle(n),p=document.querySelector('.drive-actions').getBoundingClientRect();
  return {stale:$('modal').classList.contains('garage-modal'),closed:$('overlay').hidden,w:q.width,h:q.height,x:q.x,y:q.y,events:cs.pointerEvents,bottom:cs.bottom,doesOverlap:!(q.right<=p.left||q.left>=p.right||q.bottom<=p.top||q.top>=p.bottom)};
  });
  assert.equal(r.stale,true); assert.equal(r.closed,true);assert.equal(r.events,'none');

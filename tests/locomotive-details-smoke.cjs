@@ -43,7 +43,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
  });
  assert.equal(models.report.length,16);
  assert(models.proxy<750);
- await p.addStyleTag({content:'.world > :not(canvas),.controls3d,header,#toast,#pauseBadge{visibility:hidden!important}'});
+ await p.addStyleTag({content:'.world > :not(canvas),.controls3d,header,#permFlashCard165,#pauseBadge{visibility:hidden!important}'});
  for(const [name] of models.report.filter(x=>!x[4]&&(!process.env.BASELINE||x[0]==='ВЛ23'))){
   assert.equal(await p.evaluate(name=>show164(name,false,true),name),0);
   await p.screenshot({path:'/tmp/perm-loco164-'+(process.env.BASELINE?'before':'after')+'-'+name+'-head.jpg',quality:90});

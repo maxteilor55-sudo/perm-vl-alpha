@@ -49,7 +49,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
   return report;
  });
  assert.equal(models.length,8);
- await p.addStyleTag({content:'.world > :not(canvas),.controls3d,header,#toast,#pauseBadge{visibility:hidden!important}'});
+ await p.addStyleTag({content:'.world > :not(canvas),.controls3d,header,#permFlashCard165,#pauseBadge{visibility:hidden!important}'});
  for(const [name,time,station,ai,reverse] of [['day',780,true,false,false],['station',60,true,false,false],['line',60,false,false,false],['npc',60,true,true,false],['reverse',780,true,false,true]]){
   const res=await p.evaluate(a=>showCab071(...a),[time,station,ai,reverse]);
   assert.equal(res.error,0);assert.equal(res.lamp,time<390&&station);assert.equal(res.physical>=0,station);

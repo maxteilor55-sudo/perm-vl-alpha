@@ -41,7 +41,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
      return {aperture,open:aperture.bottom-aperture.top,dock:getComputedStyle(dock).backgroundColor,overlay:getComputedStyle($('cabOverlay')).display,gl:!!GL&&!GL.isContextLost(),face:driverCabFaceKey148,expected:nextSignal4().aspect,dockbox:dock.getBoundingClientRect().toJSON()}
    },test);
    assert.equal(state.face,'61:'+state.expected+':4:4:6');assert.equal(state.overlay,'none');assert(state.gl);
-   await p.addStyleTag({content:'#pauseBadge,#toast{visibility:hidden!important}'});
+   await p.addStyleTag({content:'#pauseBadge,#permFlashCard165{visibility:hidden!important}'});
    await p.screenshot({path:'/tmp/perm-vl-cab150-'+test+'.png'});
    const cdp=await p.context().newCDPSession(p);
    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:260,y:362,id:1}]});

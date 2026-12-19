@@ -6,7 +6,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
   const p=await browser.newPage({viewport:{width:393,height:873},isMobile:true,hasTouch:true,deviceScaleFactor:1});
   await p.route('https://telegram.org/js/telegram-web-app.js*',r=>r.abort());
   const errors=[];p.on('pageerror',e=>errors.push(String(e)));
-  await p.goto(process.env.PERM_URL);await p.locator('#menuFullRoute').tap();
+  await p.goto(process.env.PERM_URL);await p.locator('#menuNew').tap();if(await p.locator('#beginNewGame4').isVisible())await p.locator('#beginNewGame4').tap();await p.locator('#garageContract').tap();
   await p.locator('#cargoSelect').selectOption({label:'Пассажирский экспресс'});await p.locator('#destSelect').selectOption('24');await p.locator('#acceptBtn').tap();
   await p.waitForFunction(()=>S.mode==='running'&&!prepShift144&&!!GL,null,{timeout:25000});
   const result=await p.evaluate(()=>{

@@ -29,7 +29,7 @@ const crypto=require('node:crypto');
   const localStart=S.passengerAlight,phase={short:doorMotion064(localStart,10,emu),open:doorMotion064(1,10,emu),close:doorMotion064(9.8,10,emu),shut:doorMotion064(10,10,emu)};
   const normal=paxTxnEvents061(j.boarding061),end=normal.doneAt;
   camera3D.mode=0;
-  document.head.insertAdjacentHTML('beforeend','<style>header,#hud,.routebar,.dispatch,#toast,#pauseBadge,.control-dock,.cab-quick,.route-strip,.perm-cockpit,.hud{visibility:hidden!important}</style>');
+  document.head.insertAdjacentHTML('beforeend','<style>header,#hud,.routebar,.dispatch,#permFlashCard165,#pauseBadge,.control-dock,.cab-quick,.route-strip,.perm-cockpit,.hud{visibility:hidden!important}</style>');
   cameraView3D=(_,aspect)=>{
    const eye=[d.x+d.dx*6,d.y+1.98,d.z-front+d.dz*6+2.55],target=[d.x-d.dx*.08,d.y+1.03,d.z-front];
    return {eye,target,matrix:multiply(perspective(Math.PI/4.0,aspect,.34,5200),lookAt(eye,target))};

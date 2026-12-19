@@ -25,7 +25,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await p.locator('#settings151-game').tap();
   assert.equal(await p.locator('#exportSave').isVisible(),true);await p.locator('#saveNow').tap();await p.locator('#settings151-back-game').tap();
   await p.locator('#closeSettings').tap();assert.equal(await p.locator('#menuNew').isVisible(),true);
-  await p.locator('#menuNew').tap();await p.locator('#beginNewGame4').tap();await p.locator('#acceptBtn').tap();
+  await p.locator('#menuNew').tap();if(await p.locator('#beginNewGame4').isVisible())await p.locator('#beginNewGame4').tap();if(await p.locator('#garageContract').isVisible())await p.locator('#garageContract').tap();await p.locator('#acceptBtn').tap();
   await p.locator('#settingsBtn').tap();assert.equal(await chooser.isVisible(),true);
   await p.locator('#settings151-sound').tap();assert.equal(await mixer.inputValue(),'0');
   await p.locator('#closeSettings').focus();await p.keyboard.press('Shift+Tab');

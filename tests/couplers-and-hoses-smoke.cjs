@@ -63,7 +63,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
  assert.equal(data.n,6);assert(data.count>=1&&data.count<=5);assert(data.meshVerts<=5*456);
  assert(data.minGap>0&&data.maxGap<2.18);
  assert.equal(data.error,0);assert.deepEqual(errors,[]);
- await p.addStyleTag({content:'.world > :not(canvas),.controls3d,header,#toast,#pauseBadge{visibility:hidden!important}'});
+ await p.addStyleTag({content:'.world > :not(canvas),.controls3d,header,#permFlashCard165,#pauseBadge{visibility:hidden!important}'});
  await p.evaluate(()=>{lastRenderSignature='';draw()});
  await p.screenshot({path:'/tmp/perm-couplers-ed4m.jpg',quality:92});
  await p.evaluate(()=>{drawTrainCouplers070=()=>{};lastRenderSignature='';draw()});

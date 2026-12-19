@@ -35,7 +35,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
   function show(rear){
    const b={...base};traffic4.bots=[b];
    const z=rear?b.z-emuConsist040(b).at(-1).dist:b.z-8,x=trackX(z)+laneAt4(b,z),h=trackHeight(z),f=playerFront4();
-   document.head.insertAdjacentHTML('beforeend','<style>#pauseBadge,header,.stats,.speed-hud,.speed,.camera-controls,.controls3d,.dispatch,.progress,.routebar,.world-label,.hud-chip,.signal-hud,#sceneLabel,#weatherLabel,.world-info,#toast{visibility:hidden!important}</style>');
+   document.head.insertAdjacentHTML('beforeend','<style>#pauseBadge,header,.stats,.speed-hud,.speed,.camera-controls,.controls3d,.dispatch,.progress,.routebar,.world-label,.hud-chip,.signal-hud,#sceneLabel,#weatherLabel,.world-info,#permFlashCard165{visibility:hidden!important}</style>');
    cameraView3D=(_,aspect)=>{const eye=[x-(rear?14:11),h+4.40,z+(rear?-18:18)-f],target=[x+.15,h+2.55,z+(rear?-3:3)-f];return {eye,target,matrix:multiply(perspective(Math.PI/3.15,aspect,.34,5200),lookAt(eye,target))}};
    lastRenderSignature='';draw();
   }

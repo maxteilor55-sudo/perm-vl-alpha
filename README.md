@@ -1,6 +1,13 @@
-# Perm VL · Beta 1
+# Perm VL · Beta 2.0
 
 Browser railway simulator: Perm II — Yekaterinburg. The production GitHub Pages site is also the entry point of the «Альфа Пермь» Telegram Mini App.
+
+## Beta 2.0
+
+- In a running shift, touch gestures now use one controller for the depot-independent exterior, driver and passenger views. Two-finger zoom and cancellation do not leave a stale camera drag. Driver look direction and saved inversion remain unchanged.
+- Compact system notices never take on depot or fullscreen panel dimensions, do not block controls and do not replace an active critical warning.
+- Interlock checks skip distant switches without changing their decisions, occupation or signal aspects.
+- The storage key and save format are unchanged. Existing journeys resume, including saved coupling and passenger transactions.
 
 ## Beta 1
 
@@ -15,19 +22,27 @@ Multiplayer is not part of this release.
 
 ## Testing locally
 
-Serve the repository root over HTTP, e.g. `python3 -m http.server 8463`, and set `PERM_URL=http://127.0.0.1:8463/`. With Playwright and its Chromium installed, run:
+Serve the repository root over HTTP. The mobile browser tests use their own Chromium environment and save, never a live Telegram save.
 
 ```sh
-node tests/beta-brief-smoke.cjs
-node tests/beta-polish-smoke.cjs
-node tests/cab-radio-smoke.cjs
-node tests/passenger-schedule-smoke.cjs
-node tests/abort-trip-smoke.cjs
-node tests/freight-reception-smoke.cjs
-node tests/contact-smoke.cjs index.html
+python3 -m http.server 8463
+# In another terminal, with Playwright and @sparticuz/chromium installed:
+export PERM_URL=http://127.0.0.1:8463/
+export PERM_CHROMIUM_MODULE="$(node -p "require.resolve('@sparticuz/chromium')")"
+node tests/depot-fullscreen-smoke.cjs
+node tests/depot-journey-smoke.cjs
+node tests/settings-sections-smoke.cjs
+node tests/settings-sections-smoke.cjs --landscape
+node tests/camera-directions-smoke.cjs
+node tests/driving-touch-smoke.cjs
+node tests/flash-contexts-smoke.cjs
+node tests/flash-contexts-smoke.cjs --landscape
+node tests/route-signals-smoke.cjs
+node tests/station-spawn-berth-smoke.cjs
+PERM_DT=0.008333333333333333 node tests/passenger-yekaterinburg-smoke.cjs
 ```
 
-The mobile tests use separate browser sessions, not the live Telegram save. The terrain is an approximation using map-derived route data and elevations; it is not an operating railway map.
+The latter checks the route at the game's fixed physics step, not real-time frame rate on a phone. Desktop software WebGL is not a substitute for performance testing in the Telegram Android WebView. The route and terrain are a game approximation, not an operating railway map.
 
 ## Beta 1.1.1
 

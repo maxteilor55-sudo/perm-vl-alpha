@@ -9,10 +9,10 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
   await p.goto(process.env.PERM_URL);
   await p.locator('#menuSettings').tap();await p.locator('#settings151-image').tap();
   await p.locator('#qualitySelect4').selectOption('high');await p.locator('#closeSettings').tap();
-  await p.locator('#menuNew').tap();await p.locator('#startSeason4').selectOption('3');await p.locator('#startTime4').selectOption('380');await p.locator('#beginNewGame4').tap();await p.locator('#acceptBtn').tap();
+  await p.locator('#menuNew').tap();if(await p.locator('#beginNewGame4').isVisible())await p.locator('#beginNewGame4').tap();if(await p.locator('#garageContract').isVisible())await p.locator('#garageContract').tap();await p.locator('#acceptBtn').tap();
   await p.waitForFunction(()=>S.mode==='running'&&!prepShift144&&sceneryActive4?.quality==='high',null,{timeout:25000});
   const result=await p.evaluate(()=>{
-   S.paused=true;loop=()=>{};
+   S.paused=true;loop=()=>{};S.season=3;
    function simulated(hz){let count=0,deadline=-Infinity;for(let frame=0;frame<hz*10;frame++){
     const t=1000*frame/hz;if(paintDue155(t,deadline)){count++;deadline=nextPaintTime155(t,deadline)}
    }return count}

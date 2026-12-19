@@ -2,7 +2,7 @@ const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const path=require('node:path');
 (async()=>{
- const portable=(await import(path.resolve('perm-vl-beta-tools/node_modules/@sparticuz/chromium/build/index.js'))).default;
+ const portable=(await import(process.env.PERM_CHROMIUM_MODULE||require.resolve('@sparticuz/chromium'))).default;
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM||await portable.executablePath(),args:[...portable.args,'--enable-unsafe-swiftshader']});
  try{
  const page=await browser.newPage({viewport:{width:411,height:914},isMobile:true,hasTouch:true});
@@ -10,7 +10,7 @@ const path=require('node:path');
  const seed=process.env.PERM_SEED===undefined?247209304:+process.env.PERM_SEED;
  if(Number.isFinite(seed))await page.addInitScript(s=>{let i=s>>>0;Math.random=()=>{i=(Math.imul(i,1664525)+1013904223)>>>0;return i/4294967296};},seed);
  await page.route('https://telegram.org/js/telegram-web-app.js*',r=>r.abort());
- await page.goto(process.env.PERM_URL||'file://'+path.resolve(process.argv[2]||'perm-vl-b163-release/index.html'));
+ await page.goto(process.env.PERM_URL||'file://'+path.resolve(process.argv[2]||'index.html'));
  await page.locator('#menuNew').tap();
  console.error('postMenu',await page.evaluate(()=>({mode:modalKind,buttons:[...document.querySelectorAll('#modal button')].map(b=>b.id).filter(Boolean)})));
  if(await page.locator('#beginNewGame4').count())await page.locator('#beginNewGame4').tap();
