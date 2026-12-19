@@ -29,6 +29,10 @@ node tests/contact-smoke.cjs index.html
 
 The mobile tests use separate browser sessions, not the live Telegram save. The terrain is an approximation using map-derived route data and elevations; it is not an operating railway map.
 
+## Beta 1.1.1
+
+- Cab radio controls stay above the Telegram driving panel and are reachable on short screens.
+
 ## Beta 1.1
 
 - Continuous electric and diesel traction sounds, plus separate brake-shoe squeal at low speeds under strong braking.
