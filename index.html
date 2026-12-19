@@ -459,7 +459,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-2.0.6';
+const PERM_VL_ALPHA_BUILD='beta-2.0.7';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -8187,7 +8187,7 @@ function stepGarageWalk163(t){
  const q=garageStick163;if(!garageWalkReady163()){q.last=null;return}
  const dt=q.last===null?0:clamp((t-q.last)/1000,0,.052);q.last=t;
  if(!(dt>0))return;
- const [move,look]=q.nodes||[],target=[move?.x||0,-(move?.y||0),-(look?.x||0),-(look?.y||0)];
+ const [move]=q.nodes||[],target=[move?.x||0,-(move?.y||0),0,0];
  for(const key of garageLook161.keys){
   const add=garageWalkKeys163[key];if(add)for(let k=0;k<4;k++)target[k]+=add[k]
  }
@@ -8361,7 +8361,6 @@ function stationGarage4(config={}){
   <span class="garage-scene-loco"><span id="garageSceneLabel161">${esc(locoLabel053(S.loco))}</span> <small>НА СМОТРОВОМ ПУТИ</small></span>
   <div class="garage-sticks163" id="garageSticks163" hidden aria-hidden="true">
    <div class="garage-stick163"><span class="garage-stick-label163">Движение</span><i class="garage-stick-thumb163"></i></div>
-   <div class="garage-stick163"><span class="garage-stick-label163">Обзор</span><i class="garage-stick-thumb163"></i></div>
   </div>
   <div class="garage-tool161" aria-label="Управление камерой">
    <button data-garage-view161="orbit" aria-pressed="true">Вокруг</button><button data-garage-view161="cab">Кабина</button><button data-garage-view161="walk">Пешком</button>
