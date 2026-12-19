@@ -357,7 +357,7 @@ main.shell .controls3d .job-actions #endTrip035{background:#232b2e;border-color:
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-1.5.5';
+const PERM_VL_ALPHA_BUILD='beta-1.5.6';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -3713,49 +3713,82 @@ function signalPathOccupied031(start,end,route,excludePlayer,excludeBot){
  return traffic4.bots.some(b=>b!==excludeBot&&!b.done&&meets(botRange4(b),z0=>laneAt4(b,z0)))
   ||(!excludePlayer&&S.job&&S.mode!=='depot'&&S.mode!=='crashed'&&meets(playerRange4(),playerRouteLane11));
 }
-function stationSignalReading041(sig,excludePlayer=false){
+// The protected section ends at the next actual mast, not one nominal block length away.
+const signalTopology156=new Map();
+function orderedSignals156(direction){
+ const orient=S.job?.dir||1,key=orient*2+direction;
+ const cached=signalTopology156.get(key);if(cached)return cached;
+ const rows=[],omitted=new Set();
+ for(const st of stops){
+  if(st.op)continue;
+  const c=st.km*WORLD_PER_KM*orient,r=stationYardLength4(st.id)+70;
+  for(let i=Math.ceil((c-r-180)/BLOCK4);i<=Math.floor((c+r-180)/BLOCK4);i++){
+   if(Math.abs(i*BLOCK4+180-c)<r)omitted.add(i)
+  }
+  for(const kind of ['entry','exit']){
+   const side=kind==='entry'?-direction:direction;
+   rows.push({z:kind==='entry'?c+side*stationSignalDistance4(st):stationExitSignalZ4(st,side),kind,side,direction,stationId:st.id})
+  }
+ }
+ const first=stops[0].km*WORLD_PER_KM*orient,last=stops.at(-1).km*WORLD_PER_KM*orient;
+ for(let i=Math.floor((Math.min(first,last)-4000-180)/BLOCK4);i<=Math.ceil((Math.max(first,last)+4000-180)/BLOCK4);i++)
+  if(!omitted.has(i))rows.push({z:i*BLOCK4+180,kind:'block',direction});
+ rows.sort((a,b)=>(a.z-b.z)*direction);signalTopology156.set(key,rows);return rows
+}
+function mastAhead156(front,direction,route,strict=false){
+ const rows=orderedSignals156(direction),target=front*direction+(strict?.001:-.15);
+ let lo=0,hi=rows.length;
+ while(lo<hi){const mid=(lo+hi)>>1;if(rows[mid].z*direction<target)lo=mid+1;else hi=mid}
+ const row=rows[lo]&&(lo>0||Math.abs(rows[0].z-front)<BLOCK4)?rows[lo]:{z:lineSignalAhead127(front,direction),kind:'block',direction};
+ return {...row,route,lateral:signalPathLane031(route,row.z)}
+}
+function sectionEnd156(sig){return mastAhead156(sig.z,sig.direction,sig.route,true).z}
+function throatConflict156(sig,holderLane,lo,hi){
+ for(let z=lo;z<hi;z+=4)if(Math.abs(holderLane(z)-signalPathLane031(sig.route,z))<1.78)return true;
+ return Math.abs(holderLane(hi)-signalPathLane031(sig.route,hi))<1.78
+}
+function stopReading156(sig,excludePlayer=false,excludeBot=null,sectionEnd=sectionEnd156(sig)){
  if(!freightReceptionSignal035(sig)){
   const state=S.job?.reception035,st=stops[sig.stationId];
   return {aspect:'red',reason:!state?.requested?'запросите приём у ДСП':state.lane!=null&&!freightTrackClear035(st,state.lane)?'приёмный путь занят':'ДСП готовит приёмный маршрут'};
  }
- const owner=routeInterlockOwner4(sig.stationId,sig.side);
- const ownPlayer=owner==='player'&&sig.route==='player'&&excludePlayer;
- const ownBot=owner!=null&&owner!=='player'&&sig.route!=='player'?traffic4.bots.find(b=>b.id===owner&&!b.done&&b.dir===sig.direction&&Math.abs(laneAt4(b,sig.z)-sig.lateral)<1.65):null;
- if(owner!=null&&!ownPlayer&&!ownBot){
-  const b=traffic4.bots.find(o=>!o.done&&o.id===owner);
-  const tc=throatCenter4(stops[sig.stationId],sig.side),zone=[tc-62,tc+62];
-  const occupied=b?overlaps4(botRange4(b),zone):owner==='player'&&overlaps4(playerRange4(),zone);
-  const label=b?.serviceNo??b?.id;
-  return {aspect:'red',reason:occupied?'стрелки заняты составом':label?'маршрут закреплён за поездом №'+label:'стрелочный маршрут зарезервирован',reasonKind:occupied?'points':'reservation',holder:label};
+ let ownBot=excludeBot;
+ if(sig.kind!=='block'){
+  const owner=routeInterlockOwner4(sig.stationId,sig.side);
+  const ownPlayer=owner==='player'&&sig.route==='player'&&excludePlayer;
+  const b=owner!=null&&owner!=='player'?traffic4.bots.find(o=>!o.done&&o.id===owner):null;
+  if(!ownBot&&b&&sig.route!=='player'&&b.dir===sig.direction&&Math.abs(laneAt4(b,sig.z)-sig.lateral)<1.65)ownBot=b;
+  if(!ownPlayer&&(b&&b!==ownBot||owner==='player'&&S.job&&S.mode!=='depot'&&S.mode!=='crashed')){
+   const tc=throatCenter4(stops[sig.stationId],sig.side),lo=tc-62,hi=tc+62;
+   const lane=b?(z=>laneAt4(b,z)):playerRouteLane11;
+   if(throatConflict156(sig,lane,lo,hi)){
+    const range=b?botRange4(b):playerRange4(),a=Math.max(lo,range[0]),end=Math.min(hi,range[1]);
+    const occupied=a<end&&throatConflict156(sig,lane,a,end),label=b?.serviceNo??b?.id;
+    return {aspect:'red',reason:occupied?'стрелки заняты составом':label?'маршрут закреплён за поездом №'+label:'стрелочный маршрут зарезервирован',reasonKind:occupied?'points':'reservation',holder:label};
+   }
+  }
  }
- const z=sig.z,step=sig.direction*BLOCK4;
- if(signalPathOccupied031(z,z+step,sig.route,excludePlayer,ownBot))return {aspect:'red',reason:'блок впереди занят'};
- return signalPathOccupied031(z+step,z+step*2,sig.route,excludePlayer,ownBot)?
-  {aspect:'yellow',reason:'следующий блок занят'}:{aspect:'green',reason:'маршрут свободен'};
+ const z=sig.z;
+ if(!excludePlayer&&S.job&&S.mode!=='depot'&&S.mode!=='crashed'){
+  const r=playerRange4();if(z>=r[0]-1&&z<=r[1]+1&&Math.abs(playerRouteLane11(z)-sig.lateral)<1.65)return {aspect:'red',reason:'блок впереди занят'}
+ }
+ if(signalPathOccupied031(z,sectionEnd,sig.route,excludePlayer,ownBot))return {aspect:'red',reason:'блок впереди занят'};
+ return null
 }
+function signalReading156(sig,excludePlayer=false,excludeBot=null){
+ const next=mastAhead156(sig.z,sig.direction,sig.route,true),stop=stopReading156(sig,excludePlayer,excludeBot,next.z);if(stop)return stop;
+ const following=stopReading156(next,excludePlayer,excludeBot);
+ return following?{aspect:'yellow',reason:following.reason==='блок впереди занят'?'следующий блок занят':'следующий сигнал закрыт'}:{aspect:'green',reason:'маршрут свободен'};
+}
+function stationSignalReading041(sig,excludePlayer=false){return signalReading156(sig,excludePlayer)}
 function stationSignalAspect031(sig,excludePlayer=false){return stationSignalReading041(sig,excludePlayer).aspect}
 function nextSignal4(front=playerFront4(),direction=playerWorldDir4()){
- const lineZ=lineSignalAhead127(front,direction);
- let best={z:lineZ,kind:'block',direction,route:'player'},gap=(lineZ-front)*direction;
- const routeDir=S.job?.dir||1;
- for(const st of stops){
-  if(st.op)continue;
-  const center=st.km*WORLD_PER_KM*routeDir;
-  // Even the largest yard signal is less than 670 m from its station centre.
-  if((center-front)*direction < -670||(center-front)*direction>gap+670)continue;
-  const entry=center-direction*stationSignalDistance4(st),exit=stationExitSignalZ4(st,direction);
-  const a=(entry-front)*direction,b=(exit-front)*direction;
-  if(a>=-.15&&a<gap){best=stationSignalDescriptor031(st,direction,'entry');gap=a}
-  if(b>=-.15&&b<gap){best=stationSignalDescriptor031(st,direction,'exit');gap=b}
- }
- const aspect=best.kind==='block'?signalAtLane4(best.z,direction,playerRouteLane11(best.z),'player'):null;
- const reading=aspect?{aspect,reason:aspect==='red'?'блок впереди занят':aspect==='yellow'?'следующий блок занят':'маршрут свободен'}:stationSignalReading041(best,true);
- return {...best,...reading,distance:Math.max(0,gap)};
+ const best=mastAhead156(front,direction,'player');
+ return {...best,...signalReading156(best,true),distance:Math.max(0,(best.z-front)*direction)};
 }
-
 function lineSignalAhead127(front,dir){const base=180;let z=dir>0?Math.ceil((front-base+.15)/BLOCK4)*BLOCK4+base:Math.floor((front-base-.15)/BLOCK4)*BLOCK4+base;for(let i=0;i<8&&nearStationSignal4(z);i++)z+=dir*BLOCK4;return z}
 function blockNumber127(z){return Math.floor((z-180)/BLOCK4)}
-function botLineSignalLimit127(bot,desired){if(!bot||bot.done||bot.wait>0)return desired;const sigZ=lineSignalAhead127(bot.z,bot.dir),gap=(sigZ-bot.z)*bot.dir;if(gap<0||gap>720)return desired;const lane=baseLaneForDir4(bot.dir),aspect=signalAtLane4(sigZ,bot.dir,lane,bot.id);if(aspect==='red'){if(gap<=7)return 0;return Math.min(desired,Math.sqrt(Math.max(0,gap-6)*.78))}if(aspect==='yellow')return Math.min(desired,11.1);return desired}
+function botLineSignalLimit127(bot,desired){if(!bot||bot.done||bot.wait>0)return desired;const sigZ=lineSignalAhead127(bot.z,bot.dir),gap=(sigZ-bot.z)*bot.dir;if(gap<0||gap>720)return desired;const route=bot.dir>0?'main':'opposing',aspect=signalReading156({z:sigZ,direction:bot.dir,route,kind:'block',lateral:signalPathLane031(route,sigZ)},false,bot).aspect;if(aspect==='red'){if(gap<=7)return 0;return Math.min(desired,Math.sqrt(Math.max(0,gap-6)*.78))}if(aspect==='yellow')return Math.min(desired,11.1);return desired}
 
 function safeGapAhead4(bot,other){if(bot.dir!==other.dir)return Infinity;const a=botRange4(bot),b=botRange4(other);return bot.dir>0?b[0]-a[1]:a[0]-b[1]}
 function enforceTrafficSeparation4(minGap=26){
@@ -3979,9 +4012,9 @@ function renderTraffic3D(front,dir){if(!GL)return;const oldJob=S.job,oldLoco=S.l
  for(let z=Math.floor((front-850-180)/BLOCK4)*BLOCK4+180;z<front+2250;z+=BLOCK4){
   if(nearStationSignal4(z))continue;
   const laneMain=playerRouteLane11(z),laneOpp=signalPathLane031('opposing',z),reverse=playerWorldDir4()<0;
-  planRailSignal037(signals,z,signalAtLane4(z,1,laneMain,reverse?0:'player'),laneMain,1);
-  planRailSignal037(signals,z,signalAtLane4(z,-1,laneOpp),laneOpp,-1);
-  if(reverse)planRailSignal037(signals,z,signalAtLane4(z,-1,laneMain,'player'),laneMain,-1);
+  planRailSignal037(signals,z,signalReading156({z,direction:1,kind:'block',route:reverse?'main':'player',lateral:laneMain},!reverse&&(z-front)>=-.15).aspect,laneMain,1);
+  planRailSignal037(signals,z,signalReading156({z,direction:-1,kind:'block',route:'opposing',lateral:laneOpp}).aspect,laneOpp,-1);
+  if(reverse)planRailSignal037(signals,z,signalReading156({z,direction:-1,kind:'block',route:'player',lateral:laneMain},(front-z)>=-.15).aspect,laneMain,-1);
  }
 
  for(const st of stops){
@@ -6765,7 +6798,7 @@ function signalReasonLabel150(sig){
  if(sig.reasonKind==='reservation'&&sig.holder!=null)return 'Маршрут у поезда №'+sig.holder;
  if(sig.reasonKind==='points'&&sig.holder!=null)return 'Поезд №'+sig.holder+' на стрелках';
  const notes={'стрелки заняты составом':'Стрелки заняты','стрелочный маршрут зарезервирован':'Стрелки зарезервированы',
-  'блок впереди занят':'Блок впереди занят','следующий блок занят':'Следующий блок занят',
+  'блок впереди занят':'Блок впереди занят','следующий блок занят':'Следующий блок занят','следующий сигнал закрыт':'Следующий сигнал закрыт',
   'запросите приём у ДСП':'Запроси приём у ДСП','ДСП готовит приёмный маршрут':'ДСП готовит приём',
   'приёмный путь занят':'Приёмный путь занят'};
  return notes[sig.reason]||(sig.reason?sig.reason[0].toUpperCase()+sig.reason.slice(1):'');
@@ -7670,7 +7703,7 @@ function playerDepartureYield041(){
  const zone=[slot.tc-62,slot.tc+62],pr=playerRange4();
  // Do not assign through a physical reservation or land on a genuinely occupied block.
  if(overlaps4(pr,zone)||t.bots.some(o=>!o.done&&overlaps4(botRange4(o),zone))||
-    signalPathOccupied031(sig.z,sig.z+BLOCK4,'player',true,null))return;
+    signalPathOccupied031(sig.z,sectionEnd156(sig),'player',true,null))return;
  const br=botRange4(b);
  if(br[1]>=pr[0]-12||b.z>=sig.z-45)return;
  const lo=Math.max(b.z+3,pr[0]),hi=Math.min(slot.tc+130,pr[1]),n=Math.max(1,Math.ceil((hi-lo)/8));
@@ -7727,7 +7760,7 @@ function playerFreightExitYield069(){
  }
  const zone=[tc-62,tc+62];
  if(overlaps4(playerRange4(),zone)||t.bots.some(o=>!o.done&&overlaps4(botRange4(o),zone))||
-    departureTrackBlocked069(sig.z,sig.z+BLOCK4)||!freightReceptionSignal035(sig)){
+    departureTrackBlocked069(sig.z,sectionEnd156(sig))||!freightReceptionSignal035(sig)){
   t.playerFreightExit069=null;return
  }
  t.interlocks[key]={owner:'player',tc,stationId:st.id,side:1};
