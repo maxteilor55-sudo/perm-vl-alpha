@@ -19,10 +19,11 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
   const cab=await cur();assert.equal(cab.mode,2);
   await swipe(45,28);const d=await cur();assert(d.yaw<cab.yaw-.22&&d.cabPitch<cab.cabPitch-.14);
   await swipe(-45,-28);const up=await cur();assert(up.yaw>d.yaw+.22&&up.cabPitch>d.cabPitch+.14);
-  await p.locator('#cameraBtn').tap();await p.locator('#cameraBtn').tap();
+  await p.locator('#cameraBtn').tap();await p.waitForFunction(()=>camera3D.mode===3);
+  await p.locator('#cameraBtn').tap();await p.waitForFunction(()=>camera3D.mode===4);
   const coach=await cur();assert.equal(coach.mode,4);
-  await swipe(45,28);const pd=await cur();assert(pd.pan>coach.pan+.22&&pd.coachPitch<coach.coachPitch-.08);
-  await swipe(-45,-28);const pu=await cur();assert(pu.pan<pd.pan-.22&&pu.coachPitch>pd.coachPitch+.08);
+  await swipe(45,28);const pd=await cur();assert(pd.pan<coach.pan-.22&&pd.coachPitch>coach.coachPitch+.08);
+  await swipe(-45,-28);const pu=await cur();assert(pu.pan>pd.pan+.22&&pu.coachPitch<pd.coachPitch-.08);
   console.log('PASS both swipe axes, passenger and driver, physical touch',d,pd);
  }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exit(1)});

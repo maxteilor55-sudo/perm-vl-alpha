@@ -37,7 +37,7 @@ const path=require('node:path');
     return points.sort((a,b)=>a.score-b.score)[0];
    });
    assert(base,'No unobstructed canvas patch for mobile look gesture');
-   const {x:x0,y:y0}=base,y1=Math.min(height-10,y0+(name==='regular'?145:278));
+   const {x:x0,y:y0}=base,y1=Math.max(10,y0-(name==='regular'?145:278));
    const pan=await page.evaluate(()=>coachPan074);
    await page.mouse.move(x0,y0);await page.mouse.down();await page.mouse.move(x0,y1,{steps:9});await page.mouse.up();
    assert(Math.abs(await page.evaluate(()=>coachPan074)-pan)<.00001,'vertical swipe steered yaw');
@@ -45,7 +45,7 @@ const path=require('node:path');
     await page.mouse.move(x0,y0);await page.mouse.down();await page.mouse.move(x0,y1,{steps:9});await page.mouse.up();
    }
    const oldPitch=await page.evaluate(()=>coachPitch074);
-   await page.mouse.move(x0,y0);await page.mouse.down();await page.mouse.move(x0+92,y0,{steps:8});await page.mouse.up();
+   await page.mouse.move(x0,y0);await page.mouse.down();await page.mouse.move(x0-92,y0,{steps:8});await page.mouse.up();
    assert(Math.abs(await page.evaluate(()=>coachPitch074)-oldPitch)<.00001,'horizontal swipe steered pitch');
    let pose=await page.evaluate(()=>({pitch:coachPitch074,target:coachView074(playerFront4(),1).target,eye:coachView074(playerFront4(),1).eye}));
    assert(pose.pitch<-.44,'inverted pitch gesture not applied: '+pose.pitch);
