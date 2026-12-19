@@ -21,3 +21,13 @@ An infrequent long-haul halt on the westbound approach to Kukushtan was seen in 
 A second recorded baseline stall was on the same broad westbound job near Mulyanka (seed 282229748, 30.668990858 km), with obstacle No. 4237 and a green ordinary block. Do not clear the obstacle signal merely because the ordinary mast is green: verify physical sweep, path clearance and holder progress.
 
 Diagnostic fixture: `node tests/night-mulyanka-merge-fixture.cjs`. It isolates a real saved-simulation state: no overlap at rest, physical body sweep intersects the player's nose after +0.025 to +4 m of AI travel, 1 m more player clearance makes the observed sweep safe. The player cab keeps red and manual handles are unmodified. An early-tail-distance experiment was intentionally **not merged**: it did not pass the full severe-seed replay. To continue, use `tests/night-full-rides-smoke.cjs` (mobile Chromium; `PERM_CASES=0` for the whole westbound route) and the standard smoke suite. This checkpoint does not label the stall fixed.
+
+## Split release and next pass
+
+The independently checked UI changes (movement board and two diesel starts) were moved to production 3.0.4, commit `8d2be18538e68d04b982572ce53a45410018b5cc`. It does not contain any of the freight traffic experiments and does not change train motion or signal authority.
+
+The night branch carries those shared changes plus regional freight under the next version number, 3.0.5. Do not fast-forward production from this branch directly after the split; create a commit based on live main that includes only the validated new changes. Exact current test evidence:
+
+- Combined candidate: the movement board did not invent entries, showed actual ED4M arrivals/departures at a parked train with sound off, and filters worked. Freight types/loading unit test and the all-station contract matrix passed. All level-crossing platform checks passed.
+- Browser candidate complete rides: 16 cement, VL10, Kungur → Mulyanka (71.4 km); ED4M with 4 cars, Yekaterinburg → Perm II (380.3 km). Both reached settlement without crash, persistent halt or script error.
+- Unresolved: the repeatable heavy westbound merge stall remains, and a separate diesel freight receipt scenario stopped 0.166 km short of the target in Kungur despite an assigned/entered route and green exit. The latter is not yet a proven regression; captured at `tests/night-kungur-freight-reception-fixture.json`. Check the scoped-reception logic/occupancy before choosing a fix. Neither can be called repaired.
