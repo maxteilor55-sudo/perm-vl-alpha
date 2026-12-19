@@ -1,0 +1,95 @@
+/* Cockpit UI: compact instrumentation; no full-width backing shape at the top. */
+html body {
+  --dash-ink:#f2f1e7;
+  --dash-muted:#bdc9ca;
+  --dash-amber:#f6cb8c;
+  --dash-edge:#c1d9df45;
+  --dash-black:#0b141aef;
+  --dash-mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+  --dash-dock-height:180px;
+  --dash-brief-height:34px;
+  --dash-safe-bottom:var(--perm-ui-bottom, env(safe-area-inset-bottom,0px));
+}
+html body > header,html.telegram-miniapp body > header {background:none!important;box-shadow:none;border:0}
+html body > header .brand {color:var(--dash-ink);text-shadow:0 2px 6px #000;line-height:1.04}
+html body > header .brand b {color:var(--dash-amber)}
+html body > header .brand .eyebrow {color:var(--dash-muted);letter-spacing:.12em!important;font-family:var(--dash-mono)}
+html body > header .topbuttons button {
+  background:#101a22ed;border:1px solid var(--dash-edge);border-radius:8px;
+  color:var(--dash-ink);min-height:44px;font-weight:650;font-size:11px
+}
+html body > header .topbuttons button:hover {background:#263640}
+html body > header .topbuttons #settingsBtn {font-size:0}
+html body > header .topbuttons #settingsBtn::after {content:"⚙";font-size:21px;color:var(--dash-ink)}
+main.shell .stats .stat {background:#0b141ac9;border:1px solid var(--dash-edge);border-radius:6px;padding:4px 8px;line-height:1.25;color:var(--dash-ink)}
+main.shell .stats .stat strong {font-variant-numeric:tabular-nums;font-weight:650}
+main.shell .stats .stat .eyebrow {color:var(--dash-muted)}
+main.shell #sceneLabel {color:#f3f4ea;text-shadow:0 2px 6px #000;font-weight:710;line-height:1.4;padding-right:4px}
+main.shell #sceneLabel span {color:#ced9d8;font-weight:450}
+main.shell #signalHUD, main.shell #routeOrder12 {background:#0b141aeb;border:1px solid var(--dash-edge);border-radius:7px;line-height:1.3}
+main.shell #signalHUD b {color:var(--dash-ink);font-weight:720}
+main.shell #signalHUD small {color:var(--dash-muted)}
+main.shell .speed-hud {
+  background:#0b141ae8;border:1px solid var(--dash-edge);border-left:3px solid var(--dash-amber);
+  border-radius:7px;padding:8px 11px;color:var(--dash-ink);min-width:118px
+}
+main.shell .speed-hud .speed strong {font:760 clamp(36px,7vw,54px)/.95 var(--dash-mono);letter-spacing:-.08em}
+main.shell .speed-hud .speed span,main.shell .speed-hud small {color:var(--dash-muted);font-family:var(--dash-mono)}
+main.shell .speed-hud .meter {margin:7px 0 5px;height:3px;background:#d0dde833}
+main.shell .speed-hud .meter div {background:var(--dash-amber)}
+main.shell .camera-controls button {
+  min-height:44px;min-width:38px;border-radius:7px;background:#101a22ef!important;color:var(--dash-ink);border:1px solid var(--dash-edge)
+}
+main.shell .dispatch {
+  background:#0b141ae8!important;border:1px solid var(--dash-edge)!important;border-radius:6px!important;
+  min-height:30px;padding:5px 8px;gap:6px;color:var(--dash-muted)
+}
+main.shell .dispatch #dispatch {
+  color:var(--dash-muted);font-size:11px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden
+}
+main.shell .dispatch .lamp {width:6px;height:6px;box-shadow:none;background:var(--dash-amber)}
+main.shell .controls3d {
+  background:#0b141af5;border:1px solid var(--dash-edge);border-radius:9px!important;
+  box-shadow:0 7px 24px #0007;color:var(--dash-ink)
+}
+main.shell .controls3d .drive-actions button {
+  min-height:42px;border-radius:6px;font-weight:700;color:var(--dash-ink);
+  border-color:var(--dash-edge);background:#14232c;padding-inline:4px;line-height:1.13
+}
+main.shell .controls3d .drive-actions button.active,
+main.shell .controls3d .drive-actions #autoBtn.active {color:#251b0e;background:var(--dash-amber);border-color:var(--dash-amber)}
+main.shell .controls3d .drive-actions #emergencyBtn {background:#331e24;border-color:#ea8b785e;color:#ffe1d8}
+main.shell .controls3d .lever label {color:var(--dash-muted)}
+main.shell .controls3d .lever label b {color:var(--dash-ink);font-family:var(--dash-mono)}
+main.shell .controls3d input[type=range] {accent-color:var(--dash-amber)}
+main.shell .controls3d #brake {accent-color:#f18a75}
+main.shell .controls3d .lever-row button {min-width:40px;min-height:40px;color:var(--dash-ink)}
+main.shell .controls3d .contract3d {border-color:var(--dash-edge);min-width:0}
+main.shell .controls3d .contract3d .route-name {color:var(--dash-ink);font-size:13px;font-weight:760}
+main.shell .controls3d .contract3d .jobline {color:var(--dash-muted);line-height:1.35}
+main.shell .controls3d .job-actions button {background:var(--dash-amber);border-color:var(--dash-amber);color:#281c13;border-radius:6px;min-height:44px}
+main.shell .controls3d .job-actions button:disabled {background:#222d32;border-color:#536268;color:#c0ccca;opacity:1}
+body #overlay:not(.perm-home) .modal {
+  background:#0d1920;color:var(--dash-ink);border-color:var(--dash-edge);border-radius:11px;
+}
+body #overlay:not(.perm-home) .modal .choice {background:#14232b;border-color:var(--dash-edge);border-radius:8px}
+body #overlay:not(.perm-home) .modal .eyebrow {color:var(--dash-amber)}
+body #overlay:not(.perm-home) .modal button.primary {background:var(--dash-amber);border-color:var(--dash-amber);color:#281c13}
+body #overlay:not(.perm-home) .modal p {color:var(--dash-muted)}
+@media(max-width:720px) and (orientation:portrait) {
+ main.shell .controls3d {bottom:calc(8px + var(--dash-safe-bottom))!important;padding:7px!important}
+ main.shell .controls3d .drive-actions {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:4px}
+ main.shell .controls3d .drive-actions button {font-size:clamp(8px,2.4vw,12px);white-space:normal;overflow-wrap:anywhere}
+ main.shell .controls3d .levers {gap:6px}
+ main.shell .controls3d .lever label {margin-bottom:1px}
+ main.shell .controls3d .contract3d {padding-top:5px;margin-top:3px}
+ main.shell .dispatch {
+  left:9px!important;right:9px!important;bottom:calc(var(--dash-safe-bottom) + var(--dash-dock-height) + 13px)!important;
+ }
+ main.shell .speed-hud,main.shell .camera-controls {
+  bottom:calc(var(--dash-safe-bottom) + var(--dash-dock-height) + var(--dash-brief-height) + 20px)!important;
+ }
+ main.shell .speed-hud {left:9px!important}
+ main.shell .camera-controls {right:9px!important}
+}
+@media(max-width:355px){html body > header .brand .eyebrow{display:none}main.shell .controls3d .lever-row button{min-width:34px}}
