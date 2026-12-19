@@ -459,7 +459,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-3.0.5';
+const PERM_VL_ALPHA_BUILD='beta-3.0.6';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -7977,7 +7977,7 @@ updatePlayerRoute11=function(){ensureStationScenario11();if(!S.job){playerRoute1
 // Extra route signals on the selected station track.
 
 const updateUIBase12=updateUI;updateUI=function(){updateUIBase12();const routeBox=$('routeOrder12');if(routeBox){if(S.job&&dispatcher12.stationId>=0&&stops[dispatcher12.stationId]){const st=stops[dispatcher12.stationId],d=Math.abs(st.km-S.pos);routeBox.hidden=d>8;routeBox.innerHTML=`ДСП ${esc(st.name)}<br><b>маршрут на ${dispatcher12.trackNo}-й путь</b><br>${esc(dispatcherExitText069(st,dispatcher12.reason))}`}else routeBox.hidden=true}if($('cabPipe12'))$('cabPipe12').textContent=(5-S.air*.015).toFixed(1)+' бар';if($('cabCurrent12'))$('cabCurrent12').textContent=Math.round(Math.max(0,S.tractionPower)/3)+' А';if($('cabMass12'))$('cabMass12').textContent=Math.round(mass())+' т';if($('cabRoute12'))$('cabRoute12').textContent=playerRoute11.stationId>=0?`${playerRoute11.trackNo}-й путь · ${stops[playerRoute11.stationId].name}`:'главный путь'};
-trafficPanel4=function(){const near=stops.filter(s=>!s.op).slice().sort((a,b)=>Math.abs(a.km-S.pos)-Math.abs(b.km-S.pos))[0],locks=Object.values(traffic4.interlocks||{}),assigned=dispatcher12.stationId>=0?`<p class="notice">Ваш маршрут: <b>${esc(stops[dispatcher12.stationId].name)} · ${dispatcher12.trackNo}-й путь</b> — ${esc(dispatcher12.reason)}.</p>`:'';openModal('traffic',`<button id="closeTraffic" class="modalclose">Закрыть</button><div class="eyebrow">Диспетчерский пост · ${PERM_VL_RELEASE_LABEL}</div><h2>Живая железная дорога</h2>${assigned}<p>Действующих маршрутных блокировок: <b>${locks.length}</b>. Ближайшая станция: <b>${esc(near.name)}</b>. Конфликтующие горловины получают только один маршрут; остальные составы ждут разрешающий сигнал.</p><div class="row"><button id="trafficBoard304" class="primary">Табло прибытий и отправлений</button></div>${traffic4.bots.filter(b=>!b.done).map(b=>`<div class="traffic-list"><b>№ ${b.serviceNo||b.id} · ${b.emu==='ed4m'?'ЭД4М':b.loco} · ${Math.round(b.speed*3.6)} км/ч</b><small>${esc(stops[b.from].name)} → ${esc(stops[b.to].name)} · ${b.serviceType||'грузовой'} · ${cargoTypes[b.cargo].name} · ${b.count} ваг.</small><small>${trafficBotState304(b)} · ${b.priority||'обычный'}</small>${commuterDispatch040(b)}${yardDispatch045(b)}</div>`).join('')||'<p>Примите рейс — диспетчер сформирует движение.</p>'}<p class="subline">Обслужено AI-рейсов: ${traffic4.completed}. Контроль маршрутов: ${traffic4.incidents?'исправлено '+traffic4.incidents:'нарушений не обнаружено'}.</p>`);$('closeTraffic').onclick=closeModal;$('trafficBoard304').onclick=showTrafficBoard304};
+trafficPanel4=function(){const near=stops.filter(s=>!s.op).slice().sort((a,b)=>Math.abs(a.km-S.pos)-Math.abs(b.km-S.pos))[0],locks=Object.values(traffic4.interlocks||{}),assigned=dispatcher12.stationId>=0?`<p class="notice">Ваш маршрут: <b>${esc(stops[dispatcher12.stationId].name)} · ${dispatcher12.trackNo}-й путь</b> — ${esc(dispatcher12.reason)}.</p>`:'';openModal('traffic',`<button id="closeTraffic" class="modalclose">Закрыть</button><div class="eyebrow">Диспетчерский пост · ${PERM_VL_RELEASE_LABEL}</div><h2>Живая железная дорога</h2>${assigned}<p>Действующих маршрутных блокировок: <b>${locks.length}</b>. Ближайшая станция: <b>${esc(near.name)}</b>. Конфликтующие горловины получают только один маршрут; остальные составы ждут разрешающий сигнал.</p><div class="row"><button id="trafficBoard304" class="primary">Табло прибытий и отправлений</button><button id="trafficMap306" type="button">Составы рядом</button></div>${traffic4.bots.filter(b=>!b.done).map(b=>`<div class="traffic-list"><b>№ ${b.serviceNo||b.id} · ${b.emu==='ed4m'?'ЭД4М':b.loco} · ${Math.round(b.speed*3.6)} км/ч</b><small>${esc(stops[b.from].name)} → ${esc(stops[b.to].name)} · ${b.serviceType||'грузовой'} · ${cargoTypes[b.cargo].name} · ${b.count} ваг.</small><small>${trafficBotState304(b)} · ${b.priority||'обычный'}</small>${commuterDispatch040(b)}${yardDispatch045(b)}</div>`).join('')||'<p>Примите рейс — диспетчер сформирует движение.</p>'}<p class="subline">Обслужено AI-рейсов: ${traffic4.completed}. Контроль маршрутов: ${traffic4.incidents?'исправлено '+traffic4.incidents:'нарушений не обнаружено'}.</p>`);$('closeTraffic').onclick=closeModal;$('trafficBoard304').onclick=showTrafficBoard304;$('trafficMap306').onclick=showTrafficMap306};
 
 // Describe the actual state before falling back to the assigned road.
 function trafficBotState304(b){
@@ -8039,6 +8039,78 @@ function showTrafficBoard304(){
  }
  station.onchange=kind.onchange=drawRows;drawRows();
  $('trafficBoardBack304').onclick=trafficPanel4;$('trafficBoardClose304').onclick=closeModal;
+}
+
+// Dispatcher diagram is built only on demand. Treat arrows as movement
+// directions rather than physical track assignments, which can curve or merge.
+function nearbyTrafficSnapshot306(radius=9){
+ const job=S.job,center=clamp(S.pos,0,stops.at(-1).km),
+  lo=Math.max(0,center-radius),hi=Math.min(stops.at(-1).km,center+radius);
+ const nearbyStops=stops.filter(st=>st.km>=lo&&st.km<=hi);
+ if(!job)return {center,lo,hi,nearbyStops,bots:[],signal:null};
+ const playerDir=netDir(),signal=nextSignal4();
+ const bots=traffic4.bots.flatMap(b=>{
+  if(b.done||!Number.isFinite(b.z))return [];
+  const km=b.z/WORLD_PER_KM*job.dir;
+  if(km<lo||km>hi)return [];
+  const dir=b.dir*job.dir;
+  return [{id:b.id,number:String(b.serviceNo??b.id),km,dir,delta:(km-center)*playerDir,
+   speed:Math.round(Math.max(0,b.speed*3.6)),same:dir===playerDir,from:b.serviceOrigin??b.from,
+   to:b.serviceDestination??b.to,loco:isCommuterEmu040(b)?'ЭД4М':b.loco,count:b.count,
+   cargo:cargoTypes[b.cargo]?.name,state:trafficBotState304(b)}];
+ }).sort((a,b)=>Math.abs(a.delta)-Math.abs(b.delta)||String(a.id).localeCompare(String(b.id)));
+ const hazard=traffic4.lastPhysicalHold306;
+ const activeHold=hazard&&hazard.number===String(signal?.holder??'')&&(S.visualTime||0)-hazard.time<=3?hazard:null;
+ return {center,lo,hi,nearbyStops,bots,signal,activeHold};
+}
+function showTrafficMap306(){
+ const q=nearbyTrafficSnapshot306(),x=k=>(24+(k-q.lo)/Math.max(.001,q.hi-q.lo)*432).toFixed(2);
+ const same='#b9e693',opp='#8bdaf0',player='#f4bc78',sig=q.signal;
+ const sigLabels={red:'Красный',yellow:'Жёлтый',green:'Зелёный'};
+ let last=-Infinity;
+ const stations=q.nearbyStops.map(st=>{
+  const px=x(st.km),label=!st.op&&+px-last>=92;
+  if(label)last=+px;
+  return `<g><path d="M${px} 28v91" opacity="${st.op?.26:.52}" stroke="#8ba49b" stroke-dasharray="${st.op?'2 4':'0'}"/><circle cx="${px}" cy="77" r="${st.op?2.2:4.2}" fill="#9eb8a9"><title>${esc(st.name)}</title></circle>${label?`<text x="${Math.max(58,Math.min(422,+px))}" y="22" text-anchor="middle" fill="#c2d7cd" font-size="12">${esc(st.name.length>16?st.name.slice(0,14)+'…':st.name)}</text>`:''}</g>`;
+ }).join('');
+ const plotted=q.bots.map((b,i)=>{
+  const y=b.same?57+(i%2)*7:97+(i%2)*7,color=b.same?same:opp,dx=b.dir*7;
+  return `<g role="button" tabindex="0" data-move306="${i}" aria-label="Поезд № ${esc(b.number)}" transform="translate(${x(b.km)} ${y})"><circle r="12" fill="transparent"/><path d="M${-dx} -4 L${dx} 0 L${-dx} 4Z" fill="${color}"/><title>№ ${esc(b.number)} · ${b.speed} км/ч</title></g>`;
+ }).join('');
+ const summary=sig?`<p class="notice"><b>${esc(sigLabels[sig.aspect]||'Сигнал')} · ${Math.round(sig.distance)} м</b> — ${esc(sig.reason||'')}${q.activeHold?'<br>Защита остановила состав при сближении кузовов. Дождитесь свободного пути.':''}</p>`:'';
+ openModal('traffic',`<button id="trafficMapBack306" type="button" class="modalclose">Назад</button>
+ <div class="eyebrow">Диспетчерский пост · обстановка</div><h2>Составы рядом</h2>
+ <p class="subline">Снимок на момент открытия, ±9 км. Стрелки показывают направление, не номер пути.</p>
+ <svg viewBox="0 0 480 144" style="display:block;width:100%;height:auto;background:#112720;border:1px solid #587467;border-radius:12px" aria-label="Схема ближайших поездов">
+ <path d="M24 77H456" stroke="#718a80" stroke-width="2"/>${stations}${plotted}
+ <circle cx="${x(q.center)}" cy="77" r="8" fill="${player}" stroke="#182d28" stroke-width="3"/><text x="24" y="136" fill="#a5bbad" font-size="11">${q.lo.toFixed(1)} км</text>
+ <text x="456" y="136" text-anchor="end" fill="#a5bbad" font-size="11">${q.hi.toFixed(1)} км</text></svg>
+ <div class="tags"><span class="tag" style="color:${player}">● Ваш поезд</span><span class="tag" style="color:${same}">▲ Попутные</span><span class="tag" style="color:${opp}">▲ Встречные</span></div>
+ ${summary}<div id="trafficMapDetails306" aria-live="polite"></div><div class="row" id="trafficMapList306">
+ ${q.bots.map((b,i)=>`<button type="button" data-move306="${i}" aria-pressed="false">№ ${esc(b.number)} · ${Math.abs(b.delta).toFixed(1)} км · ${b.same?'попутный':'встречный'}</button>`).join('')||'<p class="subline">В показанном участке нет других поездов.</p>'}
+ </div><button id="trafficMapClose306" type="button">Вернуться к поезду</button>`);
+ const box=$('trafficMapDetails306'),nodes=[...$('modal').querySelectorAll('[data-move306]')];
+ function select(i){
+  const b=q.bots[i];if(!b)return;
+  const place=Math.abs(b.delta)<.02?'рядом':(b.delta>0?'впереди':'позади')+' · '+Math.abs(b.delta).toFixed(2)+' км',
+   from=stops[b.from],to=stops[b.to],trip=from&&to?`${esc(from.name)} → ${esc(to.name)}`:'';
+  box.innerHTML=`<div class="traffic-list"><b>№ ${esc(b.number)} · ${esc(b.loco)} · ${b.speed} км/ч</b><small>${place} · ${b.dir>0?'на восток':'на запад'} · ${esc(b.state)}</small><small>${trip}${trip?' · ':''}${b.count} ваг. · ${esc(b.cargo||'состав')}</small></div>`;
+  for(const node of nodes){
+   const active=+node.dataset.move306===i;node.setAttribute('aria-pressed',String(active));
+   if(node.namespaceURI==='http://www.w3.org/2000/svg'){
+    const halo=node.querySelector('circle');halo.setAttribute('stroke',active?'#ffcf95':'transparent');halo.setAttribute('stroke-width','1.5');
+   }
+  }
+ }
+ for(const node of nodes){
+  node.onclick=()=>select(+node.dataset.move306);
+  if(node.namespaceURI==='http://www.w3.org/2000/svg')node.onkeydown=e=>{
+   if(e.key===' '||e.key==='Enter'){e.preventDefault();select(+node.dataset.move306)}
+  };
+ }
+ const holder=q.bots.findIndex(b=>b.number===String(sig?.holder??''));
+ if(q.bots.length)select(holder>=0?holder:0);
+ $('trafficMapBack306').onclick=trafficPanel4;$('trafficMapClose306').onclick=closeModal;
 }
 
 // ===== EARLY ACCESS 0.12.14: traffic safety, dispatch clearing and expanded freight =====
@@ -8155,7 +8227,9 @@ function holdContactMover206(hit,before){
     hit.previousStation036!==before.p||hit.departLane!==before.dl||hit.arriveLane!==before.al||hit.previousLane036!==before.pl||hit.to!==before.to)return false;
  const entered=hit.z;hit.z=before.z;
  if(!collisionBot14()){
-  hit.speed=0;hit.routeState='signal_wait';hit.blockedByPlayerUntil206=(S.visualTime||0)+.6;lastRenderSignature='';return true
+  hit.speed=0;hit.routeState='signal_wait';hit.blockedByPlayerUntil206=(S.visualTime||0)+.6;
+  const hold=traffic4.lastPhysicalHold306??(traffic4.lastPhysicalHold306={});
+  hold.time=S.visualTime||0;hold.number=String(hit.serviceNo??hit.id);lastRenderSignature='';return true
  }
  hit.z=entered;return false
 }
