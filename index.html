@@ -459,7 +459,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-3.0.7';
+const PERM_VL_ALPHA_BUILD='beta-3.0.8';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -892,10 +892,10 @@ function localSignalFence044(){
   const sig=nextSignal4(physicalLead,direction);
   return sig.aspect==='red'&&sig.distance<=24?{direction,z:sig.z,physicalLead}:null;
  }
- // A freight autopilot must never slide beyond a physically red station
- // exit into a turnout while the pneumatic brake is still filling. Manual
- // controls and the independent collision/obstruction guard are unchanged.
- if(!freightJob035(S.job)||direction!==1)return null;
+ // Express and freight autopilots must not slide beyond a physically red
+ // station exit while the pneumatic brake is still filling. ED4M retains its
+ // own signal protection above; manual controls and collision guards are unchanged.
+ if(!S.job||direction!==1)return null;
  const st=stops[playerRoute11.stationId];
  if(!st||st.op)return null;
  const z=stationExitSignalZ4(st,direction),gap=z-physicalLead;
@@ -5726,12 +5726,33 @@ function platformPose334(platform,i,t,event=null,boarding=false){
  return {height:.82+rnd(seed+17)*.22,lateral:p.lateral,along:move.along,yaw:move.yaw,
   walker:move.moving>0.02,moving:move.moving,seed,side:p.side,role:p.role,phase:t*(4.4+rnd(seed+47)) + rnd(seed+23)*6.28};
 }
+// A rider at a halt can follow any moving consist on the rail facing their
+// side. Read the actual range and rail, even during a long tail pass; this
+// does not create an arrival/departure, add a rider or alter boarding.
+function haltPassingLook308(platform,x,z){
+ if(!stops[platform.stationId]?.op||!(platform.platformNo===0||platform.platformNo===1))return null;
+ const rail=platform.platformNo===0?PLAYER_LANE4:OPPOSITE_LANE4,extent=67;
+ let best=null,near=extent;
+ for(const b of traffic4.bots){
+  if(b.done||b.speed<=1.6||Math.abs(b.z-z)>extent+length4(b.count,b.loco))continue;
+  const r=botRange4(b),target=clamp(z,r[0],r[1]),gap=Math.abs(target-z);
+  if(gap>=near)continue;
+  const lane=laneAt4(b,target);
+  if(Math.abs(lane-rail)>=1.55)continue; // do not watch stock on the far-side track
+  const side=trackX(target)+lane-x,weight=clamp((extent-gap)/44,0,1)*clamp((b.speed-1.6)/2,0,1);
+  best={yaw:Math.atan2(side,target-z),weight:weight*weight*(3-2*weight)};near=gap;
+ }
+ return best;
+}
 function drawPlatformFigure334(mesh,platform,i,t,distant=false,event=null,boarding=false){
  const a=platformPose334(platform,i,t,event,boarding),h=a.height;
  const z=platform.z-a.lateral*platform.sn+a.along*platform.cs,
        x=paxDeckX150(platform,z)+a.lateral*platform.cs+a.along*platform.sn,
        y=paxDeckY150(platform,z)+platform.slabTop;
- mesh.transform(x,y,z,Math.atan2(platform.sn,platform.cs)+a.yaw);
+ let yaw=Math.atan2(platform.sn,platform.cs)+a.yaw;
+ const glance=!event&&!boarding?haltPassingLook308(platform,x,z):null;
+ if(glance){const delta=glance.yaw-yaw;yaw+=Math.atan2(Math.sin(delta),Math.cos(delta))*glance.weight*(a.walker?.28:1)}
+ mesh.transform(x,y,z,yaw);
  const coats=['#3d5567','#535666','#654347','#505d4c','#715643','#353e4d','#746754'];
  const pants=['#253035','#272a37','#3b3e40'],skin=['#d0a785','#b88768','#e0b694','#987054'];
  const tone=coats[Math.floor(rnd(a.seed+73)*coats.length)],p=pants[(platform.stationId+i)%pants.length],face=skin[(platform.platformNo+i)%skin.length],
