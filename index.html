@@ -357,7 +357,7 @@ main.shell .controls3d .job-actions #endTrip035{background:#232b2e;border-color:
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-1.5.6';
+const PERM_VL_ALPHA_BUILD='beta-1.5.7';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -1355,45 +1355,64 @@ let pendingImport=null;
 
 // Web Audio: original restrained ambient arpeggio, electric motors and rail joints.
 let ac,master,tractionAudio047,noiseGain,noiseFilter,noteClock=0,noteStep=0,railClock=0;
-// Continuous original synthesis: rotating traction harmonics, fixed electrical hum, and diesel generator.
-function createTractionAudio047(ctx,output){
- const bus=ctx.createGain();bus.gain.value=1;bus.connect(output);
- function layer(partials,hz){
-  const osc=ctx.createOscillator(),gain=ctx.createGain();
-  osc.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(partials.length+1),new Float32Array([0,...partials])));
-  osc.frequency.value=hz;gain.gain.value=0;osc.connect(gain);gain.connect(bus);osc.start();
-  return {osc,gain};
+// A single phase-coherent harmonic voice per motor keeps the tone continuous without beats.
+const motorSounds157={
+ ed4m:{wave:[.36,.74,1,.47,.21,.076,.031,.011],base:76,slope:2.83,cut:1550, rise:1400,gain:.185},
+ granit:{wave:[.44,.15,.78,1,.40,.093,.027,.014],base:69,slope:2.35,cut:1400,rise:1750,gain:.173},
+ sinara:{wave:[.61,.46,1,.62,.18,.10,.040,.016],base:57,slope:2.14,cut:1250,rise:1300,gain:.170},
+ vl:{wave:[.69,1,.72,.26,.092,.032,.011],base:43,slope:1.75,cut:950,rise:1120,gain:.162},
+ te10:{wave:[.87,1,.62,.32,.17,.078,.044,.020],idle:23,steps:14.5,cut:650,rise:440,gain:.155},
+ te116:{wave:[.74,1,.50,.29,.12,.064,.027,.014],idle:29,steps:13.6,cut:740,rise:525,gain:.149}
+};
+function motorProfile157(loco,emu=false){
+ if(emu||loco==='ЭД4М')return 'ed4m';
+ return {'2ЭС10':'granit','2ЭС6':'sinara','2ТЭ10В':'te10','2ТЭ116':'te116'}[loco]||'vl'
+}
+const motorWaves157=new WeakMap();
+function motorWave157(ctx,profile){
+ let bank=motorWaves157.get(ctx);
+ if(!bank){bank=new Map();motorWaves157.set(ctx,bank)}
+ if(!bank.has(profile)){
+  const harmonics=new Float32Array([0,...motorSounds157[profile].wave]);
+  bank.set(profile,ctx.createPeriodicWave(new Float32Array(harmonics.length),harmonics))
  }
- return {bus,rotor:layer([1,.35,.095,.028,.008],42),whine:layer([1,.17,.029],126),
-  fan:layer([1,.14,.045],50),diesel:layer([.56,1,.48,.21,.087,.033],24),
-  dieselUpper:layer([1,.17,.056],72),last:-Infinity,continuous:null};
+ return bank.get(profile)
+}
+function createTractionAudio047(ctx,output){
+ const bus=ctx.createGain(),tone=ctx.createOscillator(),color=ctx.createBiquadFilter(),level=ctx.createGain();
+ bus.connect(output);level.gain.value=0;color.type='lowpass';color.Q.value=.3;color.frequency.value=1050;
+ tone.frequency.value=43;tone.setPeriodicWave(motorWave157(ctx,'vl'));
+ tone.connect(color);color.connect(level);level.connect(bus);tone.start();
+ return {ctx,bus,tone,color,level,profile:'vl',last:-Infinity,continuous:null};
 }
 function tractionTargets047(speed,controller,air,force,maxForce,diesel,loco=''){
- const v=clamp(speed,0,120),rolling=clamp(v/95,0,1.22),notch=clamp(controller/8,0,1),
-  torque=clamp(force/Math.max(1,maxForce),0,1),powered=clamp(1-air/8,0,1),electronic=loco==='2ЭС10'||loco==='2ЭС6',
-  load=powered*clamp(.19*notch+.81*Math.sqrt(torque),0,1),
-  rot=(electronic?39:42)+(electronic?1.06:1.27)*v,
-  crank=24+7.5*notch+3.1*rolling+1.4*load;
- // Exciter voices are tied harmonics rather than drifting near-unisons that pulse as load rises.
- return {rotor:[rot,.011*Math.sqrt(rolling)+.043*load],
-  whine:[3*rot,(electronic?.003:.005)*load+.0016*rolling],
-  fan:[50,.004+.004*load+.002*rolling],diesel:[crank,.031+.032*load+.005*rolling],
-  dieselUpper:[3*crank,.004+.013*load+.002*rolling],dieselMode:!!diesel};
+ const profile=motorProfile157(loco,diesel===false&&loco==='ЭД4М'),p=motorSounds157[profile],
+  v=clamp(speed,0,145),rolling=clamp(v/95,0,1.35),notch=clamp(controller/8,0,1),
+  torque=clamp(force/Math.max(1,maxForce),0,1),powered=clamp(1-air/24,0,1),
+  load=powered*clamp(.27*notch+.73*Math.sqrt(torque),0,1);
+ if(p.idle)return {profile,hz:p.idle+p.steps*(.90*notch+.10*load)+2.4*rolling,
+  gain:.057+p.gain*(.71*load+.22*notch),cut:p.cut+p.rise*(.63*notch+.37*load)};
+ // The high harmonics move together, so no low-frequency flutter or simulated wheel impacts.
+ const variant=({'ВЛ11':.955,'ВЛ8':1.062,'ВЛ23':1.098}[loco]||1);
+ return {profile,hz:(p.base+p.slope*v)*variant,
+  gain:p.gain*(.047*rolling+load*(.77+.11*rolling)),cut:p.cut+p.rise*clamp(.61*rolling+.38*load,0,1)};
 }
 function updateTractionAudio047(graph,t,live,diesel,speed,controller,air,force,maxForce,loco=''){
- if(!graph||t-graph.last<.036&&graph.live===live)return;
+ if(!graph||t-graph.last<.036&&graph.live===live&&graph.loco===loco)return;
  const dt=Number.isFinite(graph.last)?clamp(t-graph.last,0,.15):.045;
- graph.live=live;graph.last=t;
+ graph.live=live;graph.last=t;graph.loco=loco;
  const c=graph.continuous??(graph.continuous={speed,controller,air,force});
- c.speed=lerp(c.speed,speed,1-Math.exp(-dt/.16));c.controller=lerp(c.controller,controller,1-Math.exp(-dt/.29));
- c.air=lerp(c.air,air,1-Math.exp(-dt/.22));c.force=lerp(c.force,force,1-Math.exp(-dt/.27));
+ c.speed=lerp(c.speed,speed,1-Math.exp(-dt/.15));c.controller=lerp(c.controller,controller,1-Math.exp(-dt/.36));
+ c.air=lerp(c.air,air,1-Math.exp(-dt/.24));c.force=lerp(c.force,force,1-Math.exp(-dt/.34));
  const q=tractionTargets047(c.speed,c.controller,c.air,c.force,maxForce,diesel,loco);
- for(const key of ['rotor','whine','fan','diesel','dieselUpper']){
-  const isDiesel=key==='diesel'||key==='dieselUpper',layer=graph[key],[hz,gain]=q[key];
-  layer.osc.frequency.setTargetAtTime(hz,t,isDiesel?.32:.21);
-  layer.gain.gain.setTargetAtTime(live&&isDiesel===q.dieselMode?gain:0,t,live?.23:.09);
+ if(graph.profile!==q.profile){
+  graph.profile=q.profile;graph.tone.setPeriodicWave(motorWave157(graph.ctx,q.profile));
  }
+ graph.tone.frequency.setTargetAtTime(q.hz,t,diesel?.36:.18);
+ graph.color.frequency.setTargetAtTime(q.cut,t,.27);
+ graph.level.gain.setTargetAtTime(live?q.gain:0,t,live?.23:.09);
 }
+function playerMotorLoco157(){return localPax044(S.job)?'ЭД4М':S.loco}
 
 const audioMixChannels155=[
  ['traction','Тяга и двигатель'],['wheel','Колёса и тормоза'],['horn','Тифоны и гудки'],
@@ -1451,12 +1470,10 @@ function trainWorldRate155(speed){return speed*TRAVEL_RATE*WORLD_PER_KM/3600}
 function trainAiVoice155(slot){
  const bus=trainVoiceBus155(audioVolumeBus155('wheel')),motor=trainVoiceBus155(audioVolumeBus155('traction')),roll=ac.createGain(),engine=ac.createGain(),osc=ac.createOscillator(),hp=ac.createBiquadFilter();
  bus.input.gain.value=0;motor.input.gain.value=0;roll.gain.value=0;engine.gain.value=0;
- const electricWave=ac.createPeriodicWave(new Float32Array(6),new Float32Array([0,1,.39,.17,.061,.025]));
- const dieselWave=ac.createPeriodicWave(new Float32Array(8),new Float32Array([0,.66,1,.53,.27,.12,.064,.03]));
- osc.setPeriodicWave(electricWave);
+ osc.setPeriodicWave(motorWave157(ac,'vl'));
  osc.frequency.value=45;hp.type='lowpass';hp.frequency.value=1200;
  osc.connect(hp);hp.connect(engine);engine.connect(motor.input);osc.start();roll.connect(bus.input);
- return {bus,motor,roll,engine,osc,hp,electricWave,dieselWave,isDiesel:false,loop:null,bot:null,slot,nextJoint:0,joint:null,previousSpeed:null,lastTime:0};
+ return {bus,motor,roll,engine,osc,hp,profile:'vl',loop:null,bot:null,slot,nextJoint:0,joint:null,previousSpeed:null,lastTime:0};
 }
 function botRailJoint154(a,t,speed,rate){
  const sample=recordedBuffers4.joint;
@@ -1523,7 +1540,9 @@ function trainSoundUpdate155(active){
    rollGain=S.railSound&&speed>1.3?(.31+.35*rolling)*moving:0,
    driveGain=S.audio?(diesel?.033:.017)+moving*(.079+.073*rolling+.085*accel):0;
   a.previousSpeed=speed;a.lastTime=t;
-  if(a.isDiesel!==diesel){a.isDiesel=diesel;a.osc.setPeriodicWave(diesel?a.dieselWave:a.electricWave)}
+  const motorLoco=isCommuterEmu040(r.b)?'ЭД4М':r.b.loco,load=moving*(.23+.46*accel+.20*rolling),
+   motorTarget=tractionTargets047(speed,8*load,0,load,1,diesel,motorLoco);
+  if(a.profile!==motorTarget.profile){a.profile=motorTarget.profile;a.osc.setPeriodicWave(motorWave157(ac,a.profile))}
   trainSoundParams155(a.bus,r.roll,t);trainSoundParams155(a.motor,r.motive,t);
   if(rollGain>0&&!a.loop&&recordedBuffers4.roll){
    const loop=ac.createBufferSource();loop.buffer=recordedBuffers4.roll;loop.loop=true;loop.connect(a.roll);
@@ -1531,8 +1550,8 @@ function trainSoundUpdate155(active){
   }
   a.roll.gain.setTargetAtTime(rollGain,t,.16);a.engine.gain.setTargetAtTime(driveGain,t,.21);
   a.loop?.playbackRate.setTargetAtTime((.72+clamp(speed/100,0,1)*.60)*r.roll.rate,t,.23);
-  a.osc.frequency.setTargetAtTime((diesel?34+speed*.31+9*accel:44+speed*.98+6*accel)*r.motive.rate,t,.24);
-  a.hp.frequency.setTargetAtTime(diesel?840+480*rolling:1050+520*rolling,t,.22);
+  a.osc.frequency.setTargetAtTime(motorTarget.hz*r.motive.rate,t,diesel?.34:.24);
+  a.hp.frequency.setTargetAtTime(motorTarget.cut,t,.25);
   if(S.railSound&&speed>3&&r.roll.gain>.018)botRailJoint154(a,t,speed,r.roll.rate);
  }
 }
@@ -1566,49 +1585,6 @@ function seamlessTractionBed156(ctx,buffer){
  }
  return out;
 }
-const vlRecordedBeds049=new Map();
-let vlPlayingBed049=null;
-function retireVlRecordedBed049(){
- const p=vlPlayingBed049;vlPlayingBed049=null;if(!p)return;
- const t=ac.currentTime;
- p.gain.gain.cancelScheduledValues(t);p.gain.gain.setTargetAtTime(0,t,.10);
- p.source.stop(t+.48);
-}
-function recordedVlTraction049(live,loco,speed,force,maxForce){
- if(!ac||!tractionAudio047)return;
- const type=loco==='ВЛ11'?'vl11':loco==='ВЛ10'?'vl10':null,t=ac.currentTime;
- let p=vlPlayingBed049;
- if(p&&(!live||p.type!==type)){retireVlRecordedBed049();p=null}
- let state=type&&vlRecordedBeds049.get(type);
- if(live&&type&&!state){
-  state={pending:true,buffer:null};vlRecordedBeds049.set(type,state);
-  const own=state,ctx=ac;
-  fetch('./assets/audio/'+type+'-pass-bed.mp3').then(r=>{if(!r.ok)throw Error('sample HTTP');return r.arrayBuffer()})
-    .then(data=>new Promise((resolve,reject)=>ctx.decodeAudioData(data,resolve,reject)))
-    .then(buffer=>{if(buffer.duration>.65)own.buffer=seamlessTractionBed156(ctx,buffer)}).catch(()=>{})
-    .finally(()=>{own.pending=false});
- }
- if(live&&state?.buffer&&!p){
-  const source=ac.createBufferSource(),gain=ac.createGain(),filter=ac.createBiquadFilter();
-  source.buffer=state.buffer;source.loop=true;gain.gain.value=0;filter.type='lowpass';filter.frequency.value=700;filter.Q.value=.40;
-  source.connect(filter);filter.connect(gain);gain.connect(trainSound155?.cab.input||master);
-  source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect()};source.start();
-  p=vlPlayingBed049={source,gain,filter,type,last:-Infinity};
- }
- // Play the sampled pass-by bed at nearly native pitch. Keep a reduced synthetic rotor
- // to convey speed changes without claiming the stationary proxy is an acceleration take.
- const synth=live&&p?.type===type ? .84 : 1;
- if(tractionAudio047.sampleBlend!==synth){
-  tractionAudio047.sampleBlend=synth;tractionAudio047.bus.gain.setTargetAtTime(synth,t,.15);
- }
- if(!p||t-p.last<.045)return;
- p.last=t;
- const power=clamp(force/Math.max(1,maxForce),0,1),v=clamp(speed,0,100);
- p.source.playbackRate.setTargetAtTime((type==='vl11'?.94:.92)+v*.0018,t,.24);
- p.filter.frequency.setTargetAtTime(615+220*clamp(v/85,0,1),t,.28);
- p.gain.gain.setTargetAtTime(.033+.056*clamp(v/48,0,1)+.057*Math.sqrt(power),t,.24);
-}
-
 let hornLast4=-Infinity;
 function horn(){
  startAudio();if(!S.audio||!ac||document.hidden)return;
@@ -1622,8 +1598,7 @@ let railJointInterval101=1,railJointAccent101=0;
 function audioUpdate(dt,frozen){
  if(!ac)return;
  const active=!frozen&&ac.state==='running',engine=active&&S.audio;
- updateTractionAudio047(tractionAudio047,ac.currentTime,!!(engine&&S.job&&S.mode==='running'),isDiesel4(),S.speed,S.throttle,S.air,S.tractionForce,specs[S.loco].force,S.loco);
- recordedVlTraction049(!!(engine&&S.job&&S.mode==='running'),S.loco,S.speed,S.tractionForce,specs[S.loco].force);
+ updateTractionAudio047(tractionAudio047,ac.currentTime,!!(engine&&S.job&&S.mode==='running'),isDiesel4(),S.speed,S.throttle,S.air,S.tractionForce,specs[S.loco].force,playerMotorLoco157());
  noiseGain.gain.setTargetAtTime(engine?(S.speed*.0007+S.air*.0002)*((recordedBuffers4.roll && S.railSound) ? .30 : 1):0,ac.currentTime,.15);
  if(!active)return;
  if(S.railSound&&S.speed>2){
