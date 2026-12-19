@@ -459,7 +459,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-3.0.3';
+const PERM_VL_ALPHA_BUILD='beta-3.0.4';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -908,7 +908,7 @@ function emitLocalStop044(kind,id,j=S.job){
  if(!localPax044(j)||!stops[id])return;
  const q=playerLocalBoard040;if(q.job!==j){q.job=j;q.events=[]}
  q.events.push({serial:++q.seq,kind,stationId:id,serviceNo:paxPlayerService041(j),serviceOrigin:j.from,serviceDestination:j.to,
-   eventVisualTime:S.visualTime||0,terminal:id===j.to,local:true});
+   eventVisualTime:S.visualTime||0,clock304:S.time,terminal:id===j.to,local:true});
  if(q.events.length>32)q.events.shift();
 }
 const playerOriginDepart154=new WeakMap(),playerRegularDepart154=new WeakMap();
@@ -918,7 +918,7 @@ function emitPlayerDeparture154(id,j){
  let events=playerRegularDepart154.get(j);
  if(!events){events=[];playerRegularDepart154.set(j,events)}
  events.push({serial:++regularDepartureSerial154,kind:'departure',stationId:id,serviceNo:paxPlayerService041(j),
-  serviceDestination:j.to,eventVisualTime:S.visualTime||0,terminal:false,local:false});
+  serviceOrigin:j.from,serviceDestination:j.to,eventVisualTime:S.visualTime||0,clock304:S.time,terminal:false,local:false});
  if(events.length>12)events.shift();
 }
 function regularPlayerDeparture154(j){
@@ -1440,8 +1440,8 @@ function refreshTimePresetLabels067(select,season,km){
   option.textContent=key===380?'Рассвет · '+clock:key===1110?'Закат · '+clock:key===780?'День · '+clock:clock+' · по часам';
  }
 }
-function newGameSetup4(){const starts=stops.filter(s=>!s.op);openModal('newgame_setup',`<button id="newGameBack" class="modalclose">Назад</button><div class="eyebrow">Новая игра · настройка смены</div><h2>Откуда начинаем?</h2><p>Выберите стартовую станцию, локомотив, сезон и время. После подтверждения откроется депо выбранной станции — только там вы принимаете первый рейс.</p><div class="newgame-grid4"><div><label for="startStation4">Стартовая станция</label><select id="startStation4">${starts.map(s=>`<option value="${s.id}" ${s.id===0?'selected':''}>${s.name} · ${s.km.toFixed(1)} км</option>`).join('')}</select></div><div><label for="startLoco4">Стартовый электровоз</label><select id="startLoco4"><option>ВЛ10</option><option>ВЛ11</option><option>ВЛ8</option><option>ВЛ23</option><option value="2ЭС10">2ЭС10 «Гранит»</option><option value="2ЭС6">2ЭС6 «Синара»</option></select></div><div><label for="startSeason4">Сезон</label><select id="startSeason4"><option value="3" selected>Зима</option><option value="0">Весна</option><option value="1">Лето</option><option value="2">Осень</option></select></div><div><label for="startTime4">Время</label><select id="startTime4"><option value="1020" selected>17:00 · по часам</option><option value="380">Рассвет</option><option value="780">13:00 · день</option><option value="1380">23:00 · по часам</option></select></div></div>${hasCareer4()?'<div class="perm-confirm"><label><input id="confirmReset4" type="checkbox"> Заменить текущую смену и её прогресс</label></div>':''}<div class="row"><button id="beginNewGame4" class="primary" ${hasCareer4()?'disabled':''}>Начать смену →</button><button id="cancelNewGame4">Отмена</button></div><p class="notice">Настройки графики и звука сохраняются.</p>`);$('modal').classList.add('perm-setup');const refreshStartTime067=()=>refreshTimePresetLabels067($('startTime4'),+$('startSeason4').value,stops[+$('startStation4').value]?.km??0);refreshStartTime067();$('startSeason4').onchange=refreshStartTime067;$('startStation4').onchange=refreshStartTime067;$('newGameBack').onclick=mainMenu4;$('cancelNewGame4').onclick=mainMenu4;$('beginNewGame4').onclick=startNewGameFromSetup4;const confirmation=$('confirmReset4');if(confirmation)confirmation.onchange=()=>{$('beginNewGame4').disabled=!confirmation.checked}}
-function startNewGameFromSetup4(){if(hasCareer4()&&!$('confirmReset4')?.checked)return;garageVisit4=false;menuReturn4=false;const station=+$('startStation4').value,loco=$('startLoco4').value,season=+$('startSeason4').value,time=+$('startTime4').value;const prefs={audio:S.audio,music:S.music,weather:S.weather,railSound:S.railSound,ambientSound:S.ambientSound,quality:S.quality,weatherMode:S.weatherMode,seasonAuto:S.seasonAuto};S={...freshGameState4(),...prefs,careerStarted:true};S.station=Number.isInteger(station)&&stops[station]?station:0;S.pos=stops[S.station].km;S.loco=['ВЛ10','ВЛ11','ВЛ8','ВЛ23','2ЭС10','2ЭС6'].includes(loco)?loco:'ВЛ10';S.vl11=S.loco==='ВЛ11';S.season=clamp(season,0,3);S.time=clamp(visualTimePreset032(time,S.season,S.pos),0,1439);camera3D.mode=0;camera3D.azimuth=1.02;camera3D.elevation=.24;camera3D.zoom=.82;lastRenderSignature='';if(typeof resetTraffic4==='function')resetTraffic4();envCell=null;envSeason=-1;envDirection=0;envTarget=null;setControls(0,0);last=0;accumulator=0;saveTimer=0;uiTimer=0;modalKind='';document.body.classList.remove('main-menu-open4');$('overlay').hidden=true;document.body.style.overflow='';save();stationGarage4();toast('Выбери локомотив, ливрею и первый заказ.')}
+function newGameSetup4(){const starts=stops.filter(s=>!s.op);openModal('newgame_setup',`<button id="newGameBack" class="modalclose">Назад</button><div class="eyebrow">Новая игра · настройка смены</div><h2>Откуда начинаем?</h2><p>Выберите стартовую станцию, локомотив, сезон и время. После подтверждения откроется депо выбранной станции — только там вы принимаете первый рейс.</p><div class="newgame-grid4"><div><label for="startStation4">Стартовая станция</label><select id="startStation4">${starts.map(s=>`<option value="${s.id}" ${s.id===0?'selected':''}>${s.name} · ${s.km.toFixed(1)} км</option>`).join('')}</select></div><div><label for="startLoco4">Стартовый локомотив</label><select id="startLoco4">${Object.keys(specs).map(loco=>`<option value="${esc(loco)}">${esc(locoLabel053(loco))}</option>`).join('')}</select></div><div><label for="startSeason4">Сезон</label><select id="startSeason4"><option value="3" selected>Зима</option><option value="0">Весна</option><option value="1">Лето</option><option value="2">Осень</option></select></div><div><label for="startTime4">Время</label><select id="startTime4"><option value="1020" selected>17:00 · по часам</option><option value="380">Рассвет</option><option value="780">13:00 · день</option><option value="1380">23:00 · по часам</option></select></div></div>${hasCareer4()?'<div class="perm-confirm"><label><input id="confirmReset4" type="checkbox"> Заменить текущую смену и её прогресс</label></div>':''}<div class="row"><button id="beginNewGame4" class="primary" ${hasCareer4()?'disabled':''}>Начать смену →</button><button id="cancelNewGame4">Отмена</button></div><p class="notice">Настройки графики и звука сохраняются.</p>`);$('modal').classList.add('perm-setup');const refreshStartTime067=()=>refreshTimePresetLabels067($('startTime4'),+$('startSeason4').value,stops[+$('startStation4').value]?.km??0);refreshStartTime067();$('startSeason4').onchange=refreshStartTime067;$('startStation4').onchange=refreshStartTime067;$('newGameBack').onclick=mainMenu4;$('cancelNewGame4').onclick=mainMenu4;$('beginNewGame4').onclick=startNewGameFromSetup4;const confirmation=$('confirmReset4');if(confirmation)confirmation.onchange=()=>{$('beginNewGame4').disabled=!confirmation.checked}}
+function startNewGameFromSetup4(){if(hasCareer4()&&!$('confirmReset4')?.checked)return;garageVisit4=false;menuReturn4=false;const station=+$('startStation4').value,loco=$('startLoco4').value,season=+$('startSeason4').value,time=+$('startTime4').value;const prefs={audio:S.audio,music:S.music,weather:S.weather,railSound:S.railSound,ambientSound:S.ambientSound,quality:S.quality,weatherMode:S.weatherMode,seasonAuto:S.seasonAuto};S={...freshGameState4(),...prefs,careerStarted:true};S.station=Number.isInteger(station)&&stops[station]?station:0;S.pos=stops[S.station].km;S.loco=Object.hasOwn(specs,loco)?loco:'ВЛ10';S.vl11=S.loco==='ВЛ11';S.season=clamp(season,0,3);S.time=clamp(visualTimePreset032(time,S.season,S.pos),0,1439);camera3D.mode=0;camera3D.azimuth=1.02;camera3D.elevation=.24;camera3D.zoom=.82;lastRenderSignature='';if(typeof resetTraffic4==='function')resetTraffic4();envCell=null;envSeason=-1;envDirection=0;envTarget=null;setControls(0,0);last=0;accumulator=0;saveTimer=0;uiTimer=0;modalKind='';document.body.classList.remove('main-menu-open4');$('overlay').hidden=true;document.body.style.overflow='';save();stationGarage4();toast('Выбери локомотив, ливрею и первый заказ.')}
 function freshGameState4(){return {pos:0,station:0,money:5000,completed:0,logs:[],speed:0,throttle:0,brake:0,air:0,loco:'ВЛ10',job:null,mode:'depot',couple:0,integrity:100,energy:0,time:780,dayNumber:1,weatherMode:'auto',railSound:true,ambientSound:true,quality:'auto',season:1,seasonAuto:true,seasonTimer:0,reverse:1,auto:false,paused:false,audio:true,music:true,weather:true,simRate:TRAVEL_RATE,limit:80,lastStop:0,elapsed:0,visualTime:0,condition:100,reputation:50,upgrades:{motor:0,brakes:0},vl11:false,jobDistance:0,tractionPower:0,tractionForce:0,slip:false,autoPhase:0,lastArrivalDir:0,locoFacing:1,turnaround:0,turnaroundFromDir:0,turnaroundToDir:0}}
 function startNewGame4(){
  const prefs={audio:S.audio,music:S.music,weather:S.weather,railSound:S.railSound,ambientSound:S.ambientSound,quality:S.quality,weatherMode:S.weatherMode,seasonAuto:S.seasonAuto};
@@ -6837,7 +6837,7 @@ function recordStationMovement300(bot,kind,stationId){
  const event=Object.freeze({serial:++stationMovementSerial300,kind,stationId,lane,b:bot,
   passenger:passengerJob033(bot),serviceNo:String(bot.serviceNo??bot.id),
   serviceOrigin:bot.serviceOrigin??bot.origin300??bot.from,serviceDestination:bot.serviceDestination??bot.destination300??bot.to,
-  eventVisualTime:S.visualTime||0});
+  eventVisualTime:S.visualTime||0,clock304:S.time});
  const ring=traffic4.stationMovements300??(traffic4.stationMovements300=[]);
  ring.push(event);if(ring.length>32)ring.shift();
  return event;
@@ -7945,7 +7945,58 @@ updatePlayerRoute11=function(){ensureStationScenario11();if(!S.job){playerRoute1
 // Extra route signals on the selected station track.
 
 const updateUIBase12=updateUI;updateUI=function(){updateUIBase12();const routeBox=$('routeOrder12');if(routeBox){if(S.job&&dispatcher12.stationId>=0&&stops[dispatcher12.stationId]){const st=stops[dispatcher12.stationId],d=Math.abs(st.km-S.pos);routeBox.hidden=d>8;routeBox.innerHTML=`ДСП ${esc(st.name)}<br><b>маршрут на ${dispatcher12.trackNo}-й путь</b><br>${esc(dispatcherExitText069(st,dispatcher12.reason))}`}else routeBox.hidden=true}if($('cabPipe12'))$('cabPipe12').textContent=(5-S.air*.015).toFixed(1)+' бар';if($('cabCurrent12'))$('cabCurrent12').textContent=Math.round(Math.max(0,S.tractionPower)/3)+' А';if($('cabMass12'))$('cabMass12').textContent=Math.round(mass())+' т';if($('cabRoute12'))$('cabRoute12').textContent=playerRoute11.stationId>=0?`${playerRoute11.trackNo}-й путь · ${stops[playerRoute11.stationId].name}`:'главный путь'};
-trafficPanel4=function(){const near=stops.filter(s=>!s.op).slice().sort((a,b)=>Math.abs(a.km-S.pos)-Math.abs(b.km-S.pos))[0],locks=Object.values(traffic4.interlocks||{}),assigned=dispatcher12.stationId>=0?`<p class="notice">Ваш маршрут: <b>${esc(stops[dispatcher12.stationId].name)} · ${dispatcher12.trackNo}-й путь</b> — ${esc(dispatcher12.reason)}.</p>`:'';openModal('traffic',`<button id="closeTraffic" class="modalclose">Закрыть</button><div class="eyebrow">Диспетчерский пост · Early Access 0.12.4</div><h2>Живая железная дорога</h2>${assigned}<p>Действующих маршрутных блокировок: <b>${locks.length}</b>. Ближайшая станция: <b>${esc(near.name)}</b>. Конфликтующие горловины получают только один маршрут; остальные составы ждут разрешающий сигнал.</p>${traffic4.bots.map(b=>`<div class="traffic-list"><b>№ ${b.serviceNo||b.id} · ${b.emu==='ed4m'?'ЭД4М':b.loco} · ${Math.round(b.speed*3.6)} км/ч</b><small>${esc(stops[b.from].name)} → ${esc(stops[b.to].name)} · ${b.serviceType||'грузовой'} · ${cargoTypes[b.cargo].name} · ${b.count} ваг.</small><small>${b.wait>0?`${b.routeState==='passenger_stop'?'Посадка / высадка':'Стоянка'} ${Math.ceil(b.wait)} с`:b.routeState==='signal_wait'?'Ожидает маршрут':b.routeMode==='siding'?'Маршрут по боковому пути':b.dir>0?'Правый главный · попутный':'Левый главный · встречный'} · ${b.priority||'обычный'}</small>${commuterDispatch040(b)}${yardDispatch045(b)}</div>`).join('')||'<p>Примите рейс — диспетчер сформирует движение.</p>'}<p class="subline">Обслужено AI-рейсов: ${traffic4.completed}. Контроль маршрутов: ${traffic4.incidents?'исправлено '+traffic4.incidents:'нарушений не обнаружено'}.</p>`);$('closeTraffic').onclick=closeModal};
+trafficPanel4=function(){const near=stops.filter(s=>!s.op).slice().sort((a,b)=>Math.abs(a.km-S.pos)-Math.abs(b.km-S.pos))[0],locks=Object.values(traffic4.interlocks||{}),assigned=dispatcher12.stationId>=0?`<p class="notice">Ваш маршрут: <b>${esc(stops[dispatcher12.stationId].name)} · ${dispatcher12.trackNo}-й путь</b> — ${esc(dispatcher12.reason)}.</p>`:'';openModal('traffic',`<button id="closeTraffic" class="modalclose">Закрыть</button><div class="eyebrow">Диспетчерский пост · ${PERM_VL_RELEASE_LABEL}</div><h2>Живая железная дорога</h2>${assigned}<p>Действующих маршрутных блокировок: <b>${locks.length}</b>. Ближайшая станция: <b>${esc(near.name)}</b>. Конфликтующие горловины получают только один маршрут; остальные составы ждут разрешающий сигнал.</p><div class="row"><button id="trafficBoard304" class="primary">Табло прибытий и отправлений</button></div>${traffic4.bots.filter(b=>!b.done).map(b=>`<div class="traffic-list"><b>№ ${b.serviceNo||b.id} · ${b.emu==='ed4m'?'ЭД4М':b.loco} · ${Math.round(b.speed*3.6)} км/ч</b><small>${esc(stops[b.from].name)} → ${esc(stops[b.to].name)} · ${b.serviceType||'грузовой'} · ${cargoTypes[b.cargo].name} · ${b.count} ваг.</small><small>${b.wait>0?`${b.routeState==='passenger_stop'?'Посадка / высадка':'Стоянка'} ${Math.ceil(b.wait)} с`:b.routeState==='signal_wait'?'Ожидает маршрут':b.routeMode==='siding'?'Маршрут по боковому пути':b.dir>0?'Правый главный · попутный':'Левый главный · встречный'} · ${b.priority||'обычный'}</small>${commuterDispatch040(b)}${yardDispatch045(b)}</div>`).join('')||'<p>Примите рейс — диспетчер сформирует движение.</p>'}<p class="subline">Обслужено AI-рейсов: ${traffic4.completed}. Контроль маршрутов: ${traffic4.incidents?'исправлено '+traffic4.incidents:'нарушений не обнаружено'}.</p>`);$('closeTraffic').onclick=closeModal;$('trafficBoard304').onclick=showTrafficBoard304};
+
+// Read-only snapshot of observed movement. No forecast, extra spawns or audio dependency.
+function trafficBoardRows304(stationId=-1,kind='all'){
+ if(!S.job)return [];
+ const job=S.job,now=S.visualTime||0,
+  toRow=(e,type,player=false)=>({kind:e.kind,stationId:e.stationId,serviceNo:String(e.serviceNo??''),
+   origin:e.serviceOrigin,destination:e.serviceDestination,clock:e.clock304,t:e.eventVisualTime,type,player});
+ const rows=[
+  ...(traffic4.stationMovements300||[]).map(e=>toRow(e,e.passenger?'Пассажирский':'Грузовой')),
+  ...commuterEvents040().map(e=>toRow(e,'ЭД4М')),
+  ...localPlayerEvents044().map(e=>toRow(e,'ЭД4М',true)),
+  ...(playerRegularDepart154.get(job)||[]).map(e=>toRow(e,'Экспресс',true))
+ ].filter(e=>stops[e.stationId]&&(stationId<0||stationId===e.stationId)&&
+   (e.kind==='arrival'||e.kind==='departure')&&(kind==='all'||kind===e.kind)&&Number.isFinite(e.t)&&e.t<=now+1e-6);
+ rows.sort((a,b)=>b.t-a.t||Number(b.player)-Number(a.player)||Number(b.type==='ЭД4М')-Number(a.type==='ЭД4М'));
+ const out=[];
+ for(const e of rows){
+  if(out.some(o=>o.serviceNo===e.serviceNo&&o.stationId===e.stationId&&o.kind===e.kind&&o.player===e.player&&Math.abs(o.t-e.t)<5))continue;
+  out.push(e);if(out.length===24)break;
+ }
+ return out;
+}
+function trafficClock304(minute){
+ if(!Number.isFinite(minute))return '—';
+ const n=((Math.floor(minute)%1440)+1440)%1440;
+ return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+}
+function showTrafficBoard304(){
+ const near=stops.reduce((a,b)=>Math.abs(a.km-S.pos)<=Math.abs(b.km-S.pos)?a:b);
+ const choices=stops.map(st=>`<option value="${st.id}">${esc(st.name)}</option>`).join('');
+ openModal('traffic',`<button id="trafficBoardBack304" class="modalclose">Назад</button>
+ <div class="eyebrow">Диспетчерский пост · журнал движения</div><h2>Табло движения</h2>
+ <p class="notice">Только уже произошедшие события текущего рейса. Это не расписание и не разрешение на движение.</p>
+ <div class="newgame-grid4"><div><label for="boardStation304">Станция или платформа</label>
+ <select id="boardStation304"><option value="-1">Весь маршрут</option>${choices}</select></div>
+ <div><label for="boardKind304">Событие</label><select id="boardKind304"><option value="all">Все события</option>
+ <option value="arrival">Прибытия</option><option value="departure">Отправления</option></select></div></div>
+ <div id="boardRows304" aria-live="polite"></div><button id="trafficBoardClose304" type="button">Вернуться к поезду</button>`);
+ const station=$('boardStation304'),kind=$('boardKind304'),result=$('boardRows304');
+ station.value=String(trafficBoardRows304(near.id).length?near.id:-1);
+ function drawRows(){
+  const rows=trafficBoardRows304(Number(station.value),kind.value);
+  result.innerHTML=rows.length?rows.map(e=>{
+   const from=stops[e.origin],to=stops[e.destination],trip=from&&to?`${esc(from.name)} → ${esc(to.name)}`:to?esc(to.name):'';
+   return `<div class="traffic-list"><b>${trafficClock304(e.clock)} · ${e.kind==='arrival'?'Прибыл':'Отправился'} · ${esc(stops[e.stationId].name)}</b>
+    <small>${e.player?'Ваш поезд · ':''}${esc(e.type)} · № ${esc(e.serviceNo)}${trip?' · '+trip:''}</small></div>`;
+  }).join(''):'<p class="notice">Здесь ещё нет записанных событий. Продолжите рейс: табло пополняется при фактическом движении.</p>';
+ }
+ station.onchange=kind.onchange=drawRows;drawRows();
+ $('trafficBoardBack304').onclick=trafficPanel4;$('trafficBoardClose304').onclick=closeModal;
+}
 
 // ===== EARLY ACCESS 0.12.14: traffic safety, dispatch clearing and expanded freight =====
 const AI_COUNTS14=[4,6,8,16,32];
@@ -9480,7 +9531,7 @@ function emitCommuter040(bot,kind,slot){
  events.push(Object.freeze({serial:++commuterEventSerial040,kind,stationId:slot.id,serviceNo:bot.serviceNo,
   serviceOrigin:bot.serviceOrigin,serviceDestination:bot.serviceDestination,plannedDeparture:planned,
   actualTime:clock,lateMinutes:defined==null?0:Math.max(0,Math.round((visual-bot.serviceStart040-defined)*COMMUTER_CLOCK_SCALE040)),
-  eventVisualTime:visual,lane:kind==='departure'?bot.departLane:bot.arriveLane,terminal:slot.id===bot.serviceDestination}));
+  eventVisualTime:visual,clock304:S.time,lane:kind==='departure'?bot.departLane:bot.arriveLane,terminal:slot.id===bot.serviceDestination}));
  if(events.length>COMMUTER_RING040)events.splice(0,events.length-COMMUTER_RING040);
 }
 function commuterRoads040(b){
