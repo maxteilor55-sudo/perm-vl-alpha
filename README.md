@@ -28,3 +28,9 @@ node tests/contact-smoke.cjs index.html
 ```
 
 The mobile tests use separate browser sessions, not the live Telegram save. The terrain is an approximation using map-derived route data and elevations; it is not an operating railway map.
+
+## Beta 1.1
+
+- Continuous electric and diesel traction sounds, plus separate brake-shoe squeal at low speeds under strong braking.
+- More two-way dispatch dialogue and station announcements. Nearby AI trains sound the horn and report at actual station approach/departure events.
+- Distinct, map-informed station yard shapes. Decorative service spurs are not dispatchable.

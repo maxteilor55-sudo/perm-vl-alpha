@@ -299,7 +299,7 @@ main.shell .controls3d .job-actions #endTrip035{background:#232b2e;border-color:
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-1';
+const PERM_VL_ALPHA_BUILD='beta-1.1';
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
  const mobileHost=/^(android|android_x|ios)$/i.test(tg.platform||'');
@@ -738,7 +738,7 @@ function mainMenu4(){
     <button id="betaBriefHome" type="button">${hasJob?'Памятка рейса':'Дежурная смена'}</button><button id="menuFullRoute" ${hasJob?'disabled':''}>Сквозной рейс</button><button id="menuMap">Карта</button><button id="menuSettings">Настройки</button><button id="menuHelp">Управление</button>
    </nav>
   </div>
-  <div class="perm-cover__foot perm-mono"><span><b>380,3 км</b> · Уральская магистраль</span><span>${saveOk?(hasCareer?'Прогресс сохранён · ':''):'Только до закрытия · '}Beta 1</span></div>
+  <div class="perm-cover__foot perm-mono"><span><b>380,3 км</b> · Уральская магистраль</span><span>${saveOk?(hasCareer?'Прогресс сохранён · ':''):'Только до закрытия · '}Beta 1.1</span></div>
  </section>`);
  $('modal').className='modal perm-home__dialog';$('overlay').classList.add('perm-home');
  $('menuContinue').onclick=continueFromMenu4;$('menuNew').onclick=newGameSetup4;
@@ -785,8 +785,42 @@ function betaReportPanel(){
 let pendingImport=null;
 
 // Web Audio: original restrained ambient arpeggio, electric motors and rail joints.
-let ac,master,motor,motorGain,noiseGain,noiseFilter,noteClock=0,noteStep=0,railClock=0;
-function startAudio(){try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.65;master.connect(ac.destination);motor=ac.createOscillator();motor.type='sawtooth';motorGain=ac.createGain();motorGain.gain.value=0;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=350;motor.connect(f);f.connect(motorGain);motorGain.connect(master);motor.start();const buffer=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),arr=buffer.getChannelData(0);for(let i=0;i<arr.length;i++)arr[i]=Math.random()*2-1;const n=ac.createBufferSource();n.buffer=buffer;n.loop=true;noiseFilter=ac.createBiquadFilter();noiseFilter.type='lowpass';noiseFilter.frequency.value=900;noiseGain=ac.createGain();noiseGain.gain.value=0;n.connect(noiseFilter);noiseFilter.connect(noiseGain);noiseGain.connect(master);n.start()}if(ac.state==='suspended')ac.resume().catch(()=>{});}catch(e){}}
+let ac,master,tractionAudio047,noiseGain,noiseFilter,noteClock=0,noteStep=0,railClock=0;
+// Continuous original synthesis: rotating traction harmonics, fixed electrical hum, and diesel generator.
+function createTractionAudio047(ctx,output){
+ const bus=ctx.createGain();bus.gain.value=1;bus.connect(output);
+ function layer(partials,hz){
+  const osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(partials.length+1),new Float32Array([0,...partials])));
+  osc.frequency.value=hz;gain.gain.value=0;osc.connect(gain);gain.connect(bus);osc.start();
+  return {osc,gain};
+ }
+ return {bus,rotor:layer([1,.32,.18,.12,.064,.03],46),whine:layer([1,.23,.09,.032],130),
+  fan:layer([1,.21,.33,.15,.055,.03],50),diesel:layer([.57,1,.65,.38,.20,.14,.08],26),
+  dieselUpper:layer([1,.31,.16,.07,.07,.03],73),last:-Infinity};
+}
+function tractionTargets047(speed,controller,air,force,maxForce,diesel){
+ const v=clamp(speed,0,120),rolling=clamp(v/95,0,1.22),notch=clamp(controller/8,0,1),
+  torque=clamp(force/Math.max(1,maxForce),0,1),powered=clamp(1-air/8,0,1),
+  load=powered*clamp(.24*notch+.76*Math.sqrt(torque),0,1);
+ return {rotor:[45+1.35*v,.010*Math.sqrt(rolling)+.040*load],
+  whine:[116+2.3*v,.006*rolling+.022*load],
+  fan:[50,.006+.013*load+.002*rolling],
+  diesel:[24+10*notch+3*rolling,.033+.028*load+.006*rolling],
+  dieselUpper:[70+24*notch+9*rolling,.006+.020*load+.004*rolling],dieselMode:!!diesel};
+}
+function updateTractionAudio047(graph,t,live,diesel,speed,controller,air,force,maxForce){
+ if(!graph||t-graph.last<.036&&graph.live===live)return;
+ graph.live=live;graph.last=t;
+ const q=tractionTargets047(speed,controller,air,force,maxForce,diesel);
+ for(const key of ['rotor','whine','fan','diesel','dieselUpper']){
+  const isDiesel=key==='diesel'||key==='dieselUpper',layer=graph[key],[hz,gain]=q[key];
+  layer.osc.frequency.setTargetAtTime(hz,t,isDiesel?.32:.21);
+  layer.gain.gain.setTargetAtTime(live&&isDiesel===q.dieselMode?gain:0,t,live?.23:.09);
+ }
+}
+
+function startAudio(){try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.65;master.connect(ac.destination);tractionAudio047=createTractionAudio047(ac,master);const buffer=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),arr=buffer.getChannelData(0);for(let i=0;i<arr.length;i++)arr[i]=Math.random()*2-1;const n=ac.createBufferSource();n.buffer=buffer;n.loop=true;noiseFilter=ac.createBiquadFilter();noiseFilter.type='lowpass';noiseFilter.frequency.value=900;noiseGain=ac.createGain();noiseGain.gain.value=0;n.connect(noiseFilter);noiseFilter.connect(noiseGain);noiseGain.connect(master);n.start()}if(ac.state==='suspended')ac.resume().catch(()=>{});}catch(e){}}
 function tone(freq,dur,vol=.06,type='sine',delay=0){if(!ac)return;let o=ac.createOscillator(),a=ac.createGain(),t=ac.currentTime+delay;o.type=type;o.frequency.value=freq;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(vol,t+.02);a.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(a);a.connect(master);o.start(t);o.stop(t+dur+.03)}
 let hornLast4=-Infinity;
 function horn(){
@@ -797,18 +831,18 @@ function horn(){
  toast('Ту-у-у!');
 }
 function chime(){if(S.audio)[392,494,587,784].forEach((f,i)=>tone(f,.6,.055,'sine',i*.12))}
+let railJointInterval101=1,railJointAccent101=0;
 function audioUpdate(dt,frozen){
  if(!ac)return;
  const active=!frozen&&ac.state==='running',engine=active&&S.audio;
- motor.frequency.setTargetAtTime(48+S.speed*2+S.throttle*6,ac.currentTime,.15);
- motorGain.gain.setTargetAtTime(engine?(S.throttle*.002+S.speed*.00012):0,ac.currentTime,.20);
+ updateTractionAudio047(tractionAudio047,ac.currentTime,!!(engine&&S.job&&S.mode==='running'),isDiesel4(),S.speed,S.throttle,S.air,S.tractionForce,specs[S.loco].force);
  noiseGain.gain.setTargetAtTime(engine?(S.speed*.0007+S.air*.0002)*((recordedBuffers4.roll && S.railSound) ? .30 : 1):0,ac.currentTime,.15);
  if(!active)return;
  if(S.railSound&&S.speed>2){
   railClock+=dt;
-  if(railClock>=Math.max(.26,43.2/S.speed)){
-   railClock=0;
-   if(recordedBuffers4.joint)playRecorded4('joint',.11+Math.min(S.speed,85)*.002,.86+Math.min(S.speed,85)*.0035+(Math.random()-.5)*.045);
+  if(railClock>=Math.max(.26,43.2/S.speed)*railJointInterval101){
+   railClock=0;railJointInterval101=.96+.08*Math.random();railJointAccent101=(railJointAccent101+1)%4;
+   if(recordedBuffers4.joint)playRecorded4('joint',(.11+Math.min(S.speed,85)*.002)*(railJointAccent101===0?1.12:.94+.08*Math.random()),.86+Math.min(S.speed,85)*.0035+(Math.random()-.5)*.055);
    else{tone(65,.065,.025,'triangle');tone(92,.05,.02,'triangle',.09)}
   }
  }else railClock=0;
@@ -820,7 +854,59 @@ function audioUpdate(dt,frozen){
  }
 }
 
-function autopilot(){const next=nextPassengerStop038(),goal=stops[next?.id??S.job.to],remaining=Math.abs(goal.km-S.pos),targetDir=Math.sign(goal.km-S.pos)||S.job.dir;
+function freightAutoRoute043(st){
+ const q=S.job?.reception035;
+ return !!q?.requested&&q.entered&&freightReceptionTrack035(st,q.lane)&&playerRoute11.assigned&&
+  playerRoute11.stationId===st.id&&Math.abs(playerRoute11.lane-q.lane)<.08&&freightTrackClear035(st,q.lane);
+}
+function freightAutoRecovery043(st,allowInside=false){
+ if(!freightAutoRoute043(st))return false;
+ const front=playerFront4(),center=st.km*WORLD_PER_KM*S.job.dir,back=front-center,half=stationYardLength4(st.id);
+ const lane=S.job.reception035.lane,consist=length4(S.job.count,S.loco);
+ // Recovery may use only the already assigned road inside this yard, not the next block.
+ if(back<(allowInside? -STOP_ZONE*WORLD_PER_KM:STOP_ZONE*WORLD_PER_KM)||back>=half-38||
+    Math.abs(playerRouteLane11(front)-lane)>.14)return false;
+ const rear=front-consist,reverseSignal=nextSignal4(rear,-1);
+ return reverseSignal.aspect!=='red'||reverseSignal.distance>Math.max(0,back)+12;
+}
+function freightAutoBrake043(distanceKm,limit,dir){
+ const v=S.speed/3.6;
+ const downhill=Math.max(0,-routeGrade4(S.pos)*9.81*dir);
+ const fullDec=Math.max(.08,brakingDecel()/3.6-downhill);
+ // In-game distance uses accelerated travel. Allow pneumatic filling time before assuming braking force.
+ const ahead=Math.max(0,distanceKm)*1000/TRAVEL_RATE,lag=3.1;
+ const dec=fullDec*.67,slow=3.6*(Math.sqrt((dec*lag)**2+2*dec*ahead)-dec*lag);
+ const desired=Math.min(limit,distanceKm>.028?Math.max(2.4,slow):0);
+ if(S.speed>desired+.35||desired===0){
+  S.throttle=0;S.brake=clamp(23+(S.speed-desired)*12,22,100);
+ }else if(S.speed<desired-.5){
+  S.brake=0;S.throttle=desired<8?1:(desired<24?3:(S.season===3&&S.speed<20?5:8));
+ }else{S.brake=0;S.throttle=0}
+}
+function freightAutopilot043(){
+ const j=S.job,st=stops[j.to],signed=(st.km-S.pos)*j.dir,m=Math.abs(signed),authorized=freightAutoRoute043(st);
+ // An accepted delivery remains a standing train until the player presses the cargo button.
+ if(authorized&&m<=STOP_ZONE&&S.speed<=.15){S.throttle=0;S.brake=100;return}
+ if(signed< -STOP_ZONE||S.reverse===-1){
+  if(!freightAutoRecovery043(st,true)){S.throttle=0;S.brake=100;return}
+  if(S.reverse===1){
+   S.throttle=0;S.brake=100;
+   if(S.speed>.10)return;
+   S.reverse=-1;S.slip=false;
+  }
+  freightAutoBrake043(Math.max(0,-signed-.043),7,-j.dir);return;
+ }
+ if(!authorized){
+  const entry=stationSignalDescriptor031(st,1,'entry'),gap=(entry.z-playerFront4())/WORLD_PER_KM;
+  if(gap<-.002){S.throttle=0;S.brake=100;return}
+  if(gap<2.8&&stationSignalAspect031(entry,true)==='red'){
+   freightAutoBrake043(Math.max(0,gap-.075),Math.min(37,S.limit),j.dir);return;
+  }
+  // Existing signal protection remains the authority before and during the authorized crossing.
+ }
+ freightAutoBrake043(Math.max(0,signed-.045),signed<1.6?Math.min(34,S.limit):Math.max(22,S.limit-4),j.dir);
+}
+function autopilot(){if(freightJob035(S.job)){freightAutopilot043();return}const next=nextPassengerStop038(),goal=stops[next?.id??S.job.to],remaining=Math.abs(goal.km-S.pos),targetDir=Math.sign(goal.km-S.pos)||S.job.dir;
  if(S.speed<.1&&targetDir!==netDir())S.reverse=targetDir*S.job.dir;
  if(remaining<.09){S.throttle=0;S.brake=Math.max(S.brake,78);return}
  const stoppingSpeed=Math.sqrt(Math.max(0,remaining-.055)*2*brakingDecel()*3600/TRAVEL_RATE)*.81;
@@ -1028,7 +1114,18 @@ function routeAlignmentSample4(km,derivative=false){
 }
 function trackX(z){return MAIN_TRACK_RIGHT+Math.sign(z)*routeAlignmentSample4(Math.abs(z)/WORLD_PER_KM)}
 function trackYaw(z){return Math.atan(routeAlignmentSample4(Math.abs(z)/WORLD_PER_KM,true)/WORLD_PER_KM)}
-function terrainHeight(x,z){const center=trackX(z)-MAIN_TRACK_RIGHT,lateral=Math.abs(x-center),railDist=Math.abs(x-trackX(z)),away=clamp((lateral-26)/245,0,1.7),longWave=7*Math.sin(z/280)+4*Math.sin(z/91);let h=trackHeight(z)-.24+Math.pow(away,1.22)*(20+longWave+9*Math.cos(z/125+x/135));if(railDist<16)h=Math.min(h,trackHeight(z)-.40);else if(railDist<38)h=Math.min(h,trackHeight(z)-.40+((railDist-16)/22)*.22);for(const st of stops){if(st.op)continue;const dir=S.job?.dir||1,centerZ=st.km*WORLD_PER_KM*dir,half=stationYardLength4(st.id),yard=stationYardHalf4(st.id)+(st.id===0?54:38),d=Math.abs(z-centerZ);if(d>half+82)continue;if(railDist<yard+18){const edge=clamp((railDist-yard+8)/26,0,1);h=Math.min(h,trackHeight(z)-.44+edge*.20)}}return h}
+function terrainHeight(x,z){
+ const center=trackX(z)-MAIN_TRACK_RIGHT,lateral=Math.abs(x-center),railDist=Math.abs(x-trackX(z)),away=clamp((lateral-26)/245,0,1.7),longWave=7*Math.sin(z/280)+4*Math.sin(z/91),base=trackHeight(z);
+ let h=base-.24+Math.pow(away,1.22)*(20+longWave+9*Math.cos(z/125+x/135));
+ if(railDist<16)h=Math.min(h,base-.40);
+ else if(railDist<38)h=Math.min(h,base-.40+((railDist-16)/22)*.22);
+ const modelX=x-trackX(z),bands=stationTerrainBands039(z,S.job?.dir||1);
+ for(const [a,b] of bands){
+  const d=modelX<a?a-modelX:modelX>b?modelX-b:0;
+  if(d<34){const floor=base-.45;h=lerp(Math.min(h,floor),h,stationTurnoutEase034((d-8)/26))}
+ }
+ return h;
+}
 function tree3D(mesh,x,z,seed){const p=season3D[S.season],y=terrainHeight(x,z),h=6+rnd(seed+12)*6;mesh.transform(x,y,z);mesh.cylinder(0,h*.25,0,.22,h*.5,'#695e46',5);
  if(rnd(seed+30)>.7){mesh.cylinder(0,h*.38,0,.19,h*.76,'#dfdac2',6);mesh.cone(0,h*.33,0,h*.3,h*.75,p.leaf,7);mesh.cone(0,h*.55,0,h*.23,h*.55,p.leaf,7)}else{mesh.cone(0,h*.22,0,h*.32,h*.65,p.pine,7);mesh.cone(0,h*.47,0,h*.25,h*.6,p.pine,7);if(S.season===3)mesh.cone(0,h*.54,0,h*.19,h*.51,'#d2e0db',7)}}
 function buildEnvironment3D(front,dir){const mesh=environment3D.clear(),cell=Math.floor(front/180)*180,p=season3D[S.season];
@@ -1478,7 +1575,7 @@ function renderTraffic3D(front,dir){if(!GL)return;const oldJob=S.job,oldLoco=S.l
   }
   for(const lane of stationOffsetsFor4(st.id).slice(2)){
    for(const side of [-1,1]){
-    const plan=stationTurnoutPlan034(lane,st.id),z=center+side*(plan.half-plan.offset-(plan.rank-1)*plan.step-plan.step*.83-9);
+    const plan=stationTurnoutPlan034(lane,st.id),layout=throatProfile039(plan,side*routeDir,plan.sign),z=center+side*(plan.half-layout.offset-(plan.rank+.28)*layout.step-9);
     const bot=traffic4.bots.find(b=>!b.done&&Math.abs(laneAt4(b,b.z)-lane)<1.2&&Math.abs(b.z-center)<stationYardLength4(st.id)+20);
     const local=stationBlendOffset4(z,center,lane,st.id),mainExit=stationSignalDescriptor031(st,side,'exit','player');
     if(Math.abs(mainExit.z-z)<9&&Math.abs(mainExit.lateral-local)<1.4)continue;
@@ -1620,7 +1717,7 @@ function stationGreenery032(mesh,st,z){
  }
 }
 function stationTrackCount4(id){return stationMetaFor4(id).tracks}
-function stationYardLength4(id){const m=stationMetaFor4(id);return m.kind==='sorting'?620:m.tracks>=14?520:m.tracks>=12?470:m.tracks>=9?420:m.tracks>=7?370:m.tracks>=5?325:280}
+function stationYardLength4(id){return yardProfile039(id).half}
 function stationYardHalf4(id){if(id===0)return 148;const tracks=stationTrackCount4(id);return Math.max(35,15+Math.ceil((tracks-2)/2)*5+14)}
 function stationOffsets4(count){const a=[OPPOSITE_LANE4,PLAYER_LANE4];let rank=1;while(a.length<count){a.push(OPPOSITE_LANE4+rank*5);if(a.length<count)a.push(PLAYER_LANE4-rank*5);rank++}return a}
 // A ladder of individual turnouts. Routes share a lead until their own points,
@@ -1675,28 +1772,132 @@ function drawRouteMarkers034(mesh,front,dir){
   const km=st.km+d*remaining;if(Math.abs(km-centerKm)<far)emit(km,d*dir,remaining.toFixed(1),true);
  }
 }
+// Synthetic track plans at game scale. Physical profile is shared by meshes, crews and AI.
+const stationYardRefs039={"0":{"half":594,"eastStep":49,"eastLead":28,"westStep":51,"westLead":47,"spurSides":[-1,1],"spurLengths":[172,140]},"2":{"half":381,"eastStep":39,"eastLead":39,"westStep":44,"westLead":57,"spurSides":[-1],"spurLengths":[124]},"5":{"half":431,"eastStep":51,"eastLead":52,"westStep":44,"westLead":29,"spurSides":[-1],"spurLengths":[165]},"9":{"half":327,"eastStep":46,"eastLead":39,"westStep":38,"westLead":34,"spurSides":[]},"11":{"half":252,"eastStep":39,"eastLead":27,"westStep":33,"westLead":38,"spurSides":[]},"14":{"half":422,"eastStep":47,"eastLead":54,"westStep":53,"westLead":45,"spurSides":[]},"19":{"half":367,"eastStep":53,"eastLead":38,"westStep":47,"westLead":49,"spurSides":[]},"21":{"half":309,"eastStep":41,"eastLead":34,"westStep":48,"westLead":41,"spurSides":[]},"24":{"half":465,"eastStep":47,"eastLead":38,"westStep":54,"westLead":64,"spurSides":[1],"spurLengths":[135]},"28":{"half":337,"eastStep":40,"eastLead":36,"westStep":44,"westLead":46,"spurSides":[]},"32":{"half":286,"eastStep":35,"eastLead":30,"westStep":41,"westLead":28,"spurSides":[-1],"spurLengths":[97]},"36":{"half":223,"eastStep":30,"eastLead":27,"westStep":35,"westLead":24,"spurSides":[]},"37":{"half":272,"eastStep":37,"eastLead":25,"westStep":42,"westLead":31,"spurSides":[]},"41":{"half":349,"eastStep":47,"eastLead":45,"westStep":43,"westLead":36,"spurSides":[]},"43":{"half":295,"eastStep":39,"eastLead":32,"westStep":42,"westLead":38,"spurSides":[]},"45":{"half":413,"eastStep":55,"eastLead":39,"westStep":44,"westLead":55,"spurSides":[]},"47":{"half":259,"eastStep":36,"eastLead":37,"westStep":31,"westLead":30,"spurSides":[]},"49":{"half":248,"eastStep":34,"eastLead":30,"westStep":37,"westLead":33,"spurSides":[]},"51":{"half":473,"eastStep":53,"eastLead":68,"westStep":58,"westLead":30,"spurSides":[-1,1],"spurLengths":[174,94]},"52":{"half":317,"eastStep":38,"eastLead":35,"westStep":47,"westLead":44,"spurSides":[]},"53":{"half":239,"eastStep":32,"eastLead":31,"westStep":39,"westLead":25,"spurSides":[]},"55":{"half":361,"eastStep":45,"eastLead":38,"westStep":50,"westLead":51,"spurSides":[]},"56":{"half":389,"eastStep":40,"eastLead":55,"westStep":52,"westLead":42,"spurSides":[1],"spurLengths":[126]},"57":{"half":511,"eastStep":57,"eastLead":34,"westStep":46,"westLead":67,"spurSides":[-1],"spurLengths":[174]},"61":{"half":301,"eastStep":42,"eastLead":32,"westStep":35,"westLead":47,"spurSides":[]},"63":{"half":353,"eastStep":41,"eastLead":47,"westStep":49,"westLead":41,"spurSides":[1],"spurLengths":[141]},"65":{"half":618,"eastStep":61,"eastLead":55,"westStep":58,"westLead":34,"spurSides":[1,-1],"spurLengths":[173,149]},"68":{"half":548,"eastStep":52,"eastLead":51,"westStep":57,"westLead":38,"spurSides":[-1],"spurLengths":[158]}};
+const stationYardKinds039={
+ terminal:[520,47,37,106],sorting:[610,60,54,102],city:[435,48,38,86],
+ junction:[380,48,34,81],industrial:[414,52,40,87],freight:[362,46,34,76],
+ suburban:[319,41,31,72],rural:[278,37,25,66],mountain:[268,40,26,63]
+};
+const stationYardCache039=new Map(),stationTerrainCache039=new Map();
+function yardProfile039(id){
+ if(stationYardCache039.has(id))return stationYardCache039.get(id);
+ const st=stops[id],m=stationMetaFor4(id),base=stationYardKinds039[m.kind]||stationYardKinds039.rural,
+  ref=stationYardRefs039[id],jitter=((id*53+7)%31)-15;
+ const nearest=stops.reduce((gap,o)=>o!==st&&!o.op?Math.min(gap,Math.abs(o.km-st.km)*WORLD_PER_KM):gap,Infinity);
+ const half=clamp(Math.round(Math.min(ref?.half??(id===0?594:base[0]+jitter+Math.max(0,m.tracks-8)*3),nearest*.5-44)),218,620);
+ const east=[ref?.eastStep??base[1]+((id*17+2)%13)-6,ref?.eastLead??base[2]+((id*11+3)%13)-6];
+ const west=[ref?.westStep??base[1]+((id*13+1)%15)-7,ref?.westLead??base[2]+((id*5+4)%17)-8];
+ const value={half,east,west,core:base[3],layout:ref?.layout??m.kind};
+ stationYardCache039.set(id,value);return value;
+}
+function throatProfile039(plan,geoEnd,sign){
+ const p=plan.profile,e=geoEnd<0?p.west:p.east;
+ // Wide main alignment at Perm II is phased independently from the service ladder.
+ const mainLead=plan.id===0?(geoEnd<0?(sign<0?222:239):(sign<0?195:221)):0;
+ const offset=mainLead+e[1]+(sign<0?0:((plan.id*3+9)%15)-4);
+ const room=plan.half-plan.profile.core-offset;
+ const step=clamp(room/(plan.n+.82),21,Math.max(25,e[0]));
+ return {mainLead,offset,step};
+}
+function fanLevel039(q,rank){
+ if(q<=0||rank<=0)return 0;
+ // Common rising diagonal, with only one easing into the final parallel road.
+ const ease=.56, f=q<ease?q*q/(2*ease):q-ease*.5,w=.40;
+ if(f<=rank-w)return f;
+ if(f>=rank+w)return rank;
+ return rank-(rank+w-f)**2/(4*w);
+}
+function serviceSpurs039(st){
+ if(!st||st.op)return [];
+ const kind=yardProfile039(st.id).layout,wide=['sorting','terminal'].includes(kind),
+   useful=wide||['industrial','freight','junction'].includes(kind),id=st.id;
+ const ref=stationYardRefs039[id];
+ if(!useful&&!ref?.spurSides?.length)return [];
+ return (ref?.spurSides??(wide?[-1,1]:[id%2?1:-1])).map((physicalSide,i)=>{
+  const length=ref?.spurLengths?.[i]??(wide?138:75)+((id*13+i*19)%39), start=(i===0?-1:1)*(41+(id*3%29)), travel=i===0?1:-1;
+  return {physicalSide,start,travel,length,bend:(wide?66:49)+(id*7+i*2)%16,spread:(wide?11:8)+(id+i)%3};
+ });
+}
+function spurOffset039(st,z,dir,spur,terrace=false){
+ const center=st.km*WORLD_PER_KM*dir,dist=((z-center)*dir-spur.start)*spur.travel;
+ if(dist<0||dist>spur.length+(terrace?15:0))return NaN;
+ const side=spur.physicalSide*dir;
+ const offsets=stationOffsetsFor4(st.id),parent=side<0?Math.min(...offsets):Math.max(...offsets);
+ return stationBlendOffset4(z,center,parent,st.id)+side*spur.spread*stationTurnoutEase034(dist/spur.bend);
+}
+function drawServiceSpurs039(mesh,st,center,dir){
+ for(const spur of serviceSpurs039(st)){
+  const axis=spur.travel*dir,t0=center+spur.start*dir,point=t=>t0+axis*t;
+  for(let t=5;t<spur.length;t+=4){
+   const a=point(t),b=point(Math.min(spur.length,t+4)),m=(a+b)*.5;
+   if(spur.spread*stationTurnoutEase034((t+4)/spur.bend)<1.40)continue;
+   const oa=spurOffset039(st,a,dir,spur),ob=spurOffset039(st,b,dir,spur),om=spurOffset039(st,m,dir,spur),
+    x=trackX(m)+om,y=trackHeight(m),yaw=Math.atan2(trackX(b)+ob-trackX(a)-oa,b-a);
+   mesh.transform(x,y-.05,m,yaw);if(t>spur.bend*.35)mesh.box(0,-.12,0,4,.22,4.14,S.season===3?'#81877e':'#625c4e');
+   mesh.box(0,.15,-.82,2.52,.12,.19,'#777366');mesh.box(0,.15,.82,2.52,.12,.19,'#777366');
+   mesh.transform(0,0,0);
+   for(const gauge of[-.76,.76])mesh.beam([trackX(a)+oa+gauge,trackHeight(a)+.30,a],[trackX(b)+ob+gauge,trackHeight(b)+.30,b],.11,'#89908a');
+  }
+  const end=point(spur.length),before=point(spur.length-2),x=trackX(end)+spurOffset039(st,end,dir,spur),
+    x0=trackX(before)+spurOffset039(st,before,dir,spur),y=trackHeight(end);
+  mesh.transform(x,y,end,Math.atan2(x-x0,end-before));
+  for(const a of[-.74,.74]){mesh.box(a,.49,0,.24,.98,.30,'#62645c');mesh.beam([a,.12,-axis*1.25],[a,.71,0],.17,'#63645b')}
+  mesh.box(0,.68,0,2.72,.24,.34,'#994b3c');mesh.box(0,.72,axis*.18,1.08,.12,.04,'#cbc5b2');
+ }
+}
+function stationTerrainBands039(z,dir){
+ const key=dir+':'+z,saved=stationTerrainCache039.get(key);if(saved)return saved;
+ const bands=[];
+ for(const st of stops){
+  const center=st.km*WORLD_PER_KM*dir;
+  if(st.op||Math.abs(z-center)>stationYardLength4(st.id)+8)continue;
+  const offsets=stationOffsetsFor4(st.id),a=Math.min(...offsets),b=Math.max(...offsets),v=st.id===0?PERM2_PLAYER_MAIN4:PLAYER_LANE4,w=st.id===0?PERM2_OPPOSITE_MAIN4:OPPOSITE_LANE4;
+  const ao=stationBlendOffset4(z,center,a,st.id),vo=stationBlendOffset4(z,center,v,st.id),wo=stationBlendOffset4(z,center,w,st.id),bo=stationBlendOffset4(z,center,b,st.id);
+  bands.push([ao,vo],[wo,bo]);
+  for(const spur of serviceSpurs039(st)){
+   const so=spurOffset039(st,z,dir,spur,true);if(Number.isFinite(so))bands.push([so,so]);
+  }
+ }
+ if(stationTerrainCache039.size>=4500)stationTerrainCache039.clear();
+ stationTerrainCache039.set(key,bands);return bands;
+}
+function yardTerrainGrid039(x,z,step,dir){
+ for(let i=0;i<5;i++){
+  const zz=z+i*step*.25,ox=trackX(zz);
+  if(stationTerrainBands039(zz,dir).some(([a,b])=>x+step>=ox+a-13&&x<=ox+b+13))return Math.ceil(step/8);
+ }
+ return 1;
+}
+function drawTerrainCell039(mesh,x,z,step,dir,ground){
+ const count=yardTerrainGrid039(x,z,step,dir),d=step/count,zone=routeZone4(Math.abs(z)/WORLD_PER_KM),
+  tint=zone==='mountains'?'#485b50':zone==='industry'||zone==='ekb'?'#5a625d':'#4b6557',
+  color=mixColor(rgb(ground),rgb(tint),clamp(Math.abs(x)/1500+.06*rnd(x*7+z),0,.43));
+ mesh.transform(0,0,0);
+ for(let i=0;i<count;i++)for(let j=0;j<count;j++){
+  const a=x+i*d,b=z+j*d,c=a+d,e=b+d;
+  mesh.quad([a,terrainHeight(a,b),b],[a,terrainHeight(a,e),e],[c,terrainHeight(c,e),e],[c,terrainHeight(c,b),b],color);
+ }
+}
+
 const stationTurnoutCache034=new Map();
 function stationTurnoutPlan034(target,stationId){
- const key=stationId*512+target;const cached=stationTurnoutCache034.get(key);if(cached)return cached;
- const half=stationYardLength4(stationId),negative=target<-TRACK_SPACING4*.5,sign=negative?-1:1;
- const base=negative?PLAYER_LANE4:OPPOSITE_LANE4,pitch=stationId===0?6:5;
- const yardBase=stationId===0?(negative?PERM2_PLAYER_MAIN4:PERM2_OPPOSITE_MAIN4):base;
- const rank=Math.max(0,Math.round((target-yardBase)*sign/pitch));
- const mainLead=stationId===0?Math.round(half*.29):0;
- const n=stationId===0?7:Math.max(1,Math.ceil((stationTrackCount4(stationId)-2)/2));
- const span=Math.min(65,Math.floor((half-mainLead-109)/n)),step=Math.max(30,span);
- const value={half,base,yardBase,rank,pitch,sign,mainLead,step,offset:stationId===0?mainLead+12:24};stationTurnoutCache034.set(key,value);return value;
+ const key=stationId*512+target,cached=stationTurnoutCache034.get(key);if(cached)return cached;
+ const profile=yardProfile039(stationId),negative=target<-TRACK_SPACING4*.5,sign=negative?-1:1,
+  base=negative?PLAYER_LANE4:OPPOSITE_LANE4,pitch=stationId===0?6:5,
+  yardBase=stationId===0?(negative?PERM2_PLAYER_MAIN4:PERM2_OPPOSITE_MAIN4):base;
+ const rank=Math.max(0,Math.round((target-yardBase)*sign/pitch)),
+  n=stationId===0?7:Math.max(1,Math.ceil((stationTrackCount4(stationId)-2)/2));
+ const value={id:stationId,half:profile.half,base,yardBase,rank,pitch,sign,n,profile};
+ stationTurnoutCache034.set(key,value);return value;
 }
 function stationTurnoutEase034(t){t=clamp(t,0,1);return t*t*(3-2*t)}
 function stationBlendOffset4(z,center,target,stationId=0){
  const p=stationTurnoutPlan034(target,stationId),inside=p.half-Math.abs(z-center);
  if(inside<=0)return p.base;
- let x=p.mainLead?lerp(p.base,p.yardBase,stationTurnoutEase034(inside/p.mainLead)):p.base;
- if(!p.rank)return p.mainLead?x:p.base;
- const path=(inside-p.offset)/p.step;
- if(path<=0)return x;
- const complete=Math.min(p.rank,Math.floor(path));
- return x+p.sign*p.pitch*(complete+(complete<p.rank?stationTurnoutEase034((path-complete)/.83):0));
+ const side=(z<center?-1:1)*(S.job?.dir||1),layout=throatProfile039(p,side,p.sign);
+ const x=layout.mainLead?lerp(p.base,p.yardBase,stationTurnoutEase034(inside/layout.mainLead)):p.base;
+ return x+p.sign*p.pitch*fanLevel039((inside-layout.offset)/layout.step,p.rank);
 }
 function stationTurnoutShared034(z,center,target,stationId){
  const p=stationTurnoutPlan034(target,stationId),parent=target-p.sign*p.pitch;
@@ -1729,9 +1930,10 @@ function drawStationYardTrack4(mesh,center,target,stationId){
 }
 function drawTurnoutDetails4(mesh,center,target,stationId){
  const p=stationTurnoutPlan034(target,stationId);if(!p.rank)return;
- const d=p.half-p.offset-(p.rank-1)*p.step;
  for(const side of[-1,1]){
-  const z=center+side*(d-p.step*.28),offset=stationBlendOffset4(z,center,target,stationId),
+  const layout=throatProfile039(p,side*(S.job?.dir||1),p.sign);
+  const d=p.half-layout.offset-(p.rank-1+.10)*layout.step;
+  const z=center+side*(d-layout.step*.28),offset=stationBlendOffset4(z,center,target,stationId),
        parent=stationBlendOffset4(z,center,target-p.sign*p.pitch,stationId);
   mesh.transform(trackX(z)+(offset+parent)*.5,trackHeight(z),z,stationYaw034(z,center,target,stationId));
   mesh.box(p.sign*2.15,.22,0,.62,.44,.74,'#504e43');
@@ -1826,10 +2028,11 @@ function clearanceRanges034(z,dir,halfZ=0,st=null,slope=0){
  for(const which of stList.length?stList:[null]){
   const min=[],max=[];
   for(let i=0;i<=n;i++){
-   const dz=(i/n*2-1)*halfZ,xs=clearanceRails034(z+dz,dir,which);
-   for(let j=0;j<xs.length;j++){const x=xs[j]-slope*dz;min[j]=Math.min(x,min[j]??Infinity);max[j]=Math.max(x,max[j]??-Infinity)}
+   const dz=(i/n*2-1)*halfZ,zz=z+dz,xs=clearanceRails034(zz,dir,which);
+   for(const spur of serviceSpurs039(which))xs.push(trackX(zz)+spurOffset039(which,zz,dir,spur));
+   for(let j=0;j<xs.length;j++){const x=xs[j]-slope*dz;if(!Number.isFinite(x))continue;min[j]=Math.min(x,min[j]??Infinity);max[j]=Math.max(x,max[j]??-Infinity)}
   }
-  for(let j=0;j<min.length;j++)ranges.push([min[j]-1.99,max[j]+1.99]);
+  for(let j=0;j<min.length;j++)if(Number.isFinite(min[j]))ranges.push([min[j]-1.99,max[j]+1.99]);
  }
  ranges.sort((a,b)=>a[0]-b[0]);const merged=[];
  for(const a of ranges){const p=merged.at(-1);if(p&&a[0]<=p[1])p[1]=Math.max(p[1],a[1]);else merged.push(a)}
@@ -1934,7 +2137,7 @@ buildEnvironment3D=function(front,dir){const mesh=environment3D.clear(),cell=Mat
  // Distant low-poly terrain first. This remains behind the camera too, so rotating 180° never exposes floating rail/trees.
  for(let z=Math.floor((cell-farBack)/farStep)*farStep;z<cell+farForward;z+=farStep){if(z>cell-back-farStep&&z<cell+forward+farStep)continue;for(let x=-980;x<980;x+=farStep){const localZone=routeZone4(Math.abs(z)/WORLD_PER_KM),zt=localZone==='mountains'?'#4e5f55':localZone==='industry'||localZone==='ekb'?'#5c6460':'#50695a',col=mixColor(rgb(p.ground),rgb(zt),.25+clamp(Math.abs(x)/2300,0,.20));mesh.transform(0,0,0);mesh.quad([x,terrainHeight(x,z)-.04,z],[x,terrainHeight(x,z+farStep)-.04,z+farStep],[x+farStep,terrainHeight(x+farStep,z+farStep)-.04,z+farStep],[x+farStep,terrainHeight(x+farStep,z)-.04,z],col)}}
  // Near profiled terrain, wider and much longer both ahead and behind the player.
- for(let z=Math.floor((cell-back)/terrainStep)*terrainStep;z<cell+forward;z+=terrainStep)for(let x=-720;x<720;x+=terrainStep){mesh.transform(0,0,0);const localZone=routeZone4(Math.abs(z)/WORLD_PER_KM),moisture=.06*rnd(x*7+z),zoneTint=localZone==='mountains'?'#485b50':localZone==='industry'||localZone==='ekb'?'#5a625d':localZone==='kungur'?'#536a58':'#4b6557',col=mixColor(rgb(p.ground),rgb(zoneTint),clamp(Math.abs(x)/1500+moisture,0,.43));mesh.quad([x,terrainHeight(x,z),z],[x,terrainHeight(x,z+terrainStep),z+terrainStep],[x+terrainStep,terrainHeight(x+terrainStep,z+terrainStep),z+terrainStep],[x+terrainStep,terrainHeight(x+terrainStep,z),z],col)}
+ for(let z=Math.floor((cell-back)/terrainStep)*terrainStep;z<cell+forward;z+=terrainStep)for(let x=-720;x<720;x+=terrainStep)drawTerrainCell039(mesh,x,z,terrainStep,dir,p.ground);
  // Dense vegetation along the entire route. Trees stay out of the railway envelope; shrubs fill mid-distance areas.
  const vegStep=S.quality==='low'?24:S.quality==='high'?9:13,layers=S.quality==='low'?1:S.quality==='high'?3:2;for(let i=Math.floor((cell-back)/vegStep);i<=Math.ceil((cell+forward)/vegStep);i++){const z=i*vegStep,vegYard=stops.find(st=>!st.op&&Math.abs(z-st.km*WORLD_PER_KM*dir)<stationYardLength4(st.id)+20),localKm=Math.abs(z)/WORLD_PER_KM,localZone=routeZone4(localKm),mount=localZone==='mountains'||localZone==='forest',urban=localZone==='perm'||localZone==='ekb'||localZone==='industry';for(const side of[-1,1]){const seed=i*17+side*31;for(let layer=0;layer<layers+(mount?1:0);layer++){const min=layer===0?38:layer===1?70:layer===2?118:180,max=layer===0?66:layer===1?138:layer===2?220:320,x=trackX(z)+side*(min+rnd(seed+layer*101)*(max-min));const treeZ=z+(rnd(seed+9+layer)-.5)*16;if(mount||rnd(seed+layer*29)>(urban?.54:.24)){const xx=vegYard?clearancePlace034(x,treeZ,dir,7,5,vegYard,side):x;if(!nearCrossingRoad122(crossingSections,xx,treeZ,5))tree3D(mesh,xx,treeZ,seed+layer*1000)}}if(i%2===0){const guess=trackX(z)+side*(74+rnd(seed+404)*180),bx=vegYard?clearancePlace034(guess,z,dir,5,14,vegYard,side):guess;for(let b=0;b<(S.quality==='low'?1:3);b++)if(!nearCrossingRoad122(crossingSections,bx+side*b*5,z+(b-1)*5,4))bush3D(mesh,bx+side*b*5,z+(b-1)*5,seed+4300+b)}}}
  // Small villages / roadside buildings between stations, especially in the Perm-Kungur and foothill sections.
@@ -1945,7 +2148,7 @@ buildEnvironment3D=function(front,dir){const mesh=environment3D.clear(),cell=Mat
  for(let i=Math.floor((cell-back-20)/42);i<Math.ceil((cell+forward+30)/42);i++){const z=i*42,z2=z+42;if(stops.some(st=>!st.op&&Math.abs(z-st.km*WORLD_PER_KM*dir)<stationYardLength4(st.id)-28))continue;const y=trackHeight(z),left=clearancePlace034(mainTrackXForLane4(z,PLAYER_LANE4)-4.25,z,dir,.64,.65,null,-1),right=clearancePlace034(mainTrackXForLane4(z,OPPOSITE_LANE4)+4.25,z,dir,.64,.65,null,1);mesh.transform(left,y,z,playerTrackYaw4(z));mesh.box(0,4.10,0,.21,8.20,.25,'#6f7d76');mesh.box(0,.28,0,.82,.56,.85,'#898e86');mesh.box(0,6.5,0,.45,.10,.45,'#9b9d91');mesh.transform(right,y,z,mainTrackYawForLane4(z,OPPOSITE_LANE4));mesh.box(0,4.10,0,.21,8.20,.25,'#6f7d76');mesh.box(0,.28,0,.82,.56,.85,'#898e86');mesh.box(0,6.5,0,.45,.10,.45,'#9b9d91');mesh.transform(0,0,0);mesh.beam([left,y+7.80,z],[right,y+7.80,z],.13,'#5d6d67');for(const lane of[PLAYER_LANE4,OPPOSITE_LANE4]){const stg=i%2?.16:-.16,stg2=(i+1)%2?.16:-.16;mesh.beam([mainTrackXForLane4(z,lane)+stg,trackHeight(z)+6.72,z],[mainTrackXForLane4(z2,lane)+stg2,trackHeight(z2)+6.72,z2],.033,'#4f5d58');mesh.beam([mainTrackXForLane4(z,lane),trackHeight(z)+7.25,z],[mainTrackXForLane4(z2,lane),trackHeight(z2)+7.25,z2],.026,'#6b7771');for(let d=8.4;d<42;d+=8.4){const t=d/42,zz=z+d,xx=lerp(mainTrackXForLane4(z,lane)+stg,mainTrackXForLane4(z2,lane)+stg2,t),yy=lerp(trackHeight(z),trackHeight(z2),t);mesh.beam([xx,yy+6.75,zz],[lerp(mainTrackXForLane4(z,lane),mainTrackXForLane4(z2,lane),t),yy+7.20,zz],.016,'#7c837f')}}}
  // Every listed line point: halts and full stations.
  for(const st of stops){const center=st.km*WORLD_PER_KM*dir;if(center<cell-back-180||center>cell+forward+180)continue;const y=trackHeight(center);if(st.op){continue}
-  const count=stationTrackCount4(st.id),offsets=stationOffsetsFor4(st.id),half=stationYardLength4(st.id);for(const o of offsets.slice(2)){drawStationYardTrack4(mesh,center,o,st.id);drawTurnoutDetails4(mesh,center,o,st.id)}for(const o of offsets){if(st.id!==0||perm2LaneClear4(o))drawStationWire4(mesh,center,o,st.id)}for(const zz of[center-half+24,center+half-24])stationPortal4(mesh,zz,count,st.id,dir);stationBuilding4(mesh,st,center,count);
+  const count=stationTrackCount4(st.id),offsets=stationOffsetsFor4(st.id),half=stationYardLength4(st.id);for(const o of offsets.slice(2)){drawStationYardTrack4(mesh,center,o,st.id);drawTurnoutDetails4(mesh,center,o,st.id)}drawServiceSpurs039(mesh,st,center,dir);for(const o of offsets){if(st.id!==0||perm2LaneClear4(o))drawStationWire4(mesh,center,o,st.id)}for(const zz of[center-half+24,center+half-24])stationPortal4(mesh,zz,count,st.id,dir);stationBuilding4(mesh,st,center,count);
   if(st.id!==0){const ordered=clearanceRails034(center,dir,st).sort((a,b)=>a-b);for(let pidx=0;pidx<ordered.length-1;pidx+=2)clearancePlatform034(mesh,st,center,(ordered[pidx]+ordered[pidx+1])*.5,pidx/2,1.45,Math.min(126,half*.92),.56,false)}
   const yardHalf=stationYardHalf4(st.id);for(const side of[-1,1])for(let zz=center-half+30;zz<center+half-25;zz+=18){const yaw=trackYaw(zz),[hx,hz]=clearanceAxis034(.07,17,yaw);mesh.transform(clearancePlace034(trackX(zz)+side*yardHalf,zz,dir,hx,hz,st,side),trackHeight(zz),zz,yaw);mesh.box(0,.75,0,.07,1.5,17,'#5c6d66')}
  }
@@ -2294,13 +2497,16 @@ function railRadioCaption034(file,duration){
  if(!file){caption.hidden=true;return}
  const event=file.split('-')[1],text={
   red:'Впереди красный. Ожидайте разрешающего сигнала.',
+  hold:'Путь приёма занят. Остановитесь перед входным.',
   route:'Маршрут приёма назначен. Следуйте по сигналам.',
   arrived:'Состав у станции назначения, стоим.',
-  departed:'Состав отправился.'
+  departed:'Состав отправился.',
+  botarrive:'Другой состав проходит входной сигнал.',
+  botdepart:'Другой состав вышел со станции.'
  }[event];
  if(!text)return;
  caption.replaceChildren();
- const tag=document.createElement('b');tag.textContent=event==='red'||event==='route'?'ДСП · ':'МАШИНИСТ · ';
+ const tag=document.createElement('b');tag.textContent=event.startsWith('bot')?'НА ЛИНИИ · ':event==='red'||event==='hold'||event==='route'?'ДСП · ':'МАШИНИСТ · ';
  caption.append(tag,text);caption.hidden=false;
  railCaptionTimer034=setTimeout(()=>{caption.hidden=true},Math.max(1800,Math.min(9500,duration*1000)));
 }
@@ -2327,8 +2533,45 @@ function stationPAEligible035(near){
   (S.job?Math.abs(S.pos-near.km)<=5.05:
    S.mode==='depot'&&S.speed<=.15&&Math.abs(S.pos-near.km)<=.55);
 }
+
+// Nearby trains produce sound only when they really cross a station boundary.
+let botSignalAudio101={job:null,at:0,hornAt:0,radioAt:0,events:[],previous:new WeakMap(),heard:new WeakMap()};
+function botStationBoundary101(b,snap){
+ if(!snap||Math.abs(b.z-snap.z)>32||b.speed<.4)return null;
+ for(const [kind,id] of [['entry',b.arriveStation],['exit',b.departStation]]){
+  const st=stops[id];if(!st||st.op||snap[kind]!==id)continue;
+  const sig=stationSignalDescriptor031(st,b.dir,kind,b.dir===1?'player':'opposing');
+  if((snap.z-sig.z)*b.dir<0&&(b.z-sig.z)*b.dir>=0)return {kind,id};
+ }
+ return null;
+}
+function botStationAudio101(active){
+ let q=botSignalAudio101;
+ if(q.job!==S.job){q=botSignalAudio101={job:S.job,at:0,hornAt:0,radioAt:0,events:[],previous:new WeakMap(),heard:new WeakMap()}}
+ if(!S.job||S.mode!=='running'||!active||!S.audio){
+  if(q.at){q.at=0;q.events.length=0;q.previous=new WeakMap()}
+  stopRecordedShot4('botHorn101');return
+ }
+ const t=ac.currentTime;if(t<q.at)return;q.at=t+.14;
+ q.events=q.events.filter(e=>t-e.t<13&&!e.b.done);
+ const f=playerFront4();
+ for(const b of traffic4.bots){
+  if(b.done||!Number.isFinite(b.z))continue;
+  const snap=q.previous.get(b);q.previous.set(b,{z:b.z,entry:b.arriveStation,exit:b.departStation});
+  if(Math.abs(b.z-f)>980)continue;
+  const event=botStationBoundary101(b,snap);if(!event)continue;
+  const key=event.kind+':'+event.id, seen=q.heard.get(b)||new Set();if(seen.has(key))continue;
+  seen.add(key);q.heard.set(b,seen);
+  q.events.push({...event,b,t,radio:false,pa:false});
+  if(S.ambientSound&&t>=q.hornAt){const vol=.31*(1-Math.abs(b.z-f)/1100)**1.35,
+    vl=b.loco==='ВЛ11'||b.loco==='ВЛ10'?recordedBuffers4.vlHorn:null,buf=vl||recordedBuffers4.horn;
+   if(buf&&playRecorded4('botHorn101',vol,1,buf))q.hornAt=t+7;
+  }
+ }
+}
 function stationPAUpdate032(active){
  const q=speech034;
+ if(typeof traffic4!=='undefined'&&typeof playerFront4==='function')botStationAudio101(active);
  if(q.job!==S.job)resetSpeech034();
  const near=active?nearestPA034():null;
  const pa=active&&stationPAEligible035(near),radio=active&&S.job&&S.audio;
@@ -2347,7 +2590,9 @@ function stationPAUpdate032(active){
    stop=sig.aspect==='red'&&sig.distance<285&&sig.distance>5,
    stationRoute=sig.kind==='entry'&&sig.aspect==='green'&&sig.distance<370&&dispatcher12.stationId===sig.stationId;
   let event=null,key='';
-  if(stop){event='red';key='red:'+Math.round(sig.z)}
+  const hold=stop&&sig.kind==='entry'&&sig.stationId===S.job.to&&S.job.reception035?.requested&&S.job.reception035?.lane===null;
+  if(hold){event='hold';key='hold:'+sig.stationId}
+  else if(stop){event='red';key='red:'+Math.round(sig.z)}
   else if(stationRoute){event='route';key='route:'+sig.stationId}
   else if(arrived){event='arrived';key='arrived'}
   else if(leaving){event='departed';key='departed'}
@@ -2357,24 +2602,37 @@ function stationPAUpdate032(active){
     return now.aspect===aspect&&Math.abs(now.z-sig.z)<1&&now.distance>1&&now.distance<420&&
       (!station||(now.kind==='entry'&&dispatcher12.stationId===now.stationId));
    };
-   const valid=()=>S.audio&&S.mode==='running'&&(event==='red'?sameSignal('red'):event==='route'?sameSignal('green',true):event==='arrived'?distance()<=STOP_ZONE&&S.speed<=.15:S.speed>2&&Math.abs(S.pos-stops[S.job.from].km)<.8);
-   const i=(q.radioVariant++%2)+1;
-   if(queueSpeech034('radio034','radio-'+event+'-'+i,valid,()=>.46)){
-    q.heard.add(key);q.radioNext=t+32;return;
-   }
+   const valid=()=>S.audio&&S.mode==='running'&&(event==='hold'?sameSignal('red',false)&&S.job.reception035?.requested&&S.job.reception035?.lane===null:event==='red'?sameSignal('red'):event==='route'?sameSignal('green',true):event==='arrived'?distance()<=STOP_ZONE&&S.speed<=.15:S.speed>2&&Math.abs(S.pos-stops[S.job.from].km)<.8);
+   const variants=event==='hold'?3:5;
+   const i=((q.radioVariant++ +(event==='hold'?0:(S.completed||0)))%variants)+1;
+   if(queueSpeech034('radio034','radio-'+event+'-'+i,valid,()=>.46,()=>{
+    q.heard.add(key);q.radioNext=Math.max(q.radioNext,ac.currentTime+26)
+   })){q.radioNext=t+2.6;return;}
+
+  }
+ }
+ if(radio&&S.mode==='running'&&t>=q.radioNext&&t>=botSignalAudio101.radioAt&&!q.busy&&!recordedShots4.stationPA&&!recordedShots4.radio034){
+  const e=botSignalAudio101.events.find(x=>!x.radio&&!x.b.done&&t-x.t<11);
+  if(e){
+   const variant=(q.radioVariant++%2)+1,file='radio-'+(e.kind==='entry'?'botarrive':'botdepart')+'-'+variant;
+   if(queueSpeech034('radio034',file,()=>S.audio&&!e.b.done&&Math.abs(e.b.z-playerFront4())<1150,()=>.29,()=>{
+    e.radio=true;botSignalAudio101.radioAt=ac.currentTime+42;
+   })){botSignalAudio101.radioAt=t+2;return}
   }
  }
  if(!pa||!near||t<q.paNext||q.busy||recordedShots4.stationPA||recordedShots4.radio034)return;
  const named=q.lastStation!==near.id&&stationPAFiles034.has(near.id);
  const stopped=!named&&S.job&&traffic4.bots.find(b=>!b.done&&passengerJob033(b)&&b.routeState==='passenger_stop'&&b.from===near.id&&!q.seenStops.has(b.id+':'+b.from));
+ const dep=!named&&!stopped&&botSignalAudio101.events.find(e=>e.kind==='exit'&&e.id===near.id&&passengerJob033(e.b)&&!e.pa);
  let file='';
  if(named){file=stationPAFiles034.get(near.id);}
- else if(stopped){file='pa-commuter-'+((q.paVariant++%3)+1);}
+ else if(stopped){file='pa-commuter-'+((q.paVariant++%6)+1);}
+ else if(dep){file='pa-depart-'+((q.paVariant++%3)+1);}
  else{file='pa-platform-'+((q.paVariant++%5)+1);}
  const id=near.id;
  if(queueSpeech034('stationPA',file,()=>stationPAEligible035(stops[id])&&nearestPA034()?.id===id&&(!stopped||(!stopped.done&&stopped.routeState==='passenger_stop'&&stopped.from===id)),()=>stationPAVolume032(Math.abs(S.pos-stops[id].km)),()=>{
   if(named)q.lastStation=id;
-  if(stopped)q.seenStops.add(stopped.id+':'+stopped.from);
+  if(stopped)q.seenStops.add(stopped.id+':'+stopped.from);if(dep)dep.pa=true;
   q.station=id;q.paNext=ac.currentTime+(stopped?52:62+(near.id%3)*7);
  })){
   // Failed/cancelled loading must never consume the named announcement; throttle retry.
@@ -2383,17 +2641,40 @@ function stationPAUpdate032(active){
 }
 
 // Supplement recordings with quiet variants for this fictional electric locomotive.
-let lastNotch034=null,lastChassis034=0,brakeVariant034=0;
-function tractionTransient034(active){
- if(!active||!S.audio||!S.job||S.mode!=='running'){lastNotch034=null;return}
- const powered=S.air<5&&S.throttle>0,notch=powered?Math.round(S.throttle):0;
- if(lastNotch034!==null&&notch!==lastNotch034&&ac.currentTime-lastChassis034>.34){
-  lastChassis034=ac.currentTime;
-  tone(67+notch*4,.10,.018,'triangle');tone(160+notch*6,.082,.011,'triangle',.036);
- }
- lastNotch034=notch;
-}
+let brakeVariant034=0;
 
+let brakeSqueal047=null;
+function brakeSquealTargets047(speed,pressure,wasActive){
+ const s=clamp(speed,0,120),p=clamp(pressure/100,0,1);
+ const enabled=wasActive?(s>.35&&s<45&&p>.48):(s>.75&&s<38&&p>.66);
+ // Friction rings loudest on a firm low-speed approach, fading both at speed and at rest.
+ const weight=clamp((s-.30)/2.6,0,1)*clamp((46-s)/26,0,1)*clamp((p-.45)/.45,0,1);
+ return {enabled,gain:enabled?.046*weight:0,hz:770+s*10+115*p};
+}
+function updateBrakeSqueal047(active){
+ const moving=active&&S.audio&&S.job&&S.mode==='running';
+ const q=brakeSquealTargets047(moving?S.speed:0,moving?S.air:0,!!brakeSqueal047?.running);
+ if(!brakeSqueal047&&!q.enabled)return;
+ const t=ac.currentTime;
+ if(!brakeSqueal047){
+  try{
+   const body=ac.createOscillator(),edge=ac.createOscillator(),edgeLevel=ac.createGain(),out=ac.createGain();
+   const wobble=ac.createOscillator(),wobbleDepth=ac.createGain(),edgeFilter=ac.createBiquadFilter();
+   body.type='sine';body.frequency.value=q.hz;edge.type='triangle';edge.frequency.value=q.hz*1.52;
+   edgeFilter.type='bandpass';edgeFilter.frequency.value=1580;edgeFilter.Q.value=.75;
+   edgeLevel.gain.value=.29;wobble.frequency.value=21;wobbleDepth.gain.value=18;
+   wobble.connect(wobbleDepth);wobbleDepth.connect(body.frequency);wobbleDepth.connect(edge.frequency);
+   body.connect(out);edge.connect(edgeFilter);edgeFilter.connect(edgeLevel);edgeLevel.connect(out);
+   out.gain.value=0;out.connect(master);body.start();edge.start();wobble.start();
+   brakeSqueal047={body,edge,out,running:false,last:-Infinity};
+  }catch(e){return}
+ }
+ const a=brakeSqueal047;
+ if(t-a.last<.036&&a.running===q.enabled)return;
+ a.last=t;a.running=q.enabled;a.body.frequency.setTargetAtTime(q.hz,t,.13);
+ a.edge.frequency.setTargetAtTime(q.hz*1.52,t,.16);
+ a.out.gain.setTargetAtTime(q.gain,t,q.enabled?.12:.065);
+}
 let environmentGain4=null,environmentFilter4=null;
 const baseAudioStart4=startAudio;
 startAudio=function(){baseAudioStart4();loadRecorded4();if(!ac||environmentGain4)return;try{const buffer=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),data=buffer.getChannelData(0);let brown=0;for(let i=0;i<data.length;i++){brown=(brown+(Math.random()*2-1)*.06)/1.04;data[i]=brown*3}const source=ac.createBufferSource();source.buffer=buffer;source.loop=true;environmentFilter4=ac.createBiquadFilter();environmentFilter4.type='lowpass';environmentFilter4.frequency.value=600;environmentGain4=ac.createGain();environmentGain4.gain.value=0;source.connect(environmentFilter4);environmentFilter4.connect(environmentGain4);environmentGain4.connect(master);source.start()}catch(e){}};
@@ -2403,7 +2684,7 @@ audioUpdate=function(dt,frozen){
  const active=!frozen&&ac.state==='running',w=weather4(),rain=w==='rain',speed=Math.max(0,S.speed);
  baseAudioUpdate4(dt,!active);
  stationPAUpdate032(active);
- tractionTransient034(active);
+ updateBrakeSqueal047(active);
  recordedRolling4(active&&S.railSound,speed);
  if(!active||!S.railSound)stopRecordedShot4('joint');
  if(environmentGain4){
@@ -2537,7 +2818,7 @@ const V3={sub:${V3.sub.toString()},cross:${V3.cross.toString()},dot:${V3.dot.toS
 const colorCache={};${rgb.toString()}${mixColor.toString()}${Mesh3D.toString()}${packScenery4.toString()}
 const season3D=${JSON.stringify(season3D)},stops=${JSON.stringify(stops)},stationMeta4=${JSON.stringify(stationMeta4)},towns4=${JSON.stringify(towns4)},routeFeatures4=${JSON.stringify(routeFeatures4)},WORLD_PER_KM=${WORLD_PER_KM},STOP_ZONE=${STOP_ZONE},MAIN_TRACK_RIGHT=${MAIN_TRACK_RIGHT},TRACK_SPACING4=${TRACK_SPACING4},PLAYER_LANE4=${PLAYER_LANE4},OPPOSITE_LANE4=${OPPOSITE_LANE4},PERM2_PLAYER_MAIN4=${PERM2_PLAYER_MAIN4},PERM2_OPPOSITE_MAIN4=${PERM2_OPPOSITE_MAIN4},PERM2_EAST_LANES4=${JSON.stringify(PERM2_EAST_LANES4)},PERM2_WEST_LANES4=${JSON.stringify(PERM2_WEST_LANES4)},routeProfile4=${JSON.stringify(routeProfile4)},routeProfileTangents031=${JSON.stringify(routeProfileTangents031)};
 let S={},traffic4={junction:null},playerRoute11={stationId:-1,lane:null},envCell=null,envSeason=-1,envDirection=0,envTarget=null;const environment3D=new Mesh3D(1200000);
-${routeElevationSample031.toString()}${routeElevationM4.toString()}${trackHeight.toString()}const routeAlignment4=${JSON.stringify(routeAlignment4)};${routeAlignmentSample4.toString()}${trackX.toString()}${trackYaw.toString()}${paintedTrackDistance034.toString()}${drawTrackMarker034.toString()}${drawRouteMarkers034.toString()}const stationTurnoutCache034=new Map();${stationTurnoutPlan034.toString()}${stationTurnoutEase034.toString()}${stationBlendOffset4.toString()}${stationTurnoutShared034.toString()}${stationYaw034.toString()}${perm2MainLaneAtZ4.toString()}${playerRouteLane11.toString()}${playerTrackX4.toString()}${oppositeTrackX4.toString()}const PERM2_KEEP_OUT_MIN4=${PERM2_KEEP_OUT_MIN4},PERM2_KEEP_OUT_MAX4=${PERM2_KEEP_OUT_MAX4};${perm2LaneClear4.toString()}${physicalPlayerMainX1213.toString()}const mainTrackXForLane4=${mainTrackXForLane4.toString()};${mainTrackYawForLane4.toString()}${playerTrackYaw4.toString()}${terrainHeight.toString()}
+${routeElevationSample031.toString()}${routeElevationM4.toString()}${trackHeight.toString()}const routeAlignment4=${JSON.stringify(routeAlignment4)};${routeAlignmentSample4.toString()}${trackX.toString()}${trackYaw.toString()}${paintedTrackDistance034.toString()}${drawTrackMarker034.toString()}${drawRouteMarkers034.toString()}const stationYardKinds039=${JSON.stringify(stationYardKinds039)},stationYardRefs039=${JSON.stringify(stationYardRefs039)},stationYardCache039=new Map(),stationTerrainCache039=new Map();${yardProfile039.toString()}${throatProfile039.toString()}${fanLevel039.toString()}${serviceSpurs039.toString()}${spurOffset039.toString()}${drawServiceSpurs039.toString()}${stationTerrainBands039.toString()}${yardTerrainGrid039.toString()}${drawTerrainCell039.toString()}const stationTurnoutCache034=new Map();${stationTurnoutPlan034.toString()}${stationTurnoutEase034.toString()}${stationBlendOffset4.toString()}${stationTurnoutShared034.toString()}${stationYaw034.toString()}${perm2MainLaneAtZ4.toString()}${playerRouteLane11.toString()}${playerTrackX4.toString()}${oppositeTrackX4.toString()}const PERM2_KEEP_OUT_MIN4=${PERM2_KEEP_OUT_MIN4},PERM2_KEEP_OUT_MAX4=${PERM2_KEEP_OUT_MAX4};${perm2LaneClear4.toString()}${physicalPlayerMainX1213.toString()}const mainTrackXForLane4=${mainTrackXForLane4.toString()};${mainTrackYawForLane4.toString()}${playerTrackYaw4.toString()}${terrainHeight.toString()}
 ${routeZone4.toString()}${stationMetaFor4.toString()}const baseTree4=${baseTree4.toString()};const tree3D=${tree3D.toString()};${bush3D.toString()}${roadsideHouse4.toString()}${townBuilding4.toString()}${stationGreenery032.toString()}${stationTrackCount4.toString()}${stationYardLength4.toString()}${stationYardHalf4.toString()}${stationOffsets4.toString()}${stationOffsetsFor4.toString()}${drawStationYardTrack4.toString()}${drawTurnoutDetails4.toString()}${stationPlatformPeople032.toString()}${clearanceRails034.toString()}${clearanceRanges034.toString()}${clearancePlace034.toString()}${clearanceAxis034.toString()}${clearancePlatform034.toString()}${stationBuilding4.toString()}${stationPortal4.toString()}${drawStationWire4.toString()}
 ${grassClump11.toString()}${footbridge11.toString()};const stationFloodlights11=${stationFloodlights11.toString()};${stationExtras11.toString()}${car11.toString()}${crossingGround122.toString()}${crossingFlatPoint122.toString()}${crossingProfile122.toString()}${crossingDeckY122.toString()}${crossingRoadPoint122.toString()}${crossingRibbon122.toString()}${nearCrossingRoad122.toString()}const crossings11=${JSON.stringify(crossings11)};${crossing11.toString()}const baseBuildEnvironment10=${baseBuildEnvironment10.toString()};const buildEnvironment3D=${buildEnvironment3D.toString()};
 onmessage=function(e){const q=e.data;S=q.state;buildEnvironment3D(q.front,q.dir);const data=q.packed?packScenery4(environment3D):environment3D.data.slice(0,environment3D.count);postMessage({data,packed:!!q.packed,cell:envCell,season:envSeason,dir:envDirection,target:envTarget,quality:S.quality,platforms:environment3D.platforms334||[]},[data.buffer])};`}
@@ -2581,7 +2862,7 @@ function loop(t){if(modalKind==='mainmenu'||(!S.job&&garageVisit4&&(modalKind===
 $('menuBtn').onclick=()=>{S.paused=true;save();mainMenu4()};$('depotBtn').onclick=()=>depot();$('unloadBtn').onclick=unload;$('endTrip035').onclick=confirmTripEnd035;$('helpBtn').onclick=help;$('mapBtn').onclick=()=>routeMap();$('miniMapBtn').onclick=()=>routeMap();$('settingsBtn').onclick=settings;$('hornBtn').onclick=horn;
 $('pauseBtn').onclick=()=>{S.paused=!S.paused;startAudio();save();updateUI()};$('autoBtn').onclick=()=>{if(S.mode!=='running')return;startAudio();S.auto=!S.auto;toast(S.auto?'Автоведение включено. Автоматика управляет тягой и тормозом.':'Ручное управление. Положение тяги и тормоза сохранено — автоматика больше не вмешивается.');syncControls();save();updateUI()};
 $('throttle').oninput=e=>action(()=>S.throttle=+e.target.value);$('brake').oninput=e=>action(()=>S.brake=+e.target.value);
-$('powerPlus').onclick=()=>action(()=>S.throttle=clamp(S.throttle+1,0,8));$('powerMinus').onclick=()=>action(()=>S.throttle=clamp(S.throttle-1,0,8));$('brakePlus').onclick=()=>action(()=>S.brake=clamp(S.brake+20,0,100));$('brakeMinus').onclick=()=>action(()=>S.brake=clamp(S.brake-20,0,100));$('coastBtn').onclick=()=>action(()=>S.throttle=0);$('emergencyBtn').onclick=()=>action(()=>{S.throttle=0;S.brake=100;toast('Экстренное торможение')});$('reverseBtn').onclick=()=>action(()=>{if(S.speed>.1){toast('Полностью остановитесь перед сменой реверса');return}const near=stops.reduce((a,b)=>Math.abs(a.km-S.pos)<Math.abs(b.km-S.pos)?a:b);if(S.job&&Math.abs(near.km-S.pos)>.20){toast('Реверс разрешён только в пределах станции — линия защищена от встречного движения');return}S.reverse*=-1;S.throttle=0;S.slip=false;resetTraffic4();toast(S.reverse===1?'Реверс: вперёд · график движения перестроен':'Маневровый реверс · попутный трафик на вашем пути снят')});
+$('powerPlus').onclick=()=>action(()=>S.throttle=clamp(S.throttle+1,0,8));$('powerMinus').onclick=()=>action(()=>S.throttle=clamp(S.throttle-1,0,8));$('brakePlus').onclick=()=>action(()=>S.brake=clamp(S.brake+20,0,100));$('brakeMinus').onclick=()=>action(()=>S.brake=clamp(S.brake-20,0,100));$('coastBtn').onclick=()=>action(()=>S.throttle=0);$('emergencyBtn').onclick=()=>action(()=>{S.throttle=0;S.brake=100;toast('Экстренное торможение')});$('reverseBtn').onclick=()=>action(()=>{if(S.speed>.1){toast('Полностью остановитесь перед сменой реверса');return}const near=stops.reduce((a,b)=>Math.abs(a.km-S.pos)<Math.abs(b.km-S.pos)?a:b);const recovery=freightJob035(S.job)&&freightAutoRecovery043(stops[S.job.to]);if(S.job&&Math.abs(near.km-S.pos)>.20&&!recovery){toast('Реверс разрешён только в пределах станции — линия защищена от встречного движения');return}S.reverse*=-1;S.throttle=0;S.slip=false;if(recovery){toast('Маневровый реверс на закреплённом пути. Следуйте сигналам.');save();return}resetTraffic4();toast(S.reverse===1?'Реверс: вперёд · график движения перестроен':'Маневровый реверс · попутный трафик на вашем пути снят')});
 $('fullscreenBtn').setAttribute('aria-label','Полный экран');
 $('fullscreenBtn').onclick=async()=>{try{const tg=window.Telegram?.WebApp;if(/^(android|android_x|ios)$/i.test(tg?.platform||'')&&typeof tg.requestFullscreen==='function'){if(tg.isFullscreen)tg.exitFullscreen?.();else tg.requestFullscreen();return}if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){toast('Полный экран недоступен в этом браузере')}};
 // Hotkeys remain available after touching a slider. Keep typing in menus native.
@@ -3178,12 +3459,13 @@ function freightReceptionUpdate035(){
   if(q.entered)q.entered=false;
   return;
  }
- if(gap<-.5||playerRoute11.stationId===st.id&&playerRoutePinned036(st)){
+ if(q.entered&&gap>=FREIGHT_SIGNAL_MARGIN035)q.entered=false; // only revoke after the train genuinely backs outside the signal margin
+ if(q.entered||gap<-.5||playerRoute11.stationId===st.id&&playerRoutePinned036(st)){
   if(freightReceptionTrack035(st,q.lane)&&
     (playerRoute11.stationId!==st.id||Math.abs(playerRoute11.lane-q.lane)>.08))setPlayerRoute14(st,q.lane,'Путь приёма закреплён');
   return; // once in the yard, never jump to another road
  }
- q.entered=false; // backing out fully requires a fresh authorized crossing
+ // An authorized crossing remains valid until the approach margin has been cleared.
  if(!q.requested)return;
  const owner=routeInterlockOwner4(st.id,-1);
  const lanes=stationPlayerLanes12(st).filter(lane=>(!playerTouchesPoints036(st)||lane===freightReceptionMain035(st))&&freightTrackClear035(st,lane)&&!approachingBotOnLane12(st,lane));
@@ -3216,7 +3498,10 @@ function freightReceptionHUD035(){
  btn.disabled=true;
  if(freightReceptionReady035()){btn.textContent='Сдать груз';btn.disabled=false}
  else if(q.legacy&&distance()<=STOP_ZONE){btn.textContent='ДСП подтверждает путь старого рейса'}
- else if(gap<-.5){btn.textContent=q.entered?'Остановитесь на пути приёма':'Приём не разрешён · вернитесь за входной'}
+ else if(gap<-.5){
+  const passed=(S.pos-st.km)*S.job.dir>STOP_ZONE;
+  btn.textContent=passed?(freightAutoRecovery043(st)?'Остановитесь · авто вернёт состав на путь приёма':'Проскочили станцию · автоматический реверс заблокирован'):(q.entered?'Остановитесь на пути приёма':'Приём не разрешён · вернитесь за входной');
+ }
  else if(!q.requested){btn.textContent='Запросить путь приёма';btn.disabled=false}
  else if(q.lane===null)btn.textContent='Ожидайте свободный путь';
  else btn.textContent='Путь '+routeTrackNumber11(st,q.lane)+' · по сигналу';
