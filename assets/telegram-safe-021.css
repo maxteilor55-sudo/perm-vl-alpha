@@ -1,0 +1,62 @@
+/* Keep the scene edge-to-edge; only interactive and informational UI moves. */
+html.telegram-miniapp {
+  --perm-ui-top: max(env(safe-area-inset-top, 0px), var(--perm-tg-top, 0px));
+  --perm-ui-left: max(env(safe-area-inset-left, 0px), var(--perm-tg-left, 0px));
+  --perm-ui-right: max(env(safe-area-inset-right, 0px), var(--perm-tg-right, 0px));
+  --perm-ui-bottom: max(env(safe-area-inset-bottom, 0px), var(--perm-tg-bottom, 0px));
+  --perm-toolbar: 56px;
+  --perm-status: 38px;
+}
+html.telegram-miniapp body > header {
+  top: var(--perm-ui-top);
+  left: var(--perm-ui-left);
+  right: var(--perm-ui-right);
+  min-height: var(--perm-toolbar);
+  gap: 6px;
+  padding: 6px 10px;
+}
+html.telegram-miniapp header .brand { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.telegram-miniapp header .eyebrow { overflow: hidden; text-overflow: ellipsis; }
+html.telegram-miniapp header .topbuttons { flex: 0 0 auto; gap: 4px; }
+html.telegram-miniapp header .topbuttons button { min-width: 34px; min-height: 44px; padding: 6px 7px; }
+html.telegram-miniapp .stats {
+  top: calc(var(--perm-ui-top) + var(--perm-toolbar) + 1px) !important;
+  left: calc(var(--perm-ui-left) + 10px);
+  right: calc(var(--perm-ui-right) + 10px);
+}
+html.telegram-miniapp .scene-label,
+html.telegram-miniapp .signal-hud {
+  top: calc(var(--perm-ui-top) + var(--perm-toolbar) + var(--perm-status) + 8px) !important;
+}
+html.telegram-miniapp .scene-label { left: calc(var(--perm-ui-left) + 12px) !important; }
+html.telegram-miniapp .signal-hud,
+html.telegram-miniapp .route-order12,
+html.telegram-miniapp .route-telemetry4,
+html.telegram-miniapp .build-badge-ea { right: calc(var(--perm-ui-right) + 10px) !important; }
+html.telegram-miniapp .route-order12 { top: calc(var(--perm-ui-top) + var(--perm-toolbar) + var(--perm-status) + 60px) !important; }
+html.telegram-miniapp .route-telemetry4 { top: calc(var(--perm-ui-top) + var(--perm-toolbar) + var(--perm-status) + 96px) !important; }
+html.telegram-miniapp .build-badge-ea { top: calc(var(--perm-ui-top) + var(--perm-toolbar) + var(--perm-status) + 126px) !important; }
+html.telegram-miniapp #overlay:not(.perm-home) {
+  padding: calc(var(--perm-ui-top) + 8px) calc(var(--perm-ui-right) + 12px) calc(var(--perm-ui-bottom) + 8px) calc(var(--perm-ui-left) + 12px);
+}
+html.telegram-miniapp #overlay:not(.perm-home) .modal {
+  max-height: 100%;
+}
+html.telegram-miniapp .perm-cover {
+  padding-top: calc(var(--perm-ui-top) + 12px);
+  padding-left: max(16px, var(--perm-ui-left));
+  padding-right: max(16px, var(--perm-ui-right));
+  padding-bottom: max(13px, var(--perm-ui-bottom));
+}
+@media (max-width: 720px) {
+  html.telegram-miniapp .toast { top: calc(var(--perm-ui-top) + var(--perm-toolbar) + var(--perm-status) + 84px) !important; }
+}
+@media (max-width: 360px) {
+  html.telegram-miniapp header .brand .eyebrow { display: none; }
+  html.telegram-miniapp header .topbuttons button { padding-inline: 5px; }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  html.telegram-miniapp { --perm-status: 0px; }
+  html.telegram-miniapp .stats { display: none; }
+  html.telegram-miniapp .perm-cover { min-height: 100%; }
+}
