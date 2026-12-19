@@ -27,3 +27,15 @@ Source: https://commons.wikimedia.org/wiki/File:Birds_forest.ogg
 Rights: released into the public domain by the copyright holder. Where that is
 not legally possible, the uploader grants unrestricted use as described at source.
 Changes: excerpt, EQ, gain, fades, mono MP3 encoding.
+vl11-226-horn.mp3 — Steel Monsters, звуковая дорожка видео
+«Heavy and Fast Freight Trains - Russian Railways VL11, VL10 Electric locomotives».
+2 апреля 2017 года; станция Костерёво, Горьковская железная дорога.
+Оригинал: https://www.youtube.com/watch?v=F2QHzdh0Yjs
+Копия и проверка права на распространение: https://commons.wikimedia.org/wiki/File:VL11-226_and_VL10-1535_freight_trains.webm
+Лицензия: CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+Первый проход: электровоз ВЛ11-226. Для игры взят один из сигналов
+тифона при приближении (00:39.73–00:41.62); не свисток у платформы.
+Изменения: обрезка, сведение в моно, ФВЧ для уменьшения низкого фонового
+шума, усиление, короткие затухания, кодирование MP3. Тембр и высота
+сигнала не синтезировались и не менялись.
+Для ВЛ10 используется как запись родственной серии, а не как ВЛ10-1535.

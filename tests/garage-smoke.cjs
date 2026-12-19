@@ -11,7 +11,7 @@ const {chromium}=require('playwright');
  await p.locator('#menuNew').click();await p.locator('#beginNewGame4').click();await p.locator('#acceptBtn').click();
  await p.waitForFunction(()=>S.mode==='running',undefined,{timeout:35000});
  const delivered=await p.evaluate(()=>{
-  S.pos=stops[S.job.to].km;S.speed=0;S.condition=94;
+  const destination=stops[S.job.to],lane=freightReceptionMain035(destination);traffic4.bots=[];setPlayerRoute14(destination,lane,'smoke');Object.assign(freightReceptionState035(S.job),{requested:true,lane,entered:true});S.pos=stops[S.job.to].km;S.speed=0;S.condition=94;
   return {station:stops[S.job.to].name,expectedMoney:S.money+settlement().earned,completed:S.completed+1};
  });
  await p.locator('#unloadBtn').click();
