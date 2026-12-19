@@ -38,3 +38,11 @@ The mobile tests use separate browser sessions, not the live Telegram save. The 
 - Continuous electric and diesel traction sounds, plus separate brake-shoe squeal at low speeds under strong braking.
 - More two-way dispatch dialogue and station announcements. Nearby AI trains sound the horn and report at actual station approach/departure events.
 - Distinct, map-informed station yard shapes. Decorative service spurs are not dispatchable.
+
+## Beta 1.2
+
+- Rebuilt all six locomotive models and eleven wagon/load families. Scheduled AI commuter services use an original ED4M-inspired model. Distant train models are simplified; physics and coupling envelopes are unchanged.
+- Four simulated commuter patterns have stopping/holding rules, event-driven platform calls, and numbered services; this is not the official railway timetable. Station dispatch has a fixed fictional cast.
+- Watertight near/far terrain seams and grounded buildings around the station yards.
+- Two recorded, filtered approach beds for VL10 and VL11 complement their synthesized traction sounds.
+- The displayed version in the main menu and depot comes from the same source.

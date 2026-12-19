@@ -1,0 +1,8 @@
+ВЛ11 and ВЛ10 pass-by sound beds, both derived from «Heavy and Fast Freight Trains - Russian Railways VL11, VL10 Electric locomotives» by Steel Monsters, 2 April 2017, Kosteryovo railway station.
+Original: https://www.youtube.com/watch?v=F2QHzdh0Yjs
+Attribution and Creative Commons Attribution 3.0 authorization: https://commons.wikimedia.org/wiki/File:VL11-226_and_VL10-1535_freight_trains.webm
+License: https://creativecommons.org/licenses/by/3.0/
+vl11-pass-bed.mp3: 01:04.55–01:07.10, before the head of ВЛ11-226 goes past the camera and outside horn cues.
+vl10-pass-bed.mp3: 02:58.50–03:00.57, before ВЛ10-1535 reaches the camera, after the last horn/warning-tone cluster.
+Changes: mono, 24 kHz, suppression of low rumble and the ~118 Hz peak, limiting high end to 2.05 kHz, gentle level compensation, loop crossfade and MP3 encoding. In-game gain/pitch respond to traction and speed.
+These are real filtered pass-by beds, not isolated field captures of traction motors or a locomotive starting. Source can include residual running noise. The game layers them with its reduced original synthesized electric traction, and its separate wheel, brake, horn and voice channels are unchanged.
