@@ -4807,7 +4807,7 @@ function setup3DControls(){
  $('coachChange333').onclick=()=>{if(!coachCameraActive074()||localPax044(S.job))return;coachInspect333=(coachInspect333+1)%S.job.count;lastRenderSignature='';draw()};
  $('cameraBtn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')e.stopPropagation()});
  c.addEventListener('wheel',e=>{e.preventDefault();camera3D.zoom=clamp(camera3D.zoom*Math.exp(e.deltaY*.001),exteriorCameraMin325(),1.8)},{passive:false});
- c.addEventListener('webglcontextlost',e=>{e.preventDefault();clearTouch();contextBroken=true;resetSceneryStream4(false);driverCabGL148=null;driverCabVBO148=driverCabLiveVBO148=null;worldEdgesContext164=worldEdges164=null;opaqueScenery201=null;save();lastRenderSignature='';updateFallbackScene4();if(!menuPreview4)toast('3D перегружен — включён облегчённый режим камеры')});c.addEventListener('webglcontextrestored',()=>{GL=null;contextBroken=false;lastRenderSignature='';init3D();if(!menuPreview4)toast('Графика восстановлена. Нажмите «Продолжить».')});
+ c.addEventListener('webglcontextlost',e=>{e.preventDefault();clearTouch();contextBroken=true;cabAssistant333.scene=null;stopCabAssistant333();resetSceneryStream4(false);driverCabGL148=null;driverCabVBO148=driverCabLiveVBO148=null;worldEdgesContext164=worldEdges164=null;opaqueScenery201=null;save();lastRenderSignature='';updateFallbackScene4();if(!menuPreview4)toast('3D перегружен — включён облегчённый режим камеры')});c.addEventListener('webglcontextrestored',()=>{GL=null;contextBroken=false;lastRenderSignature='';init3D();if(!menuPreview4)toast('Графика восстановлена. Нажмите «Продолжить».')});
 }
 setup3DControls();
 
@@ -12609,8 +12609,24 @@ function refreshCommuterSlots040(){
  for(const [key,r] of Object.entries(locked)){
   const b=traffic4.bots.find(o=>o.id===r.id&&!o.done),range=b&&botRange4(b);
   if(!b||(r.side>0?range[0]-r.tc:r.tc-range[1])>75){delete locked[key];continue;}
-  // Existing physical locks and player occupancy win; never overwrite another owner.
-  if(!traffic4.interlocks[key])traffic4.interlocks[key]={owner:b.id,stationId:r.stationId,side:r.side,tc:r.tc};
+  const lock=traffic4.interlocks[key];
+  // A slow, trailing approach-only candidate cannot take authority from
+  // a departure that already holds this slot. A physical point occupancy,
+  // another direction or a genuinely obstructed sweep always retains priority.
+  let retireTrailing=false;
+  if(lock&&lock.owner!==b.id&&lock.owner!=='player'&&b.routeState==='departing'&&
+     b.dir===r.side&&b.departStation===r.stationId&&b.wait<=0&&
+     lock.stationId===r.stationId&&lock.side===r.side&&Math.abs(lock.tc-r.tc)<.05){
+   const trailing=traffic4.bots.find(o=>o.id===lock.owner&&!o.done);
+   const d=b.dir,approach=(r.tc-b.z)*d;
+   if(trailing&&trailing.dir===d&&trailing.speed<=5.20&&trailing.departStation===r.stationId&&
+      (r.tc-trailing.z)*d>=150&&(b.z-trailing.z)*d>45&&approach>=62&&approach<=96&&
+      !overlaps4(botRange4(trailing),[r.tc-66,r.tc+66])&&
+      botConsistOnPhysicalRail1212(b)&&commuterPathClear040(b,b.z+3*d,r.tc+130*d)){
+    retireTrailing=true;
+   }
+  }
+  if(!lock||retireTrailing)traffic4.interlocks[key]={owner:b.id,stationId:r.stationId,side:r.side,tc:r.tc};
  }
 }
 // A displaced or previously released train can retain a dwell token after its

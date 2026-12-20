@@ -56,7 +56,16 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
    }finally{cabBroadcast.player=original;cabBroadcast.volume=vol;cabBroadcast.muted=mute;}
   });
   assert.ok(data.duration.every(v=>v>2&&v<12));assert.ok(data.spoke&&data.untouched&&data.ended&&data.dispatchPriority);
-  assert.ok(data.cooldown>95);assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({snapshots,data}));
+  assert.ok(data.cooldown>95);
+  const forcedRestore=await p.evaluate(()=>{
+   const x=GL.getExtension('WEBGL_lose_context');if(!x)return false;
+   window.beforePortraitNight=cabAssistant333.scene;
+   $('world').addEventListener('webglcontextlost',()=>setTimeout(()=>x.restoreContext(),180),{once:true});
+   x.loseContext();return true;
+  });
+  if(forcedRestore)await p.waitForFunction(()=>!contextBroken&&
+     cabAssistant333.scene?.ready&&cabAssistant333.scene!==window.beforePortraitNight,undefined,{timeout:35000});
+  assert.deepEqual(errors,[]);
+  console.log(JSON.stringify({snapshots,data,forcedRestore}));
  }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exit(1)});
