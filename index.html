@@ -471,7 +471,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-3.0.28';
+const PERM_VL_ALPHA_BUILD='beta-3.0.29';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -898,22 +898,14 @@ function localAutovod044(){
  freightAutoBrake043(signed<=.065&&!alignment?Math.max(.030,signed-.018):Math.max(0,signed-.018),limit,j.dir,true);
 }
 function localSignalFence044(){
- if(!S.auto)return null;
- const direction=playerWorldDir4(),physicalLead=playerFront4()-(direction<0?length4(S.job.count,S.loco):0);
- if(localPax044(S.job)){
-  const sig=nextSignal4(physicalLead,direction);
-  return sig.aspect==='red'&&sig.distance<=24?{direction,z:sig.z,physicalLead}:null;
- }
- // Express and freight autopilots must not slide beyond a physically red
- // station exit while the pneumatic brake is still filling. ED4M retains its
- // own signal protection above; manual controls and collision guards are unchanged.
- if(!S.job||direction!==1)return null;
- const st=stops[playerRoute11.stationId];
- if(!st||st.op)return null;
- const z=stationExitSignalZ4(st,direction),gap=z-physicalLead;
+ if(!S.auto||!S.job)return null;
+ const direction=playerWorldDir4(),physicalLead=direction>0?playerFront4():playerRange4()[0],
+  mast=mastAhead156(physicalLead,direction,'player'),gap=(mast.z-physicalLead)*direction;
+ // Use the physical leading end in either direction. A late stop indication
+ // must not be crossed while the air brake is filling. Manual stays manual.
  if(gap<-.02||gap>24)return null;
- const exit=stationSignalDescriptor031(st,direction,'exit');
- return stationSignalAspect031(exit,true)==='red'?{direction,z,physicalLead}:null;
+ const actual=signalReading156(mast,true);
+ return actual.aspect==='red'?{direction,z:mast.z,physicalLead}:null;
 }
 function applyLocalSignalFence044(fence,previous){
  if(!fence)return;
@@ -4674,7 +4666,7 @@ function playerWorldDir4(){return S.reverse>=0?1:-1}
 function playerRange4(){return interval4(playerFront4(),1,S.job?length4(S.job.count,S.loco):32)}
 function routeInterlockOwner4(stationId,side){return traffic4.interlocks?.[throatKey4(stationId,side)]?.owner||null}
 let interlockStations205;
-// Perm II's passenger turnover must leave a gap for a player who is
+// Station traffic must leave a gap for a player who is
 // waiting with the brake set. This meter gates only new competing claims;
 // an incumbent, a physically occupied throat and the signal checks remain.
 function playerExitIntent328(){
@@ -4701,18 +4693,35 @@ function playerExitFairMerge328(q,b){
  return first;
 }
 function preparePlayerExitFair328(){
- const t=traffic4,st=stops[0],job=S.job,f=job?playerFront4():0,now=S.visualTime||0;
- if(!job||job.to===0||S.mode!=='running'||playerWorldDir4()!==1||Math.abs(f)>stationYardLength4(0)+18||
+ const t=traffic4,job=S.job,now=S.visualTime||0;
+ if(!job||S.mode!=='running'||playerWorldDir4()!==1||
     (typeof stationWalkActive325==='function'&&stationWalkActive325())){
   t.playerExitFair328=null;return;
  }
- const sig=stationSignalDescriptor031(st,1,'exit'),tc=throatCenter4(st,1),lane=playerRouteLane11(sig.z);
- let q=t.playerExitFair328;
- if(f< -70||f>tc-61.95||!freightReceptionSignal035(sig)){
+ const f=playerFront4();
+ let q=t.playerExitFair328,st=q?.job===job?stops[q.stationId]:null;
+ if(st&&(f<q.startBound||f>q.tc-61.95)){q=t.playerExitFair328=null;st=null;}
+ // Only acquire at a genuine exit during a stop. A nearby halt, entry
+ // signal, ordinary block, or an already-moving arrival is not a request.
+ if(!st){
+  if(S.speed>.25)return;
+  const mast=mastAhead156(f,1,'player');
+  if(mast.kind!=='exit'||!(st=stops[mast.stationId])||st.op)return;
+ }
+ const center=st.km*WORLD_PER_KM*job.dir,
+  startBound=center-(job.from===st.id?70:2);
+ if(job.to===st.id||f<startBound||f>throatCenter4(st,1)-61.95){
   t.playerExitFair328=null;return;
  }
- if(!q||q.job!==job||Math.abs(q.lane-lane)>.08){
-  q=t.playerExitFair328={job,stationId:st.id,lane,end:sectionEnd156(sig),phase:'watch',redSince:null,poll:0,coolUntil:0,allowed:new Set()};
+ const sig=stationSignalDescriptor031(st,1,'exit'),tc=throatCenter4(st,1),lane=playerRouteLane11(sig.z);
+ if(!freightReceptionSignal035(sig)){t.playerExitFair328=null;return;}
+ if(!q||q.job!==job||q.stationId!==st.id||Math.abs(q.lane-lane)>.08||q.road!==playerRoute11.lane||
+    q.routeStation!==playerRoute11.stationId){
+  // If the route changes while already moving, let standard interlocking
+  // take over rather than transferring a departure token to another road.
+  if(q?.job===job&&S.speed>.25){t.playerExitFair328=null;return;}
+  q=t.playerExitFair328={job,stationId:st.id,center,startBound,tc,lane,road:playerRoute11.lane,routeStation:playerRoute11.stationId,
+   end:sectionEnd156(sig),phase:'watch',redSince:null,poll:0,coolUntil:0,allowed:new Set()};
  }
  const intent=playerExitIntent328();
  if(q.phase==='window'){
@@ -4731,7 +4740,7 @@ function preparePlayerExitFair328(){
  if(now<q.poll&&!justActed)return;
  q.poll=now+.26;
  const reading=nextSignal4(f,1);
- if(reading.kind!=='exit'||reading.stationId!==0){q.redSince=null;return;}
+ if(reading.kind!=='exit'||reading.stationId!==st.id){q.redSince=null;return;}
  if(reading.aspect==='red'){
   q.sawRed=true;q.greenAwarded=false;q.activeGreenAwarded=false;
   if(now<q.coolUntil)return;
@@ -4746,7 +4755,7 @@ function preparePlayerExitFair328(){
   q.greenAwarded=true;
   if(intent)q.activeGreenAwarded=true;
  }
- const key=throatKey4(0,1),owner=routeInterlockOwner4(0,1),incumbent=t.commuterThroats040?.[key];
+ const key=throatKey4(st.id,1),owner=routeInterlockOwner4(st.id,1),incumbent=t.commuterThroats040?.[key];
  if(owner!=null&&owner!=='player')q.allowed.add(owner);
  if(incumbent)q.allowed.add(incumbent.id);
  // A train already on the path ahead must be allowed to drain the section,
@@ -4765,13 +4774,13 @@ function preparePlayerExitFair328(){
 function grantPlayerExitFair328(){
  const t=traffic4,q=t.playerExitFair328;
  if(!q||q.job!==S.job||(q.phase!=='drain'&&q.phase!=='window'))return;
- const st=stops[0],f=playerFront4(),sig=stationSignalDescriptor031(st,1,'exit'),tc=throatCenter4(st,1),key=throatKey4(0,1);
- const owner=routeInterlockOwner4(0,1);
+ const st=stops[q.stationId],f=playerFront4(),sig=stationSignalDescriptor031(st,1,'exit'),tc=q.tc,key=throatKey4(st.id,1);
+ const owner=routeInterlockOwner4(st.id,1);
  if(owner!=null&&owner!=='player'||t.commuterThroats040?.[key]||
     t.bots.some(b=>!b.done&&overlaps4(botRange4(b),[tc-62,tc+62])))return;
  const end=q.end;
  if(leadingObstruction204(f,1,Math.max(0,end-f))||signalPathOccupied031(sig.z,end,'player',true,null))return;
- t.interlocks[key]={owner:'player',tc,stationId:0,side:1};
+ t.interlocks[key]={owner:'player',tc,stationId:st.id,side:1};
  if(q.phase==='drain'){
   q.phase='window';q.allowed.clear();
   q.extended=playerExitIntent328();q.greenAwarded=true;if(q.extended)q.activeGreenAwarded=true;
@@ -4968,7 +4977,7 @@ function botInterlockLimit4(bot,desired){
  const t=nearestThroatForBot4(bot);if(!t)return desired;
  const owner=routeInterlockOwner4(t.st.id,t.side);
  const fair=traffic4.playerExitFair328;
- if(fair&&t.st.id===0&&t.side===1&&(fair.phase==='drain'||fair.phase==='window')){
+ if(fair&&t.st.id===fair.stationId&&t.side===1&&(fair.phase==='drain'||fair.phase==='window')){
   const merge=playerExitFairMerge328(fair,bot);
   if(playerExitFairGate328(t.st,t.side,bot)){
    const margin=9,gap=Math.min((merge-bot.z)*bot.dir,(t.tc-bot.dir*78-bot.z)*bot.dir)-margin;
@@ -5213,7 +5222,11 @@ function updateTraffic(dt){if(!S.job)return;const key=`${S.job.from}:${S.job.to}
   if(b.passingBerth318?.station===b.to&&remaining>=0)desired=Math.min(desired,Math.sqrt(Math.max(0,remaining-4)*.85));
   desired=botInterlockLimit4(b,desired);if(b.servicePlan040||b.yardStock045)desired=commuterObstacleLimit040(b,desired);
   desired=aiFullTrainLimit205(b,desired);
+  const passingEntry=assignedArrivalSignal329(b);
+  if(passingEntry)desired=Math.min(desired,passingEntry.aspect==='red'?
+    Math.sqrt(Math.max(0,passingEntry.gap-4)*.78):11.1);
   b.speed+=clamp(desired-b.speed,-.78*dt,.62*dt);b.speed=reciprocalClearanceStep301(b,aiFullTrainStep205(b,Math.max(0,b.speed),dt),dt);
+  if(passingEntry?.aspect==='red')b.speed=Math.min(b.speed,Math.max(0,passingEntry.gap-4)/Math.max(dt,1e-8));
   const passingExit=passingExitDistance318(b);if(Number.isFinite(passingExit))b.speed=Math.min(b.speed,Math.max(0,passingExit-4)/Math.max(dt,1e-8));
   if(b.permDepot328)b.speed=Math.min(b.speed,Math.max(0,remaining-4)/Math.max(dt,1e-8));
   b.z+=b.speed*dt*b.dir;if(b.servicePlan040)commuterMovement040(b);
@@ -5452,7 +5465,7 @@ function renderTraffic3D(front,dir){if(!GL)return;const oldJob=S.job,oldLoco=S.l
    for(const kind of ['entry','exit']){
     const sig=stationSignalDescriptor031(st,facing,kind,route);
     const forPlayer=route==='player'&&(sig.z-front)*facing>=-.15;
-    planRailSignal037(signals,sig.z,stationSignalAspect031(sig,forPlayer),sig.lateral,facing);
+    planRailSignal037(signals,sig.z,renderedArrivalAspect329(st,facing,sig,forPlayer)??stationSignalAspect031(sig,forPlayer),sig.lateral,facing);
     // Keep the main exit present when the player was admitted to a distinct siding.
     if(kind==='exit'&&route==='player'){
      const main=stationSignalDescriptor031(st,facing,kind,'main');
@@ -9708,41 +9721,53 @@ function passingFront318(st,b,center,stopping){
  // compact yard can berth it a little beyond the traditional center point.
  return center+d*Math.max(0,length-stationYardLength4(st.id)+156);
 }
-function incomingRoadFits318(st,b,lane,oldLane,center,geo,stopping){
- const d=b.dir,half=stationYardLength4(st.id),rail=(l,z)=>stationBlendOffset4(z,center,l,st.id,geo);
- const length=length4(b.count,b.loco),berthFront=passingFront318(st,b,center,stopping),finalRange=interval4(berthFront,d,length);
- if(finalRange[0]<center-half+147||finalRange[1]>center+half-147)return false;
- const old=botRange4(b),physicalN=Math.max(1,Math.ceil((old[1]-old[0]+10)/4));
+const incomingBerthCache329=new Map();
+function incomingBerth329(st,b,lane,center,geo,stopping){
+ const d=b.dir,length=length4(b.count,b.loco),half=stationYardLength4(st.id),
+  bounds=front=>{const r=interval4(front,d,length);return r[0]>=center-half+147&&r[1]<=center+half-147;},
+  defaultFront=passingFront318(st,b,center,stopping);
+ if(!stopping||!passengerJob033(b))return bounds(defaultFront)?defaultFront:null;
+ const key=[st.id,geo,d,lane,b.loco,b.count,isCommuterEmu040(b),!!b.express318].join(':');
+ if(incomingBerthCache329.has(key))return incomingBerthCache329.get(key);
+ const count=isCommuterEmu040(b)?emuConsist040(b).length:b.count,
+  saved=b.express318?expressBerths318(st,b).find(r=>r.lane===lane)?.front:null,
+  lowest=length-half+147,highest=(stationExitSignalZ4(st,d)-center)*d-14,options=[];
+ if(Number.isFinite(saved))options.push(saved);
+ options.push(defaultFront);
+ for(let q=Math.max(-120,Math.ceil(lowest));q<=Math.min(190,highest);q+=3)options.push(center+d*q);
+ let result=null;
+ for(const front of options){
+  if(![0,6.5].every(n=>bounds(front-d*n))||(stationExitSignalZ4(st,d)-front)*d<14)continue;
+  // Arrival is consumed within 6.5 m of the marker, with braking targeting
+  // 4 m. Require all wagons on a consistent side at every sampled stop.
+  if(![-1,1].some(side=>[3.5,4.5,5.5,6.5].every(n=>{
+   const doors=physicalDoorMatches318(st,front-d*n,false,lane,b);
+   return new Set(doors.filter(q=>q.physicalSide===side).map(q=>q.slot)).size===count;
+  })))continue;
+  result=front;break;
+ }
+ if(incomingBerthCache329.size>280)incomingBerthCache329.clear();
+ incomingBerthCache329.set(key,result);return result;
+}
+function incomingLaneProbe329(st,b,lane,stopping){
+ return stopping?{...b,arriveLane:lane}:{...b,throughStation318:st.id,throughLane318:lane};
+}
+function incomingSweepBlocked329(b,probe,front){
+ const old=botRange4(b),finalRange=interval4(front,b.dir,length4(b.count,b.loco)),
+  sweep=[Math.min(old[0],finalRange[0])-6,Math.max(old[1],finalRange[1])+6];
+ if(sweptStationRoadConflict301(probe,sweep,expandedInterval14(playerRange4(),8),playerRouteLane11))return true;
+ return traffic4.bots.some(o=>o!==b&&!o.done&&sweptStationRoadConflict301(probe,sweep,
+    expandedInterval14(botRange4(o),6+Math.min(24,o.speed||0)),z=>laneAt4(o,z)));
+}
+function incomingRoadFits318(st,b,lane,oldLane,center,geo,stopping,front=incomingBerth329(st,b,lane,center,geo,stopping)){
+ if(front==null)return false;
+ const probe=incomingLaneProbe329(st,b,lane,stopping),old=botRange4(b),
+  physicalN=Math.max(1,Math.ceil((old[1]-old[0]+10)/4));
  for(let k=0;k<=physicalN;k++){
   const z=lerp(old[0]-5,old[1]+5,k/physicalN);
-  if(Math.abs(rail(lane,z)-rail(oldLane,z))>.025)return false;
+  if(Math.abs(laneAt4(probe,z)-laneAt4(b,z))>.025)return false;
  }
- const sweep=[Math.min(old[0],finalRange[0])-6,Math.max(old[1],finalRange[1])+6];
- const path=z=>rail(lane,z);
- function conflicts(range,otherPath){
-  const lo=Math.max(range[0],sweep[0]),hi=Math.min(range[1],sweep[1]);
-  if(hi<lo)return false;
-  const n=Math.max(1,Math.ceil((hi-lo)/2));
-  for(let i=0;i<=n;i++){const z=lerp(lo,hi,i/n);if(Math.abs(path(z)-otherPath(z))<4.27)return true;}
-  return false;
- }
- if(conflicts(expandedInterval14(playerRange4(),8),playerRouteLane11))return false;
- for(const other of traffic4.bots){
-  if(other===b||other.done)continue;
-  if(conflicts(expandedInterval14(botRange4(other),6+Math.min(24,other.speed||0)),z=>laneAt4(other,z)))return false;
- }
- if(stopping&&passengerJob033(b)){
-  const slabs=paxSlabs061(st,geo),edge=d>0?finalRange[1]:finalRange[0];
-  const coachCount=b.emu==='ed4m'?emuConsist040(b).length:b.count;
-  // Need a continuous passenger edge for the entire coach line, not just
-  // a platform in the middle. Do not waive this for commuter reroutes.
-  for(let i=0;i<coachCount;i++){
-   const z=edge-d*(length*(i+.58)/(coachCount+.35));
-   if(!slabs.some(p=>Math.abs(z-p.z)<p.length*.49&&
-       Math.abs(Math.abs(trackX(z)+path(z)-paxDeckX150(p,z))-p.width*.5-2.16)<.53))return false;
-  }
- }
- return true;
+ return !incomingSweepBlocked329(b,probe,front);
 }
 function passingOccupiedYard318(){
  const assigned=stops[playerRoute11.stationId];
@@ -9765,29 +9790,61 @@ function passingOccupiedYard318(){
 }
 function offerIncomingPassing204(){
  if(!S.job||S.mode!=='running')return;
- const yard=passingOccupiedYard318();if(!yard)return;
- const {st,lane:reserved}=yard,geo=S.job.dir,center=st.km*WORLD_PER_KM*geo,half=stationYardLength4(st.id);
+ const geo=S.job.dir,front=playerFront4(),yard=Math.abs(S.speed)<=.22?passingOccupiedYard318():null,
+  parked=traffic4.bots.filter(o=>!o.done&&Math.abs(o.speed||0)<=.22);
+ if(!yard&&!parked.length)return;
  for(const b of traffic4.bots){
-  if(b.done||b.wait>0||b.departStation===st.id||b.departureArmed040||b.throughStation318===st.id)continue;
-  const stopping=b.arriveStation===st.id&&b.to===st.id,target=stops[b.to];
-  if(!stopping&&(!target||(target.km-st.km)*geo*b.dir<=0))continue;
-  const oldLane=stopping?b.arriveLane:(st.id===0?(b.dir>0?PERM2_PLAYER_MAIN4:PERM2_OPPOSITE_MAIN4):baseLaneForDir4(b.dir));
-  if(!Number.isFinite(oldLane)||stopping&&b.express318)continue;
-  // Unassigned through traffic is checked even when it starts on the main:
-  // a long player consist may still foul its shared entry lead.
-  if(stopping&&Math.abs(oldLane-reserved)>=3.35)continue;
-  if(!stopping&&Math.abs(oldLane-reserved)>=3.35&&!sweptStationRoadConflict301(b,
-      [center-half,center+half],expandedInterval14(playerRange4(),8),playerRouteLane11))continue;
-  const ahead=(center-b.z)*b.dir,key=throatKey4(st.id,-b.dir);
-  if(ahead<half-125||ahead>half+900||traffic4.commuterThroats040?.[key])continue;
-  const owner=routeInterlockOwner4(st.id,-b.dir);
-  if(owner!=null&&owner!==b.id&&owner!=='player')continue;
-  const main=b.dir>0?(st.id===0?PERM2_PLAYER_MAIN4:PLAYER_LANE4):(st.id===0?PERM2_OPPOSITE_MAIN4:OPPOSITE_LANE4);
-  for(const lane of stationThroughRoads318(st,b.dir)){
-   if(Math.abs(lane-reserved)<3.35||passingRoadOccupied203(st,lane,b)||
-      !incomingRoadFits318(st,b,lane,oldLane,center,geo,stopping))continue;
+  if(b.done||b.wait>0||b.departureArmed040)continue;
+  const target=stops[b.to],playerYard=yard&&target&&(target.km-yard.st.km)*geo*b.dir>=0&&
+   Math.abs(b.z-yard.st.km*WORLD_PER_KM*geo)<stationYardLength4(yard.st.id)+900;
+  const st=playerYard?yard.st:target,reserved=playerYard?yard.lane:null;
+  if(!st||st.op||b.departStation===st.id||b.throughStation318===st.id||
+     b.passingRoute204===st.id&&b.passingBerth318?.station===st.id)continue;
+  const stopping=b.arriveStation===st.id&&b.to===st.id;
+  if(!stopping&&!playerYard)continue;
+  const center=st.km*WORLD_PER_KM*geo,half=stationYardLength4(st.id);
+  if(!playerYard&&Math.abs(front-center)>AI_VIEW4+700)continue;
+  const main=b.dir>0?(st.id===0?PERM2_PLAYER_MAIN4:PLAYER_LANE4):(st.id===0?PERM2_OPPOSITE_MAIN4:OPPOSITE_LANE4),
+    oldLane=stopping?b.arriveLane:main,ahead=(center-b.z)*b.dir,key=throatKey4(st.id,-b.dir),
+    owner=routeInterlockOwner4(st.id,-b.dir),entry=stationSignalDescriptor031(st,b.dir,'entry').z;
+  if(!Number.isFinite(oldLane)||(entry-b.z)*b.dir<.35||ahead>half+900||
+     traffic4.commuterThroats040?.[key]||owner!=null&&owner!==b.id)continue;
+  // An own token on an unoccupied entry is only the approach reservation:
+  // do not touch it unless the current chosen route is physically blocked.
+  // Never move the token, change a signal or touch another owner's points.
+  if(owner===b.id){
+   const tc=throatCenter4(st,-b.dir),points=[tc-62,tc+62];
+   if((tc-b.z)*b.dir>=220||overlaps4(playerRange4(),points)||
+      traffic4.bots.some(o=>!o.done&&overlaps4(botRange4(o),points)))continue;
+  }
+  const preferred=b.passingBerth318?.station===st.id?b.passingBerth318.front:passingFront318(st,b,center,stopping),
+    physical=incomingSweepBlocked329(b,b,preferred);
+  if(playerYard){
+   if(!physical&&(owner===b.id||Math.abs(oldLane-reserved)>=3.35&&
+     (!stopping||!passingRoadOccupied203(st,oldLane,b))))continue;
+  }else{
+   // Without a parked player, only a physical, stopped AI in this arrival
+   // yard triggers a change. Do not book every station of the route ahead.
+   const own=botRange4(b),finish=interval4(preferred,b.dir,length4(b.count,b.loco)),
+    sweep=[Math.min(own[0],finish[0])-6,Math.max(own[1],finish[1])+6],core=[center-half+55,center+half-55];
+   if(!physical||!parked.some(o=>o!==b&&overlaps4(botRange4(o),core)&&
+      sweptStationRoadConflict301(b,sweep,expandedInterval14(botRange4(o),6),z=>laneAt4(o,z))))continue;
+  }
+  const roads=stationThroughRoads318(st,b.dir);
+  if(!roads.length)continue;
+  // Rotate the starting point by service and station so the same free
+  // siding is not always first. Every candidate still passes the same
+  // berth, swept path, occupancy and physical turnout checks.
+  const start=Math.abs(((b.id||0)*17+st.id*13+(b.dir<0?3:0))%roads.length);
+  for(let i=0;i<roads.length;i++){
+   const lane=roads[(start+i)%roads.length];
+   if(Math.abs(lane-oldLane)<.2||reserved!=null&&Math.abs(lane-reserved)<3.35||
+      b.express318&&st.id===b.serviceDestination&&Math.abs(lane-main)<3.35||
+      passingRoadOccupied203(st,lane,b))continue;
+   const front=incomingBerth329(st,b,lane,center,geo,stopping);
+   if(front==null||!incomingRoadFits318(st,b,lane,oldLane,center,geo,stopping,front))continue;
    if(stopping){
-    b.passingBerth318={station:st.id,front:passingFront318(st,b,center,true)};
+    b.passingBerth318={station:st.id,front};
     b.arriveLane=lane;b.routeLane=lane;b.routeStation=st.id;
     b.routeMode=(b.departLane!==baseLaneForDir4(b.dir)||lane!==main)?'siding':'main';
    }else{b.throughStation318=st.id;b.throughLane318=lane;}
@@ -9795,6 +9852,41 @@ function offerIncomingPassing204(){
    break;
   }
  }
+}
+// A branch arrival may never act on the unrelated generic main indication.
+// Only a currently owned, verified route can display an approach aspect;
+// the normal block, throat and swept train protection still run.
+function assignedArrivalSignal329(b){
+ const st=stops[b.passingRoute204],stopping=st&&b.to===st.id&&b.arriveStation===st.id,
+  through=st&&b.throughStation318===st.id;
+ if(!st||b.done||b.wait>0||(!stopping&&!through))return null;
+ const sig=stationSignalDescriptor031(st,b.dir,'entry'),gap=(sig.z-b.z)*b.dir;
+ if(gap<-.02||gap>430)return null;
+ const key=throatKey4(st.id,-b.dir),slot=traffic4.commuterThroats040?.[key],
+  oldOwner=routeInterlockOwner4(st.id,-b.dir);
+ let aspect='red';
+ if(oldOwner===b.id&&(!slot||slot.id===b.id)){
+  const center=st.km*WORLD_PER_KM*S.job.dir,
+   front=stopping?b.passingBerth318?.front:passingFront318(st,b,center,false),
+   road=stopping?b.arriveLane:b.throughLane318;
+  if(Number.isFinite(front)&&stationThroughRoads318(st,b.dir).includes(road)&&
+     !incomingSweepBlocked329(b,b,front))aspect='yellow';
+ }
+ return {z:sig.z,gap,aspect};
+}
+function renderedArrivalAspect329(st,facing,sig,forPlayer){
+ if(forPlayer||sig.kind!=='entry')return null;
+ const owner=routeInterlockOwner4(st.id,-facing);
+ if(owner==null||owner==='player')return null;
+ const b=traffic4.bots.find(o=>!o.done&&o.id===owner&&o.passingRoute204===st.id&&o.dir===facing);
+ if(!b||Math.abs(laneAt4(b,sig.z)-sig.lateral)>.65)return null;
+ const active=assignedArrivalSignal329(b);
+ if(!active)return null;
+ // A shared physical mast on an active player approach keeps that route's
+ // existing indication. Other roads / a mast behind the player are safe.
+ if(playerWorldDir4()===facing&&(sig.z-playerFront4())*facing>=-.15&&
+    Math.abs(playerRouteLane11(sig.z)-sig.lateral)<.65)return null;
+ return active.aspect;
 }
 // A parallel admission is not permission to merge back onto the running
 // road. Keep the assigned train at its exit signal until the actual path clears.
@@ -10364,13 +10456,15 @@ function botConsistOnPhysicalRail1212(bot){
  const worldDir=S.job?.dir||1,old=consistRailMemo205.get(bot);
  if(old&&old.worldDir===worldDir&&old.z===bot.z&&old.dir===bot.dir&&old.count===bot.count&&old.loco===bot.loco&&
     old.ds===bot.departStation&&old.dl===bot.departLane&&old.as===bot.arriveStation&&old.al===bot.arriveLane&&
-    old.ps===bot.previousStation036&&old.pl===bot.previousLane036)return old.ok;
+    old.ps===bot.previousStation036&&old.pl===bot.previousLane036&&
+    old.ts===bot.throughStation318&&old.tl===bot.throughLane318)return old.ok;
  const r=botRange4(bot);let ok=true;
  for(let i=0;i<=12;i++)if(!botOnPhysicalRail1212(bot,lerp(r[0],r[1],i/12))){ok=false;break}
  const next=old||{};
  next.worldDir=worldDir;next.z=bot.z;next.dir=bot.dir;next.count=bot.count;next.loco=bot.loco;
  next.ds=bot.departStation;next.dl=bot.departLane;next.as=bot.arriveStation;next.al=bot.arriveLane;
- next.ps=bot.previousStation036;next.pl=bot.previousLane036;next.ok=ok;
+ next.ps=bot.previousStation036;next.pl=bot.previousLane036;
+ next.ts=bot.throughStation318;next.tl=bot.throughLane318;next.ok=ok;
  consistRailMemo205.set(bot,next);return ok
 }
 
@@ -12141,10 +12235,36 @@ function stagePermDepot328(b,now){
     !commuterDeparturePermit040(b,st))return false;
  b.permDepot328={end,throat:tc};b.wait=0;b.routeState='depot_transfer';return true;
 }
+// Clear completed services off the platform on their current physical road.
+// There is no synthetic return trip or rail beyond the streamed lead.
+function stageDistrictDepot329(b,now){
+ const j=S.job,st=stops[b.serviceStop040],t=traffic4,d=b.dir;
+ if(!j||!st||st.id===0||st.op||S.mode!=='running'||S.auto||S.speed>.16||S.throttle>0||
+    S.reverse<0||S.brake<60||t.idleWatch322?.station!==st.id||t.bots.some(o=>o!==b&&!o.done&&o.permDepot328)||
+    now<(t.districtDepotRetry329||0))return false;
+ const center=st.km*WORLD_PER_KM*j.dir,edge=st.id===stops.at(-1).id,geo=d*j.dir;
+ if(Math.abs(playerFront4()-center)>Math.min(190,stationYardLength4(st.id)*.48)||
+    Math.abs(b.z-center)>205||!Number.isFinite(b.arriveLane)||Math.abs(b.arriveLane-playerRouteLane11(center))<4.2)return false;
+ // Opposing road only at through stations. At the eastern end the same
+ // orientation is allowed only when the player is already at their destination.
+ if(edge?geo!==1||d>0&&j.to!==st.id:d!==-1)return false;
+ const tc=throatCenter4(st,d),[lo,hi]=botRange4(b),rear=d>0?lo:hi;
+ let span=870;
+ if(!edge){
+  const next=stops[st.id+geo];if(!next)return false;
+  span=Math.min(span,Math.abs(next.km-st.km)*WORLD_PER_KM-(next.op?120:stationYardLength4(next.id)+250));
+ }
+ const end=center+d*span;
+ if((end-tc)*d<hi-lo+120)return false;
+ t.districtDepotRetry329=now+1.25;
+ if(!botConsistOnPhysicalRail1212(b)||!commuterPathClear040(b,rear,end)||
+    !commuterDeparturePermit040(b,st))return false;
+ b.permDepot328={end,throat:tc};b.wait=0;b.routeState='depot_transfer';return true;
+}
 function holdCommuter040(b){
  if(b.permDepot328){
-  const [lo,tail]=botRange4(b),d=b.permDepot328,now=S.visualTime||0;
-  if(lo>=d.end-6&&tail<d.throat-78&&GL&&now>=(d.nextHideAt||0)){
+  const [lo,hi]=botRange4(b),d=b.permDepot328,now=S.visualTime||0,head=b.dir>0?hi:lo,tail=b.dir>0?lo:hi;
+  if((d.end-head)*b.dir>=-6&&(tail-d.throat)*b.dir>78&&GL&&now>=(d.nextHideAt||0)){
    d.nextHideAt=now+.4;
    if(alifeHiddenAtPortal318(b,playerFront4())){b.done=true;return true;}
   }
@@ -12154,7 +12274,7 @@ function holdCommuter040(b){
  const now=S.visualTime||0,remaining=b.readyVisual040-now;
  if(retirePassedCommuterDwell309(b,stops[b.serviceStop040],now))return false;
  if(remaining>0){b.wait=remaining;b.speed=0;b.routeState=b.terminal040?'terminal_dwell':'passenger_stop';return true}
- if(b.terminal040){if(stagePermDepot328(b,now))return false;b.wait=0;b.speed=0;b.routeState='terminus';return true;}
+ if(b.terminal040){if(stagePermDepot328(b,now)||stageDistrictDepot329(b,now))return false;b.wait=0;b.speed=0;b.routeState='terminus';return true;}
  if(!commuterDeparturePermit040(b,stops[b.serviceStop040])){
   b.wait=.25;b.speed=0;b.routeState='awaiting_slot';return true;
  }

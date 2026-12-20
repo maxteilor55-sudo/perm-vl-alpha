@@ -14,7 +14,7 @@ for(const dir of [1,-1]){
  S.loco='ВЛ10';S.mode='running';S.pos=localGoal044(st);S.passengerAlight=5;
  const center=st.km*WORLD_PER_KM*dir,half=stationYardLength4(st.id),main=PLAYER_LANE4;
  const next={id:123,z:center-half-190,dir:1,arriveStation:st.id,to:st.id,arriveLane:main,count:6,loco:'ВЛ10',speed:22,wait:0,cargo:passengerCargoId033};
- const near={...next,id:125,z:center-half-65},already={...next,id:126},long={...next,id:127,count:32};
+ const near={...next,id:125,z:stationSignalDescriptor031(st,1,'entry').z+.8},already={...next,id:126},long={...next,id:127,count:32};
  playerRoute11={stationId:st.id,lane:main,assigned:true};traffic4.bots=[next];traffic4.interlocks={};
  const x=next.z,lane=laneAt4(next,x),tail=x-length4(next.count,next.loco),tailLane=laneAt4(next,tail);
  offerIncomingPassing204();
