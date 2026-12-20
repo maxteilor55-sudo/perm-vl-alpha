@@ -471,7 +471,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-3.0.29';
+const PERM_VL_ALPHA_BUILD='beta-3.0.30';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -5209,6 +5209,23 @@ function aiFullTrainStep205(b,nextSpeed,dt){
  return next;
 }
 
+// Only discretionary portal traffic is metered between stations. Existing
+// trains keep their routes and platform departures are never throttled here.
+function corridorPortalBudget330(){
+ const f=playerFront4(),orient=S.job?.dir||1,
+  yards=stops.filter(st=>!st.op&&Math.abs(st.km*WORLD_PER_KM*orient-f)<AI_VIEW4+1400).map(st=>{
+   const c=st.km*WORLD_PER_KM*orient,half=stationYardLength4(st.id);
+   return [c-half,c+half];
+  });
+ if(yards.some(([a,b])=>f>=a-95&&f<=b+95))return null;
+ const n={[-1]:0,[1]:0};
+ for(const b of traffic4.bots){
+  if(b.done||!(b.dir===1||b.dir===-1))continue;
+  const [a,z]=botRange4(b);
+  if(!yards.some(([l,h])=>a>=l&&z<=h))n[b.dir]++;
+ }
+ return n;
+}
 function updateTraffic(dt){if(!S.job)return;const key=`${S.job.from}:${S.job.to}:${S.completed}`;if(traffic4.key!==key)resetTraffic4();if((S.visualTime||0)>=(traffic4.nextPassing204||0)){traffic4.nextPassing204=(S.visualTime||0)+.35;offerIncomingPassing204()}refreshInterlocks4();const f=playerFront4();for(const b of traffic4.bots){if(b.done)continue;const correctBase=baseLaneForDir4(b.dir);if(!botRailInvariant4(b)){if(!botMayRelocate036(b)){b.speed=0;b.routeState='signal_wait';continue}const dep=stops[b.departStation]||stops[b.from];if(dep&&!dep.op){const snapLane=stationSpawnLane125(dep,b.dir,b.id+traffic4.incidents+3),snapZ=safeStationBotPosition125(dep,b.dir,b.id+traffic4.incidents+5,b.count,b.loco);b.departLane=snapLane;b.routeLane=snapLane;b.speed=0;b.wait=Math.max(b.wait||0,18);b.routeState='parked';if(Number.isFinite(snapZ)){const oldZ=b.z;b.z=snapZ;if(trafficPortalAllowed037(b)){traffic4.incidents++;continue}b.z=oldZ}}b.done=true;traffic4.incidents++;continue;}if((b.dir>0&&correctBase!==PLAYER_LANE4)||(b.dir<0&&correctBase!==OPPOSITE_LANE4)){b.done=true;traffic4.incidents++;continue}if(b.routeMode==='siding'){const expected=stationSideLane4(b.dir,b.id,b.routeStation);if((b.dir>0&&expected>=PLAYER_LANE4)||(b.dir<0&&expected<=OPPOSITE_LANE4)){b.routeMode='main';b.routeLane=correctBase;traffic4.incidents++}}
   if(yardDepartureHold045(b))continue;
   if(b.servicePlan040){if(trafficDistance037(b,f)>AI_VIEW4+TRAFFIC_DESPAWN_PAD037){b.done=true;continue}if(holdCommuter040(b))continue;}
@@ -5243,16 +5260,18 @@ function updateTraffic(dt){if(!S.job)return;const key=`${S.job.from}:${S.job.to}
  enforceTrafficSeparation4();
  traffic4.bots=traffic4.bots.filter(b=>!b.done);
  if((S.visualTime||0)>=(traffic4.nextPortal037||0)){traffic4.nextPortal037=(S.visualTime||0)+4;
+ const corridor=corridorPortalBudget330(),room=d=>!corridor||corridor[d]<1;
  if((S.visualTime||0)>=(traffic4.nextCommuter040||0)){
   const flip=((traffic4.commuterPhase040||0)%2===0)?-1:1;
   traffic4.commuterPhase040=(traffic4.commuterPhase040||0)+1;
   const preferred=f-flip*(AI_VIEW4+170);
-  const b=(traffic4.commuterPhase040%3===0&&addExpress318(preferred,flip))||
-   alifeTryPortal318(flip,'p')||addCommuter040(preferred,flip);
-  traffic4.nextCommuter040=(S.visualTime||0)+(b?34:8);
+  const b=room(flip)&&((traffic4.commuterPhase040%3===0&&addExpress318(preferred,flip))||
+   alifeTryPortal318(flip,'p')||addCommuter040(preferred,flip));
+  if(b&&corridor)corridor[flip]++;
+  traffic4.nextCommuter040=(S.visualTime||0)+(b?(corridor?54:34):8);
  }
- if(traffic4.bots.filter(b=>b.dir<0).length<2)alifeTryPortal318(-1,'f')||addBot4(f+AI_VIEW4+160,-1,0);
- if(S.reverse>0&&traffic4.bots.filter(b=>b.dir>0).length<1)alifeTryPortal318(1,'f')||addBot4(f-AI_VIEW4-160,1,0);
+ if(room(-1)&&traffic4.bots.filter(b=>b.dir<0).length<(corridor?1:2))alifeTryPortal318(-1,'f')||addBot4(f+AI_VIEW4+160,-1,0);
+ if(room(1)&&S.reverse>0&&traffic4.bots.filter(b=>b.dir>0).length<1)alifeTryPortal318(1,'f')||addBot4(f-AI_VIEW4-160,1,0);
  if(traffic4.bots.length<15){const routeDir=S.job.dir||1,frontKm=Math.abs(f)/WORLD_PER_KM,candidates=stops.filter(s=>!s.op&&Math.abs(s.km-frontKm)*WORLD_PER_KM>AI_VIEW4&&Math.abs(s.km-frontKm)*WORLD_PER_KM<AI_VIEW4+750).sort((a,b)=>Math.abs(a.km-frontKm)-Math.abs(b.km-frontKm));for(const st of candidates){if(traffic4.bots.length>=15)break;const center=st.km*WORLD_PER_KM*routeDir;if(traffic4.bots.some(b=>Math.abs(b.z-center)<190))continue;addStationBot4(st.id,(traffic4.stationSeed++%2)?1:-1,18+(traffic4.stationSeed%4)*6,traffic4.stationSeed)}}
  }enforceTrafficSeparation4();refreshInterlocks4();
 }
