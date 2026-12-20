@@ -75,3 +75,10 @@ CC BY 3.0 Unported. Excerpt ~01:26–01:30.25; isolated stationary 263.8/282.2 H
 bands and selected harmonics, level shaping, crossfade, mono MP3. This is
 recorded auxiliary/equipment hum; not documented as an isolated traction or
 compressor motor.
+
+Beta 3.0.17 — wheel-joint-field-01.wav through wheel-joint-field-06.wav
+Source: “Train passing by with rail clack, scooters in background” by Shuhmi.
+https://freesound.org/people/Shuhmi/sounds/854368/
+Creative Commons Attribution 4.0 International: https://creativecommons.org/licenses/by/4.0/
+Edited from wheel transients at 4.810, 6.890, 10.864, 12.793, 14.546, and 14.665 s:
+mono excerpt, background reduction, filtering, normalization, and short fade.

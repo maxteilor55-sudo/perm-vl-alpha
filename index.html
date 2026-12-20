@@ -459,7 +459,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-3.0.16';
+const PERM_VL_ALPHA_BUILD='beta-3.0.17';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -1529,7 +1529,7 @@ function betaReportPanel(){
 let pendingImport=null;
 
 // Web Audio: original restrained ambient arpeggio, electric motors and rail joints.
-let ac,master,masterPeakAudio316,tractionAudio047,noiseGain,noiseFilter,noteClock=0,noteStep=0,railClock=0;
+let ac,master,masterPeakAudio316,tractionAudio047,noiseGain,noiseFilter,noteClock=0,noteStep=0;
 // A single phase-coherent harmonic voice per motor keeps the tone continuous without beats.
 const motorSounds157={
  ed4m:{wave:[.67,1,.53,.27,.11,.050,.020],base:107,slope:3.26,cut:1640,rise:1570,gain:.177,aux:392,ratio:2.93,fan:1130},
@@ -1699,20 +1699,33 @@ function trainAiVoice155(slot){
  osc.setPeriodicWave(motorWave157(ac,'vl'));
  osc.frequency.value=45;hp.type='lowpass';hp.frequency.value=1200;
  osc.connect(hp);hp.connect(engine);engine.connect(motor.input);osc.start();roll.connect(bus.input);
- return {bus,motor,roll,engine,osc,hp,profile:'vl',loop:null,bot:null,slot,nextJoint:0,joint:null,previousSpeed:null,lastTime:0};
+ return {bus,motor,roll,engine,osc,hp,profile:'vl',loop:null,bot:null,slot,cadence:{remaining:2.7,axle:0},serial:slot,previousSpeed:null,lastTime:0};
 }
-function botRailJoint154(a,t,speed,rate){
- const sample=recordedBuffers4.joint;
- if(!sample||t<a.nextJoint||a.joint)return;
- const source=ac.createBufferSource(),gain=ac.createGain();
- const level=.24+.16*clamp(speed/75,0,1);
- source.buffer=sample;source.playbackRate.value=clamp((.88+speed*.0027)*rate,.70,1.58);
- gain.gain.setValueAtTime(level,t);source.connect(gain);gain.connect(a.bus.input);
- a.joint=source;
- source.onended=()=>{source.disconnect();gain.disconnect();if(a.joint===source)a.joint=null};
- source.start(t);
- a.nextJoint=t+Math.max(.49,52/speed)*(1+.06*a.slot);
-
+// Calendar-free cadence: distance travelled in the audio timeline, alternating axle and bogie gaps.
+function resetWheelCadence317(state){state.remaining=2.7;state.axle=0}
+function advanceWheelCadence317(state,seconds,speed,emit){
+ if(speed<=1.35||!(seconds>0)){if(speed<=1.35)resetWheelCadence317(state);return}
+ let distance=Math.min(.18,seconds)*speed/3.6;
+ while(distance>=state.remaining){
+  distance-=state.remaining;const axle=state.axle;state.axle=(axle+1)%4;
+  state.remaining=[2.5,10.6,2.5,13.3][axle];
+  emit(axle);
+ }
+ state.remaining-=distance;
+}
+const wheelJointFiles317=['03','04','05','01','06','02'];
+function railImpact317(dest,t,speed,axle,serial,doppler=1,gain=1){
+ const key='jointField'+wheelJointFiles317[serial%wheelJointFiles317.length],
+  sample=recordedBuffers4[key]||recordedBuffers4.jointField03||recordedBuffers4.jointField05;
+ if(!sample||!dest)return;
+ const source=ac.createBufferSource(),node=ac.createGain();
+ source.buffer=sample;source.playbackRate.value=clamp((.96+(serial%7-3)*.016)*doppler,.73,1.42);
+ node.gain.value=(.092+.098*clamp(speed/100,0,1))*[1,.76,.93,.72][axle]*gain;
+ source.connect(node);node.connect(dest);
+ source.onended=()=>{source.disconnect();node.disconnect()};source.start(t);
+}
+function botRailJoint154(a,t,speed,rate,dt){
+ advanceWheelCadence317(a.cadence,dt,speed,axle=>railImpact317(a.bus.input,t,speed,axle,a.serial++,rate,.83));
 }
 function trainSoundUpdate155(active){
  const q=trainSound155;if(!q)return;
@@ -1756,8 +1769,7 @@ function trainSoundUpdate155(active){
   let a=q.bots.find(a=>a.bot===r.b)||q.bots.find(a=>!a.bot);
   if(!a){a=trainAiVoice155(q.bots.length);q.bots.push(a)}
   if(a.bot!==r.b){
-   a.bot=r.b;a.previousSpeed=null;a.lastTime=t;a.nextJoint=t+.12+a.slot*.10;
-   if(a.joint){try{a.joint.stop(t+.02)}catch(e){}a.joint=null}
+   a.bot=r.b;a.previousSpeed=null;a.lastTime=t;resetWheelCadence317(a.cadence);
    a.roll.gain.setTargetAtTime(0,t,.06);a.engine.gain.setTargetAtTime(0,t,.06)
   }
   const diesel=isDiesel4(r.b.loco),speed=r.speed,
@@ -1765,7 +1777,7 @@ function trainSoundUpdate155(active){
    rolling=clamp(speed/80,0,1),moving=clamp(speed/8,0,1),
    rollGain=S.railSound&&speed>1.3?(.31+.35*rolling)*moving:0,
    driveGain=S.audio?(diesel?.033:.017)+moving*(.079+.073*rolling+.085*accel):0;
-  a.previousSpeed=speed;a.lastTime=t;
+  const wheelDt=t-a.lastTime;a.previousSpeed=speed;a.lastTime=t;
   const motorLoco=isCommuterEmu040(r.b)?'ЭД4М':r.b.loco,load=moving*(.23+.46*accel+.20*rolling),
    motorTarget=tractionTargets047(speed,8*load,0,load,1,diesel,motorLoco);
   if(a.profile!==motorTarget.profile){a.profile=motorTarget.profile;a.osc.setPeriodicWave(motorWave157(ac,a.profile))}
@@ -1778,7 +1790,7 @@ function trainSoundUpdate155(active){
   a.loop?.playbackRate.setTargetAtTime((.72+clamp(speed/100,0,1)*.60)*r.roll.rate,t,.23);
   a.osc.frequency.setTargetAtTime(motorTarget.hz*r.motive.rate,t,diesel?.34:.24);
   a.hp.frequency.setTargetAtTime(motorTarget.cut,t,.25);
-  if(S.railSound&&speed>3&&r.roll.gain>.018)botRailJoint154(a,t,speed,r.roll.rate);
+  if(S.railSound&&r.roll.gain>.018)botRailJoint154(a,t,speed,r.roll.rate,wheelDt);else resetWheelCadence317(a.cadence);
  }
 }
 function trainHorn155(key,bot,gain,buffer){
@@ -1820,21 +1832,16 @@ function horn(){
  toast('Ту-у-у!');
 }
 function chime(){if(S.audio)[392,494,587,784].forEach((f,i)=>tone(f,.6,.067,'sine',i*.12,audioVolumeBus155('onboard')))}
-let railJointInterval101=1,railJointAccent101=0;
+const playerWheelCadence317={remaining:2.7,axle:0};let wheelSampleSerial317=0;
 function audioUpdate(dt,frozen){
  if(!ac)return;
  const active=!frozen&&ac.state==='running',engine=active&&S.audio;
  updateTractionAudio047(tractionAudio047,ac.currentTime,!!(engine&&S.job&&S.mode==='running'),isDiesel4(),S.speed,S.throttle,S.air,S.tractionForce,specs[S.loco].force,playerMotorLoco157());
  noiseGain.gain.setTargetAtTime(engine?(S.speed*.0007+S.air*.0002)*((recordedBuffers4.roll && S.railSound) ? .30 : 1):0,ac.currentTime,.15);
- if(!active)return;
- if(S.railSound&&S.speed>2){
-  railClock+=dt;
-  if(railClock>=Math.max(.26,43.2/S.speed)*railJointInterval101){
-   railClock=0;railJointInterval101=.96+.08*Math.random();railJointAccent101=(railJointAccent101+1)%4;
-   if(recordedBuffers4.joint)playRecorded4('joint',(.11+Math.min(S.speed,85)*.002)*(railJointAccent101===0?1.12:.94+.08*Math.random()),.86+Math.min(S.speed,85)*.0035+(Math.random()-.5)*.055);
-   else{tone(65,.065,.025,'triangle',0,trainSound155?.wheels.input||master);tone(92,.05,.02,'triangle',.09,trainSound155?.wheels.input||master)}
-  }
- }else railClock=0;
+ if(!active){resetWheelCadence317(playerWheelCadence317);return}
+ if(S.railSound&&S.mode==='running'){
+  advanceWheelCadence317(playerWheelCadence317,dt,S.speed,axle=>railImpact317(trainSound155?.wheels.input,ac.currentTime,S.speed,axle,wheelSampleSerial317++));
+ }else resetWheelCadence317(playerWheelCadence317);
  noteClock+=dt;
  if(S.music&&noteClock>.42){
   noteClock=0;const seq=[0,7,12,16,19,16,12,7,0,7,12,14,19,14,12,7],roots=[146.83,130.81,110,130.81];
@@ -2939,7 +2946,7 @@ function paneInsideShell077(p,axis,side,faces){
  return p
 }
 
-function makeLocoCab071(mesh,loco,front,emuSlot=null){
+function makeLocoCab071(mesh,loco,front,emuSlot=null,includeCrew=true){
  const modern=Object.hasOwn(modernElectric053,loco),old=locoPrototype111[loco]||locoPrototype111.ВЛ10,
   end=emuSlot?(emuSlot.lead?7.83:6.73):modern?7.65:old[4]*.5,d=emuSlot?1:front?1:-1,dual=loco==='ВЛ23',
   thick=modern?0:old[6],slope=modern?(loco==='2ЭС10'?.48:.35):thick;
@@ -2981,7 +2988,7 @@ function makeLocoCab071(mesh,loco,front,emuSlot=null){
    mesh.box(x,3.05,fromN(1.61),.51,.63,.14,shell('#3c4b50'));
   }
   // One driver and one assistant in the active cab; they're seated, facing the desk.
-  if(cabDir!==d)continue;
+  if(cabDir!==d||!includeCrew)continue;
   for(const x of [-.57,.57]){
    const assistant=x<0, coat=crew(assistant?'#53665f':'#46596b'),skin=crew(assistant?'#bd9276':'#c8a07f'),cap=crew(assistant?'#3e4c48':'#324451');
    mesh.box(x,3.20,fromN(1.10),.463,.55,.31,coat);
@@ -6831,7 +6838,7 @@ function renderTrainLights11(front){if(!GL||!(S.time<390||S.time>1080))return;if
 const dynamicLightsBase126=dynamicLights12;dynamicLights12=function(front){const data=dynamicLightsBase126(front),night=(S.time<390||S.time>1080);if(!night||!S.job)return data;const p=playerLampPose126(front);const slots=[{x:(p.fronts[0][0]+p.fronts[1][0])*.5,y:(p.fronts[0][1]+p.fronts[1][1])*.5,z:(p.fronts[0][2]+p.fronts[1][2])*.5-front,r:56},{x:(p.rears[0][0]+p.rears[1][0])*.5,y:(p.rears[0][1]+p.rears[1][1])*.5,z:(p.rears[0][2]+p.rears[1][2])*.5-front,r:-16}];for(let i=0;i<Math.min(2,slots.length);i++){const o=(14+i)*4,L=slots[i];if(o+3<data.length){data[o]=L.x;data[o+1]=L.y;data[o+2]=L.z;data[o+3]=L.r}}return data}
 // Recorded audio bank. The files are small, local, and fetched once after a play gesture.
 // Attribution and edits: assets/audio/credits.txt.
-const recordedFiles4={roll:'rail-roll-texture-161.mp3',joint:'rail-joint.mp3',horn:'train-horn.mp3',vlHorn:'vl11-226-horn.mp3',brake:'air-brake.mp3',brakeFriction:'brake-friction-field.mp3',birds:'forest-birds.mp3'};
+const recordedFiles4={roll:'rail-roll-texture-161.mp3',joint:'rail-joint.mp3',...Object.fromEntries(wheelJointFiles317.map(id=>['jointField'+id,'wheel-joint-field-'+id+'.wav'])),garageTalkA:'depot-crew-a.mp3',garageTalkB:'depot-crew-b.mp3',horn:'train-horn.mp3',vlHorn:'vl11-226-horn.mp3',brake:'air-brake.mp3',brakeFriction:'brake-friction-field.mp3',birds:'forest-birds.mp3'};
 const recordedBuffers4=Object.create(null),recordedShots4=Object.create(null);
 let recordedLoad4=false,rollingSource4=null,rollingGain4=null,brakeLast4=null,brakePending4=false,brakeCooldown4=0,birdWait4=7,brakeNoise4=null;
 function loadRecorded4(){
@@ -9034,7 +9041,8 @@ function garageStationFor164(home){
 function garageSoundTextures164(){
  if(garageSoundBuffers164?.ctx===ac)return garageSoundBuffers164;
  const rate=ac.sampleRate,idle=ac.createBuffer(1,Math.floor(rate*3.1),rate),tap=ac.createBuffer(1,Math.floor(rate*.22),rate),
-  scrape=ac.createBuffer(1,Math.floor(rate*.63),rate),a=idle.getChannelData(0),b=tap.getChannelData(0),c=scrape.getChannelData(0);
+  scrape=ac.createBuffer(1,Math.floor(rate*.63),rate),drill=ac.createBuffer(1,Math.floor(rate*.93),rate),saw=ac.createBuffer(1,Math.floor(rate*.83),rate),
+  a=idle.getChannelData(0),b=tap.getChannelData(0),c=scrape.getChannelData(0);
  let seed=81478,slow=0,band=0;
  const noise=()=>{seed=(Math.imul(seed,1664525)+1013904223)|0;return seed/2147483648};
  for(let i=0;i<a.length;i++){const t=i/rate;slow=.985*slow+.015*noise();a[i]=.45*slow+.07*Math.sin(t*2*Math.PI*50)+.023*Math.sin(t*2*Math.PI*100)}
@@ -9044,7 +9052,30 @@ function garageSoundTextures164(){
  for(let i=0;i<c.length;i++){const t=i/rate,r=t/(c.length/rate),n=noise();band=.79*band+.21*n;
   c[i]=(n-band)*.36*Math.pow(Math.sin(Math.PI*r),1.3)*(.72+.28*Math.sin(t*71))
  }
- return garageSoundBuffers164={ctx:ac,idle:seamlessTractionBed156(ac,idle),tap,scrape}
+ for(const [buffer,isDrill] of [[drill,true],[saw,false]]){
+  const out=buffer.getChannelData(0),duration=out.length/rate;let low=0,mid=0,phase=0;
+  for(let i=0;i<out.length;i++){
+   const t=i/rate,v=noise(),edge=Math.min(1,t/.10)*Math.min(1,(duration-t)/.17);
+   low+=.06*(v-low);mid+=.46*(v-mid);
+   phase+=2*Math.PI*(isDrill?205+72*Math.min(1,t/.16)-28*Math.sin(t*7):112+48*Math.sin(Math.min(1,t/.18)*1.6)+10*Math.sin(t*28))/rate;
+   const stress=.70+.21*Math.sin(t*(isDrill?31:65))+.09*Math.sin(t*112);
+   out[i]=edge*stress*(isDrill?(.23*Math.sin(phase*2)+.13*Math.sin(phase*3)+.21*(mid-low)):(.11*Math.sin(phase)+.10*Math.sin(phase*3)+.42*(mid-low)+.15*(v-mid)));
+  }
+ }
+ return garageSoundBuffers164={ctx:ac,idle:seamlessTractionBed156(ac,idle),tap,scrape,drill,saw}
+}
+function connectGarageRoom317(ctx,input,output,info){
+ const wet=ctx.createGain(),ir=ctx.createConvolver(),low=ctx.createBiquadFilter(),length=1.35+(info.variant||0)*.20;
+ const buffer=ctx.createBuffer(2,Math.ceil(ctx.sampleRate*length),ctx.sampleRate);
+ for(let c=0;c<2;c++){
+  const data=buffer.getChannelData(c);let rng=40719+c*7987,sm=0;
+  for(let i=0;i<data.length;i++){const t=i/ctx.sampleRate;rng=(Math.imul(rng,1664525)+1013904223)|0;sm+=.33*(rng/2147483648-sm);data[i]=t<.046?0:.10*sm*Math.min(1,(t-.046)/.08)*Math.exp(-t*5.7)}
+  for(const [j,delay] of [.025,.052,.082,.127,.177].entries()){const i=Math.round((delay+c*.004)*ctx.sampleRate);data[i]+=(j%3===2?-.49:.68)/(1+j*.43)}
+ }
+ ir.buffer=buffer;low.type='lowpass';low.frequency.value=3100;wet.gain.value=.26;
+ input.connect(ir);ir.connect(low);low.connect(wet);wet.connect(output);
+ return ()=>{input.disconnect();ir.disconnect();low.disconnect();wet.disconnect()};
+
 }
 function endGarageSound164(){
  const old=garageSound164;garageSound164=null;
@@ -9060,32 +9091,54 @@ function beginGarageSound164(){
  // A browser may wait for a real tap before starting its AudioContext.
  startAudio()
 }
-function garageToolSound164(q,view,st,t){
- const b=garageSoundTextures164(),ctx=ac,scene=garageScene4,info=scene?.info||garageLayout161(st),pan=ctx.createStereoPanner?.();
- const source=ctx.createBufferSource(),gain=ctx.createGain(),x=info.toolSide*7.9,z=6+info.variant*1.7;
+function garageSpatial317(view,[x,y,z]){
  const dx=view.target[0]-view.eye[0],dz=view.target[2]-view.eye[2],flat=Math.hypot(dx,dz)||1;
- const spatial=trainSpatial155({x:view.eye[0],y:view.eye[1],z:view.eye[2],rx:-dz/flat,rz:dx/flat},x,1.05,z,22,10);
- source.buffer=rnd(q.serial*15+st.id*27)<.37?b.scrape:b.tap;
- source.playbackRate.value=.78+rnd(q.serial*91+st.id)*.48;
- gain.gain.value=(source.buffer===b.tap?.21:.12)*(.17+.83*spatial.gain);
- source.connect(gain);if(pan){gain.connect(pan);pan.pan.value=spatial.pan;pan.connect(q.gain)}else gain.connect(q.gain);
- source.onended=()=>{source.disconnect();gain.disconnect();pan?.disconnect()};source.start(t)
+ return trainSpatial155({x:view.eye[0],y:view.eye[1],z:view.eye[2],rx:-dz/flat,rz:dx/flat},x,y,z,22,10)
+}
+function garageShot317(q,t,buffer,spatial,level,rate=1){
+ const ctx=ac,source=ctx.createBufferSource(),gain=ctx.createGain(),pan=ctx.createStereoPanner?.();
+ source.buffer=buffer;source.playbackRate.value=rate;gain.gain.value=level;
+ source.connect(gain);const send=pan||gain;if(pan){gain.connect(pan);pan.pan.value=spatial.pan}send.connect(q.gain);send.connect(q.roomInput317);
+ const shot={source,gain,pan};
+ source.onended=()=>{source.disconnect();gain.disconnect();pan?.disconnect();if(q.talk===shot)q.talk=null};
+ source.start(t);return shot
+}
+function garageToolSound164(q,view,st,t){
+ const b=garageSoundTextures164(),info=garageScene4?.info||garageLayout161(st),kind=['drill','tap','saw','scrape','tap'][q.serial%5],
+  spatial=garageSpatial317(view,garageVisualAnchors317(info).work[kind==='drill'?1:kind==='tap'?0:2]);
+ garageShot317(q,t,b[kind],spatial,({tap:.44,scrape:.33,drill:.51,saw:.40}[kind])*(.28+1.25*spatial.gain),.78+rnd(q.serial*91+st.id)*.48)
+}
+function garageCrewSound317(q,view,st,t){
+ if(garageLook161.mode!=='orbit'||q.paBusy||recordedShots4.garagePA164){
+  if(q.talk){const talk=q.talk;q.talk=null;try{talk.gain.gain.setTargetAtTime(0,t,.045);talk.source.stop(t+.13)}catch(e){}}
+  return
+ }
+ const info=garageScene4?.info||garageLayout161(st),spatial=garageSpatial317(view,garageVisualAnchors317(info).talk);
+ if(q.talk){q.talk.pan?.pan.setTargetAtTime(spatial.pan,t,.16);q.talk.gain.gain.setTargetAtTime(.33*spatial.gain,t,.22);return}
+ if(t<q.talkAt||spatial.d>20)return;
+ const clip=recordedBuffers4[(q.talkSerial+st.id)%2?'garageTalkB':'garageTalkA'];if(!clip)return;
+ q.talkSerial++;q.talkAt=t+21+rnd(732+st.id*27+q.talkSerial*91)*17;
+ q.talk=garageShot317(q,t,clip,spatial,.33*spatial.gain);q.toolAt=Math.max(q.toolAt,t+clip.duration+.38)
 }
 function tickGarageSound164(view){
- if(!view||modalKind!=='garage'||!S.ambientSound||document.hidden||ac?.state!=='running')return;
+ if(!view||modalKind!=='garage'||!S.ambientSound||document.hidden||ac?.state!=='running'){
+  if(garageSound164)endGarageSound164();return
+ }
  const st=stops[garagePlace164];if(!st)return;const t=ac.currentTime;
  let q=garageSound164;
  if(!q||q.station!==st.id){
-  endGarageSound164();const bank=garageSoundTextures164(),idle=ac.createBufferSource(),gain=ac.createGain(),level=ac.createGain();
+  endGarageSound164();const bank=garageSoundTextures164(),idle=ac.createBufferSource(),gain=ac.createGain(),level=ac.createGain(),roomInput317=ac.createGain();
+  const closeRoom=connectGarageRoom317(ac,roomInput317,gain,garageScene4?.info||garageLayout161(st));
   idle.buffer=bank.idle;idle.loop=true;idle.playbackRate.value=.87+(st.id%6)*.035;
   idle.connect(level);level.gain.value=.29;level.connect(gain);gain.gain.value=0;gain.connect(audioVolumeBus155('environment'));
-  gain.gain.setTargetAtTime(.32,t,.17);idle.onended=()=>{idle.disconnect();level.disconnect();gain.disconnect()};
+  gain.gain.setTargetAtTime(.32,t,.17);idle.onended=()=>{idle.disconnect();level.disconnect();closeRoom();gain.disconnect()};
   idle.start(t,st.id%3*.45);
-  q=garageSound164={station:st.id,idle,gain,serial:0,toolAt:t+.83,paAt:t+1.9,paBusy:false,captionUntil:0}
+  q=garageSound164={station:st.id,idle,gain,roomInput317,serial:0,toolAt:t+.83,talkAt:t+.35,talkSerial:0,talk:null,paAt:t+3.1,paBusy:false,captionUntil:0}
  }
+ garageCrewSound317(q,view,st,t);
  if(t>=q.toolAt){q.serial++;q.toolAt=t+1.17+rnd(st.id*53+q.serial*71)*3.1;garageToolSound164(q,view,st,t)}
  const label=$('garagePA164');if(label&&t>=q.captionUntil)label.hidden=true;
- if(t<q.paAt||q.paBusy||recordedShots4.garagePA164)return;
+ if(t<q.paAt||q.paBusy||q.talk||recordedShots4.garagePA164)return;
  const clip=stationPAFiles034.get(st.id);if(!clip){q.paAt=t+50;return}
  q.paAt=t+37+rnd(131+st.id)*12;q.paBusy=true;
  loadStationPA032(clip).then(buffer=>{
@@ -9342,20 +9395,37 @@ function buildGarageShell4(info=garageLayout161()){
 function makeGarageGL4(canvas){
  const gl=canvas.getContext('webgl',{alpha:false,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:true});
  if(!gl)return null;
- const vertex=`attribute vec3 p;attribute vec3 n;attribute vec3 c;uniform mat4 m;uniform float z;varying vec3 world;varying vec3 color;varying vec3 normal;void main(){world=p+vec3(0.,0.,z);color=c;normal=n;gl_Position=m*vec4(world,1.);}`;
- const fragment=`precision mediump float;varying vec3 world;varying vec3 color;varying vec3 normal;uniform vec3 amber,mist;uniform vec2 rows;uniform float fixedLight;
- void main(){vec3 n=normalize(normal);float warm=.21+.35*max(0.,dot(n,normalize(vec3(.64,.62,.48))));
+ const vertex=`attribute vec3 p;attribute vec3 n;attribute vec3 c;uniform mat4 m;uniform float z;varying vec3 world;varying vec3 surface;varying vec3 color;varying vec3 normal;void main(){world=p+vec3(0.,0.,z);surface=p;color=c;normal=n;gl_Position=m*vec4(world,1.);}`;
+ const fragment=`precision mediump float;varying vec3 world;varying vec3 surface;varying vec3 color;varying vec3 normal;
+ uniform vec3 amber,mist,eye317;uniform vec2 rows;uniform float fixedLight,layer317;
+ uniform vec4 mask317,face317,side317;
+ void main(){vec3 n=normalize(normal);
+ if(layer317>1.5){
+  float incidence=abs(dot(n,normalize(eye317-world)));
+  vec3 tint=mix(vec3(.31,.43,.45),mist,.20);
+  gl_FragColor=vec4(tint,layer317>2.5?mix(.13,.045,incidence):mix(.27,.10,incidence));return;
+ }
+ bool cabin=color.b<0.;
+ if(layer317>.5&&!cabin){
+  float zz=mask317.y>1.5?abs(surface.z):surface.z*mask317.y;
+  bool nose=zz>mask317.x-mask317.z && abs(surface.x)>face317.x && abs(surface.x)<face317.y && surface.y>face317.z && surface.y<face317.w;
+  bool side=abs(surface.x)>1.49 && abs(zz-mask317.x+side317.x)<side317.y && surface.y>side317.z && surface.y<side317.w;
+  if(nose||side)discard;
+ }
+ vec3 pig=cabin?vec3(color.rg,max(0.,-color.b-.10)):color;
+ float warm=.21+.35*max(0.,dot(n,normalize(vec3(.64,.62,.48))));
  float cool=.18+.24*max(0.,dot(n,normalize(vec3(-.72,.38,.26))));
  float bays=pow(max(0.,cos((world.z-rows.x)*3.141593/max(rows.y,1.))),3.0);
- float roof=clamp(world.y/8.,0.,1.);vec3 c=color*(warm*(vec3(.55)+amber*.68)+cool*(vec3(.48)+mist*.68)+bays*.15+fixedLight*.09);
- if(max(color.r,max(color.g,color.b))>1.0)c=min(color,vec3(1.0));
+ float roof=clamp(world.y/8.,0.,1.);vec3 c=pig*(warm*(vec3(.55)+amber*.68)+cool*(vec3(.48)+mist*.68)+bays*.15+fixedLight*.09);
+ if(max(pig.r,max(pig.g,pig.b))>1.0)c=min(pig,vec3(1.0));
  else c=mix(c,c*.82,roof*.35);
+ if(cabin)c+=pig*vec3(.32,.23,.15)+vec3(.032,.025,.014);
  gl_FragColor=vec4(c,1.);}`;
  function shader(type,source){const o=gl.createShader(type);gl.shaderSource(o,source);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o}
  const program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program);
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
- const loc={};for(const k of['p','n','c'])loc[k]=gl.getAttribLocation(program,k);for(const k of['m','z','amber','mist','rows','fixedLight'])loc[k]=gl.getUniformLocation(program,k);
- const buffers=Array.from({length:6},()=>gl.createBuffer()),counts=[0,0,0,0,0,0];
+ const loc={};for(const k of['p','n','c'])loc[k]=gl.getAttribLocation(program,k);for(const k of['m','z','amber','mist','rows','fixedLight','eye317','layer317','mask317','face317','side317'])loc[k]=gl.getUniformLocation(program,k);
+ const buffers=Array.from({length:9},()=>gl.createBuffer()),counts=Array(9).fill(0);
  const nativeAA=gl.getContextAttributes()?.antialias===true;
  return{gl,program,loc,buffers,counts,ready:false,nativeAA,edgeAA:nativeAA?null:makeGarageEdgeAA163(gl,shader)};
 }
@@ -9462,22 +9532,90 @@ function garageUpgradeMesh161(mesh){
 }
 function garageEmu162(){return !S.job&&!garageHome162&&$('garageOrders162')?.open&&$('cargoSelect')?.value==='local044'}
 function loadGarageLocomotive4(scene){
+ const cab=scene.stockCab317=[];
+ scene.counts[6]=scene.counts[7]=0;
+ const mount=(i,m)=>{
+  const geometry=m.locoCab071;
+  if(geometry){cab[i]={mask:geometry.mask,face:geometry.face,side:geometry.side};loadGarageMesh4(scene,i+5,geometry.panes)}
+  loadGarageMesh4(scene,i,m);
+ };
  if(garageEmu162()){
   for(const [i,kind] of [[1,'head'],[2,'motor']]){
    const m=new Mesh3D(58000);m.captureCabShell077=kind==='head';emuGeometry040(m,kind,true,false);
-   if(m.captureCabShell077){makeLocoCab071(m,'ЭД4М',true,{lead:true});m.transform(0,0,0);drawGarageJoint164(m,7.83,.46,true)}
-   loadGarageMesh4(scene,i,m)
+   if(m.captureCabShell077){makeLocoCab071(m,'ЭД4М',true,{lead:true},false);m.transform(0,0,0);drawGarageJoint164(m,7.83,.46,true)}
+   mount(i,m);
   }
   return
  }
- const front=new Mesh3D(98000);loco3D(front,0,true,true,locomotivePaintKey032(),false);front.transform(0,0,0);garageUpgradeMesh161(front);
- if(S.loco!=='ВЛ23'){
-  drawGarageJoint164(front,locoCouplerHalf070(S.loco),.91,false);
+ const build=(front)=>{
+  const m=new Mesh3D(98000);m.captureCabShell077=true;loco3D(m,0,front,true,locomotivePaintKey032(),false);
+  makeLocoCab071(m,S.loco,front,null,false);m.transform(0,0,0);garageUpgradeMesh161(m);
+  if(front&&S.loco!=='ВЛ23')drawGarageJoint164(m,locoCouplerHalf070(S.loco),.91,false);
+  return m;
+ };
+ mount(1,build(true));
+ if(S.loco!=='ВЛ23')mount(2,build(false));else scene.counts[2]=0;
+}
+function garageInteriorGlass317(){
+ const m=new Mesh3D(260);
+ for(const side of [-1,1]){
+  m.quad([side*.085,3.54,-.055],[side*1.29,3.54,-.055],[side*1.29,4.69,-.055],[side*.085,4.69,-.055],'#709ca9');
+  const x=side*1.367;
+  m.quad([x,3.70,-.31],[x,3.70,-2.50],[x,4.73,-2.50],[x,4.73,-.31],'#709ca9');
  }
- loadGarageMesh4(scene,1,front);
- if(S.loco!=='ВЛ23'){
-  const back=new Mesh3D(98000);loco3D(back,0,false,true,locomotivePaintKey032(),false);back.transform(0,0,0);garageUpgradeMesh161(back);loadGarageMesh4(scene,2,back)
- }else scene.counts[2]=0;
+ return m;
+}
+function garageFront317(){
+ return garageEmu162()?17.2:S.loco==='ВЛ23'?4.6+locoLength125(S.loco)*.5:9.2+locoLength125(S.loco)*.5;
+}
+function garageVisualAnchors317(info){
+ const slots=garageStockSlots164(),front=garageFront317(),bench=6+info.variant*1.7;
+ return {talk:[3.49,1.52,front+.71],work:[[info.toolSide*1.56,.74,slots[0][1]+3.85],
+  [-info.toolSide*1.56,.72,(slots[1]?.[1]??slots[0][1])-3.72],[info.toolSide*7.9,1.05,bench]]};
+}
+function garageConversation317(m,x,z,yaw,t,actor){
+ const speaking=Math.floor(t/2.65)%2===actor,move=speaking?Math.sin(t*5.7):.25*Math.sin(t*2.7),nod=Math.sin(t*(speaking?3.7:2.1)+actor);
+ const uniform=actor===0?'#344852':'#516269',vest=actor===0?'#516674':'#687879',skin=actor===0?'#c29878':'#cda17d';
+ m.transform(x,0,z,yaw);
+ m.box(0,.01,0,.60,.015,.68,'#494c44');
+ for(const side of [-1,1]){
+  m.beam([side*.125,.92,-.008],[side*.135,.14,.012+side*.045],.149,'#313b40');
+  m.box(side*.135,.077,.082+side*.045,.17,.14,.29,'#30332f');
+ }
+ m.box(0,1.21,.014,.438,.59,.27,uniform);
+ m.box(0,1.32,.15,.354,.17,.024,vest);
+ m.box(-.07,1.38,.165,.11,.027,.014,'#bac4c0');
+ const e=[.30,1.21,.032+move*.12],h=[.255,1.12+(speaking?.16:.033)*nod,.19+move*.10];
+ m.beam([.19,1.39,.018],e,.117,uniform);m.beam(e,h,.089,uniform);m.box(...h,.078,.099,.098,skin);
+ m.beam([-.19,1.38,.02],[-.27,1.16,.045],.111,uniform);
+ m.beam([-.27,1.16,.045],[-.22,1.00,.07],.084,uniform);m.box(-.22,1.00,.07,.075,.09,.089,skin);
+ m.cylinder(0,1.63+nod*.016,.03+nod*.015,.111,.24,skin,10,'y');
+ m.cylinder(0,1.765+nod*.016,.021,.132,.065,uniform,10,'y');m.box(0,1.735+nod*.016,.123,.233,.021,.151,uniform);
+ if(speaking)m.box(0,1.572+nod*.016,.141,.069,.021+Math.abs(move)*.012,.013,'#705348');
+}
+function garageWheelWorker317(m,[contact,y,z],t,kind){
+ const side=Math.sign(contact)||1,reach=Math.sin(t*(kind===0?3.5:4.15)+kind)*.12,
+  face=-side*Math.PI*.5,work=kind===0?'#546864':'#476f7a',skin='#c69c74',orange=kind===0?'#d18a45':'#b9a057';
+ m.transform(side*2.48,0,z+.04,face);
+ m.box(0,.01,0,.68,.014,1.02,'#4c4a44');
+ m.box(-.47,.15,-.17,.32,.29,.45,'#9b5742');m.box(-.47,.30,-.18,.18,.033,.08,'#424d4e');
+ for(const side of [-1,1]){
+  const hip=[side*.132,.52,-.095],knee=[side*.158,.26,.23],boot=[side*.17,.08,side<0?.29:-.16];
+  m.beam(hip,knee,.156,work);m.beam(knee,boot,.117,work);m.box(...boot,.17,.14,.29,'#393c39');
+ }
+ m.box(0,.72,.10,.41,.42,.25,work);m.box(0,.79,.19,.427,.15,.228,orange);
+ m.cylinder(0,.998,.19+reach*.22,.105,.23,skin,9,'y');
+ m.cylinder(0,1.125,.19,.14,.066,orange,10,'y');m.box(0,1.096,.295,.25,.026,.13,orange);
+ const elbow=[.25,.78,.34],hand=[.19,y-.02,.71+reach];
+ m.beam([.17,.86,.16],elbow,.121,work);m.beam(elbow,hand,.086,work);m.box(...hand,.081,.087,.09,skin);
+ m.beam([-.17,.86,.16],[-.26,.60,.38],.115,work);m.beam([-.26,.60,.38],[-.15,.59,.41],.086,work);
+ m.beam([hand[0],hand[1],hand[2]],[.16,y+.038+reach*.31,.94],.043,'#a8b5b4');
+ if(kind===0){
+  m.box(.16,y+.038,.935,.141,.056,.064,'#a8b5b4');
+  m.box(.103,y+.059,.973,.036,.048,.086,'#a8b5b4');m.box(.217,y+.059,.973,.036,.048,.086,'#a8b5b4');
+ }else{
+  m.box(.16,y+.025,.951,.102,.069,.131,'#344144');m.box(.16,y+.024,1.023,.074,.047,.044,'#e1c582');
+ }
 }
 function garageFigure161(m,x,z,yaw,t,variant,task){
  const step=task?0:Math.sin(t*7.0+variant),reach=task?Math.sin(t*4.1):step,
@@ -9500,11 +9638,14 @@ function garageFigure161(m,x,z,yaw,t,variant,task){
  if(task)m.box(.31,1.14,.33+reach*.17,.052,.044,.16,'#b1b8ab');
 }
 function buildGarageCrew161(info,t,mesh){
- const m=mesh.clear(),z0=-7+12*Math.sin(t*.15+.31+info.id*.07),z1=2+11*Math.sin(t*.13+2.6+info.id*.11),
-   bench=6+info.variant*1.7;
+ const m=mesh.clear(),z0=-9+9*Math.sin(t*.15+.31+info.id*.07),points=garageVisualAnchors317(info),
+  [, ,talkZ]=points.talk;
+ // Keep the remaining aisle walker clear of the two crouched specialists.
  garageFigure161(m,-info.toolSide*5.45,z0,Math.cos(t*.15+.31+info.id*.07)>=0?0:Math.PI,t,0,false);
- garageFigure161(m,info.toolSide*4.22,z1,Math.cos(t*.13+2.6+info.id*.11)>=0?0:Math.PI,t,1,false);
- garageFigure161(m,info.toolSide*6.92,bench-.39,info.toolSide*Math.PI/2,t,2,true);
+ garageFigure161(m,info.toolSide*6.92,points.work[2][2]-.39,info.toolSide*Math.PI/2,t,2,true);
+ garageWheelWorker317(m,points.work[0],t,0);garageWheelWorker317(m,points.work[1],t,1);
+ if(garageLook161.mode==='orbit')garageConversation317(m,4.26,talkZ+.29,-1.96,t,0);
+ garageConversation317(m,2.72,talkZ-.29,1.18,t,1);
  return m;
 }
 function refreshGarageScene161(scene){
@@ -9517,10 +9658,11 @@ function refreshGarageScene161(scene){
  if(garageLook161.mode==='cab'&&(!scene.counts[4]||scene.cabModel164!==driverCabModel164())){
   scene.cabModel164=driverCabModel164();loadGarageMesh4(scene,4,buildDriverCab148(scene.cabModel164));
   const face=new Mesh3D(14000);buildDriverFaces148(face,0,'red',0,8,8);loadGarageMesh4(scene,5,face);
+  if(!scene.counts[8])loadGarageMesh4(scene,8,garageInteriorGlass317());
  }
 }
 function garageCameraPose161(aspect){
- const q=garageLook161,frontZ=garageEmu162()?17.2:S.loco==='ВЛ23'?4.6+locoLength125(S.loco)*.5:9.2+locoLength125(S.loco)*.5;
+ const q=garageLook161,frontZ=garageFront317();
  if(q.mode==='cab'||q.mode==='walk'){
   const eye=q.mode==='cab'?[.64,4.06,frontZ-2.16]:[q.walkX,1.69,q.walkZ],f=Math.cos(q.pitch);
   const target=[eye[0]+Math.sin(q.yaw)*f,eye[1]+Math.sin(q.pitch),eye[2]+Math.cos(q.yaw)*f];
@@ -9543,10 +9685,11 @@ function drawGarageCanvas4(t=performance.now()){
   const r=host.getBoundingClientRect(),scale=garagePixelScale163(r.width,r.height),
    w=Math.max(1,Math.round(r.width*scale)),h=Math.max(1,Math.round(r.height*scale));
   if(c.width!==w||c.height!==h){c.width=w;c.height=h}
-  const tick=Math.floor(t/48),info=scene.info;
-  if(tick!==garageCrewTick161){
-   garageCrewTick161=tick;garageTime161=tick*.048;
-   loadGarageMesh4(scene,3,buildGarageCrew161(info,garageTime161,scene.crewMesh??(scene.crewMesh=new Mesh3D(18000))));
+  const tick=Math.floor(t/48),info=scene.info,cab=garageLook161.mode==='cab',
+   crewKey=scene.locoKey+':'+garageLook161.mode;
+  if(tick!==garageCrewTick161||scene.crewLookKey317!==crewKey){
+   garageCrewTick161=tick;garageTime161=tick*.048;scene.crewLookKey317=crewKey;
+   loadGarageMesh4(scene,3,buildGarageCrew161(info,garageTime161,scene.crewMesh??(scene.crewMesh=new Mesh3D(48000))));
   }
   const gl=scene.gl,{program,loc,buffers,counts}=scene,aspect=w/h,view=garageCameraPose161(aspect);
   scene.view=view;try{tickGarageSound164(view)}catch(_){endGarageSound164()}
@@ -9554,13 +9697,26 @@ function drawGarageCanvas4(t=performance.now()){
   gl.viewport(0,0,w,h);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(.09,.084,.085,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.useProgram(program);gl.uniformMatrix4fv(loc.m,false,multiply(perspective(view.fov,aspect,.075,100),lookAt(view.eye,view.target)));
   gl.uniform3fv(loc.amber,info.warm);gl.uniform3fv(loc.mist,info.cool);gl.uniform2f(loc.rows,info.lightShift,info.posts);
-  const cab=garageLook161.mode==='cab';
-  for(const [i,z] of [[0,0],...garageStockSlots164().filter(([i])=>!cab||i!==1),[3,0],...(cab?[[4,view.frontZ],[5,view.frontZ]]:[])]){
-   if(!counts[i])continue;
-   gl.bindBuffer(gl.ARRAY_BUFFER,buffers[i]);
-   for(const [k,offset] of [['p',0],['n',12],['c',24]]){gl.enableVertexAttribArray(loc[k]);gl.vertexAttribPointer(loc[k],3,gl.FLOAT,false,36,offset)}
-   gl.uniform1f(loc.z,z);gl.uniform1f(loc.fixedLight,i>=4?.9:i===0?0:.45);gl.drawArrays(gl.TRIANGLES,0,counts[i]);
-  }
+  gl.uniform3fv(loc.eye317,view.eye);
+  const slots=garageStockSlots164().filter(([i])=>!cab||i!==1),
+   draw=(i,z,layer=0)=>{
+    if(!counts[i])return;
+    if(layer===1){
+     const g=scene.stockCab317[i];gl.uniform4fv(loc.mask317,g.mask);gl.uniform4fv(loc.face317,g.face);gl.uniform4fv(loc.side317,g.side);
+    }
+    gl.uniform1f(loc.layer317,layer);gl.bindBuffer(gl.ARRAY_BUFFER,buffers[i]);
+    for(const [k,offset] of [['p',0],['n',12],['c',24]]){gl.enableVertexAttribArray(loc[k]);gl.vertexAttribPointer(loc[k],3,gl.FLOAT,false,36,offset)}
+    gl.uniform1f(loc.z,z);gl.uniform1f(loc.fixedLight,i>=4?.9:i===0?0:.45);gl.drawArrays(gl.TRIANGLES,0,counts[i]);
+   };
+  draw(0,0);
+  for(const [i,z] of slots)draw(i,z,scene.stockCab317?.[i]?1:0);
+  draw(3,0);
+  if(cab){draw(4,view.frontZ);draw(5,view.frontZ)}
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+  try{
+   for(const [i,z] of slots.sort((a,b)=>Math.abs(view.eye[2]-b[1])-Math.abs(view.eye[2]-a[1])))draw(i+5,z,2);
+   if(cab)draw(8,view.frontZ,3);
+  }finally{gl.depthMask(true);gl.disable(gl.BLEND)}
   if(post)finishGarageEdgeAA163(scene,w,h);
   c.hidden=false;$('garageFallback').hidden=true;scene.ready=true;syncGarageSticks163();
  }catch(e){
