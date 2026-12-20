@@ -471,7 +471,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-3.0.25';
+const PERM_VL_ALPHA_BUILD='beta-3.0.26';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -3857,6 +3857,11 @@ function stationInbound321(st){
  return rows.sort((a,b)=>a.gap-b.gap||a.botId-b.botId);
 }
 const stationSigns321={program:null,gl:null,textures:new Map(),placements:new Map(),trackHistory:new Map(),job:null};
+function stationHasLiveBoard326(st){
+ if(!st||st.op)return false;
+ const m=stationMetaFor4(st.id);
+ return ['terminal','sorting','city'].includes(m.kind)||m.tracks>=7;
+}
 function stationSignPlaces321(st,dir){
  const cache=stationSigns321.placements,key=st.id+':'+dir;
  if(cache.has(key))return cache.get(key);
@@ -3883,7 +3888,7 @@ function stationSignPlaces321(st,dir){
  }
  if(!shelter)push(center-half,-1,width,h);
  push(center+half,1,width,h);
- if(major)rows.push(...terminalBoardPlaces323(st,dir));
+ if(stationHasLiveBoard326(st))rows.push(...terminalBoardPlaces323(st,dir));
  cache.set(key,rows);return rows;
 }
 // Use the very same station structure definitions as the renderer, rather
@@ -3918,6 +3923,29 @@ function terminalBoardSolid323(p,boxes,dir,st){
 }
 function terminalBoardPlaces323(st,dir){
  const center=st.km*WORLD_PER_KM*dir,boxes=terminalBoardStructures323(st,dir),rows=[];
+ if(st.id!==0&&st.id!==68){
+  // Regional stops get one board at the passenger platform rather than a
+  // terminal-size structure in a throat. The two faces share one live texture.
+  const primary=trackX(center)+PLAYER_LANE4;
+  const slabs=paxSlabs061(st,dir).slice().sort((a,b)=>Math.abs(a.x-primary)-Math.abs(b.x-primary));
+  const places=[];
+  for(const slab of slabs)for(const dz of [-9,12,-20,24,0,-31,33]){
+   const z=slab.z+dz*slab.cs;
+   places.push([slab.x+dz*slab.sn,z,slab.y]);
+  }
+  for(const dz of [-14,16,-24,25,-40,42,-55,57])for(const side of [-1,1]){
+   const z=center+dz,offsets=clearanceRails034(z,dir,st),edge=side<0?Math.min(...offsets):Math.max(...offsets);
+   places.push([edge+side*3.35,z,trackHeight(z)],[edge+side*5.2,z,trackHeight(z)]);
+  }
+  for(const [x,z,floor] of places){
+   const yaw=trackYaw(z);
+   for(const base of [3.76,4.24,4.7]){
+    const p={x,z,y:floor+base,w:10.4,h:2.68,ax:Math.sin(yaw),az:Math.cos(yaw),led:true,mount:1};
+    if(terminalBoardSolid323(p,boxes,dir,st))return [p];
+   }
+  }
+  return rows;
+ }
  // Perm's island station has two widely separated rail groups. Give each
  // group its own board. Ekaterinburg has one compact group, so one board
  // serves it without two faces competing in the same sightline.
@@ -4030,6 +4058,16 @@ function stationSignTexture321(gl,b,st,led){
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,led?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);row.content=content;
 }
+function liveBoardInView326(p,front,m){
+ // Reject only if every corner of the face is outside the same clip plane.
+ // Keep partially visible boards, including at the near plane.
+ const z=p.z-front,h=p.h*.5,wx=p.ax*p.w*.5,wz=p.az*p.w*.5;
+ for(let a=0;a<3;a++)for(let d=-1;d<=1;d+=2){
+  const A=m[3]+d*m[a],B=m[7]+d*m[a+4],C=m[11]+d*m[a+8],D=m[15]+d*m[a+12];
+  if(A*p.x+B*p.y+C*z+D+Math.abs(A*wx+C*wz)+Math.abs(B*h)<-.002)return false;
+ }
+ return true;
+}
 function drawStationSigns321(front,dir,view){
  if(!GL||!S.job||menuPreviewActive4)return;
  const near=stops.filter(st=>Math.abs(st.km*WORLD_PER_KM*dir-front)<300)
@@ -4055,7 +4093,7 @@ function drawStationSigns321(front,dir,view){
  gl.useProgram(b.shader);gl.uniformMatrix4fv(b.m,false,view.matrix);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(b.img,0);
  gl.bindBuffer(gl.ARRAY_BUFFER,b.buffer);gl.enableVertexAttribArray(b.a);gl.vertexAttribPointer(b.a,2,gl.FLOAT,false,0,0);
  for(const st of near)for(const p of stationSignPlaces321(st,dir)){
-  if(p.led&&Math.abs(p.z-front)>170)continue;
+  if(p.led&&(Math.abs(p.z-front)>170||!liveBoardInView326(p,front,view.matrix)))continue;
   stationSignTexture321(gl,b,st,p.led);
   gl.uniform3f(b.p,p.x,p.y,p.z-front);gl.uniform2f(b.size,p.w,p.h);gl.uniform2f(b.axis,p.ax,p.az);
   const face=p.ax*(view.eye[2]+front-p.z)-p.az*(view.eye[0]-p.x);
@@ -6052,13 +6090,10 @@ function routeMarkerPlan321(front,dir){
   const at=list.findIndex(m=>Math.abs(m.z-z)<3&&Math.abs(m.lane-lane)<2);
   if(at<0)list.push({z,lane,label,type,station,km});else if(type==='station')list[at]={z,lane,label,type,station,km};
  };
- const far=low?4:7,near=low?1.15:1.75;
+ const far=low?4:7;
  for(let km=Math.ceil(1433.4+centerKm-far);km<=1433.4+centerKm+far;km++)
   emit(km-1433.4,-1,km+' КМ','chainage');
- const stride=low?2:1;
- for(let n=Math.ceil((1433.4+centerKm-near)*10/stride)*stride;n<=(1433.4+centerKm+near)*10;n+=stride){
-  if(n%10)emit(n/10-1433.4,1,(n%10)*100+' М','distance');
- }
+ // Keep kilometre plates and named-station approach markers; no repeated hectometre plates.
  for(const st of stations)for(const d of [-1,1])for(const left of [.5,1.0]){
   const km=st.km+d*left;if(Math.abs(km-centerKm)<far)emit(km,d*dir,left===.5?'500 М':'1 КМ','station',st.id);
  }
@@ -11651,10 +11686,12 @@ function trafficPortalFind037(bot,preferred,scheduled=null){
  }
  return false;
 }
-function trainPose037(front,dir,loco,count,bot=null,emu=false){
+function trainPose037(front,dir,loco,count,bot=null,emu=false,probeZ=null){
  const result=[],single=loco==='ВЛ23';
  function add(offset,length,width,height){
-  const z=front-dir*offset,x=bot?trackX(z)+laneAt4(bot,z):playerTrackX4(z),yaw=bot?routeYawForBot4(bot,z):playerTrackYaw4(z);
+  const z=front-dir*offset;
+  if(probeZ!==null&&Math.abs(z-probeZ)>length+4)return;
+  const x=bot?trackX(z)+laneAt4(bot,z):playerTrackX4(z),yaw=bot?routeYawForBot4(bot,z):playerTrackYaw4(z);
   result.push({x,y:trackHeight(z),z,length,width,height,ux:Math.sin(yaw),uz:Math.cos(yaw)});
  }
  // An ED4M does not share the locomotive-and-wagon shell: use the same
@@ -12992,27 +13029,136 @@ function stationWalkDeck325(w,x,z){
  }
  return null;
 }
-function stationWalkFloor325(w,x,z){return Math.max(terrainHeight(x,z),stationWalkDeck325(w,x,z)??-Infinity)}
-function stationWalkPointSafe325(w,x,z){
- if(Math.abs(z-w.doorZ)>27||Math.abs(x-w.doorX)>12)return false;
- const save=w.railSections??(w.railSections=new Map()),key=Math.round(z*4);
- let rails=save.get(key);
- if(!rails){rails=clearanceRanges034(key*.25,w.dir,.18,w.st);save.set(key,rails)}
- if(rails.some(([a,b])=>x+.24>a&&x-.24<b))return false;
- const y=stationWalkFloor325(w,x,z);
- return !w.walls.some(b=>x+.23>b[0]&&x-.23<b[3]&&y+1.68>b[1]&&y+.07<b[4]&&z+.23>b[2]&&z-.23<b[5]);
+const stationWalkRadius326=.24,stationWalkStep326=1.13;
+function stationWalkLimit326(w,x,z){
+ return Math.abs(x-w.doorX)<=(w.reachX||105)&&z>=w.doorZ-(w.reachBack||145)&&z<=w.doorZ+125;
 }
+function stationWalkSolids326(w){
+ const cells=new Map(),side=5,st=w.st,dir=w.dir,center=st.km*WORLD_PER_KM*dir,minZ=w.doorZ-w.reachBack-4,maxZ=w.doorZ+130;
+ const index=(x,z)=>Math.floor(x/side)+':'+Math.floor(z/side);
+ const mesh={
+  platforms334:[],
+  transform(x,y,z,yaw=0){this.x=x;this.y=y;this.z=z;this.c=Math.cos(yaw);this.s=Math.sin(yaw);return this},
+  box(lx,ly,lz,ww,h,ll){
+   if(h<.045||ww<.026||ll<.026)return;
+   const x=this.x+lx*this.c+lz*this.s,z=this.z-lx*this.s+lz*this.c,y=this.y+ly,
+    hx=(Math.abs(this.c)*ww+Math.abs(this.s)*ll)*.5,hz=(Math.abs(this.s)*ww+Math.abs(this.c)*ll)*.5;
+   if(z+hz<minZ||z-hz>maxZ||Math.abs(x-w.doorX)>w.reachX+hx+2)return;
+   const base=terrainHeight(x,z);if(y+h*.5<base+.08||y-h*.5>base+3.15)return;
+   const q={x,y,z,hw:ww*.5,hh:h*.5,hl:ll*.5,c:this.c,s:this.s};
+   for(let i=Math.floor((x-hx-.27)/side);i<=Math.floor((x+hx+.27)/side);i++)for(let j=Math.floor((z-hz-.27)/side);j<=Math.floor((z+hz+.27)/side);j++){
+    const k=i+':'+j,o=cells.get(k);if(o)o.push(q);else cells.set(k,[q]);
+   }
+  },
+  cylinder(x,y,z,r,len,col,segments,axis='y'){this.box(x,y,z,axis==='x'?len:r*2,axis==='y'?len:r*2,axis==='z'?len:r*2)},
+  quad(){},tri(){},cone(){},
+  beam(a,b,w){
+   const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2];
+   if(Math.abs(dy)>.58&&Math.hypot(dx,dz)<Math.abs(dy)*.38)
+    this.box((a[0]+b[0])*.5,(a[1]+b[1])*.5,(a[2]+b[2])*.5,w+Math.abs(dx),Math.abs(dy)+w,w+Math.abs(dz));
+  }
+ };
+ if(st.op)stationExtras11(mesh,st,center);
+ else{
+  const count=stationTrackCount4(st.id),half=stationYardLength4(st.id),yard=stationYardHalf4(st.id);
+  stationBuilding4(mesh,st,center,count,dir);drawPaxSlabs061(mesh,st,dir,false);
+  for(const z of [center-half+24,center+half-24])stationPortal4(mesh,z,count,st.id,dir);
+  for(const lane of stationOffsetsFor4(st.id))drawStationWire4(mesh,center,lane,st.id);
+  for(const s of [-1,1])for(let z=center-half+30;z<center+half-25;z+=18){
+   if(z<minZ-16||z>maxZ+16)continue;
+   const yaw=trackYaw(z),[hx,hz]=clearanceAxis034(.07,17,yaw);
+   mesh.transform(clearancePlace034(trackX(z)+s*yard,z,dir,hx,hz,st,s),trackHeight(z),z,yaw).box(0,.75,0,.07,1.5,17);
+  }
+  for(const p of stationSignPlaces321(st,dir))if(!p.attached)for(const d of [-.43,.43]){
+   const x=p.x+d*p.w*p.ax,z=p.z+d*p.w*p.az,y=terrainHeight(x,z),h=Math.max(.4,p.y-p.h*.44-y);
+   mesh.transform(x,y,z).box(0,h*.5,0,.24,h,.24);
+  }
+ }
+ const cell=Math.floor(w.doorZ/180)*180,r=330,sections=crossings11.map(k=>k*WORLD_PER_KM*dir);
+ const close=p=>p.z>=minZ-42&&p.z<=maxZ+42&&Math.abs(p.x-w.doorX)<w.reachX+42;
+ for(const p of settlementLots320(cell,dir,r,r,sections))if(close(p))drawSettlement320(mesh,p,dir);
+ for(const p of cityDistrictLots322(cell,dir,r,r,sections))if(close(p))drawCityDistrict322(mesh,p,dir);
+ for(const p of lineLandmarkWindow321(cell,dir,r,r)){
+  const z=p.z*dir,x=trackX(z)+p.side*p.d;
+  if(close({x,z}))drawLineLandmark321(mesh,p,dir);
+ }
+ if(st.id===0)drawPermCity071(mesh,cell,dir,r,r);
+ if([57,65,68].includes(st.id))drawEastTown206(mesh,st,center,dir);
+ return {cells,index};
+}
+function stationWalkFloor325(w,x,z){
+ const terrain=(w.ground?.(x,z)??terrainHeight(x,z)),deck=stationWalkDeck325(w,x,z)??-Infinity,
+  rows=w.railSections??(w.railSections=new Map()),key=Math.round(z*5);
+ let tracks=rows.get(key);
+ if(!tracks){
+  const zz=key*.2,base=trackX(zz);
+  tracks=railCandidatesAt1212(zz).map(lane=>base+lane);
+  for(const spur of serviceSpurs039(w.st)){const lane=spurOffset039(w.st,zz,w.dir,spur);if(Number.isFinite(lane))tracks.push(base+lane);}
+  rows.set(key,tracks);
+ }
+ let bed=-Infinity;
+ for(const edge of tracks){
+  const d=Math.abs(x-edge);
+  if(d<1.46)bed=Math.max(bed,trackHeight(z)+(Math.abs(d-.76)<.14?.32:.144));
+ }
+ return Math.max(terrain,deck,bed);
+}
+function stationWalkTrains326(w,x,z){
+ const front=playerFront4();
+ const intersects=b=>{
+  const dx=x-b.x,dz=z-b.z,
+   lateral=dx*b.uz-dz*b.ux,longitudinal=dx*b.ux+dz*b.uz;
+  return Math.abs(lateral)<b.width+stationWalkRadius326&&Math.abs(longitudinal)<b.length+stationWalkRadius326;
+ };
+ w.ownTrain??=trainPose037(front,1,S.loco,S.job.count,null,localPax044(S.job));
+ if(w.ownTrain.some(intersects))return 'player';
+ if(w.otherTrains==null){
+  w.otherTrains=[];
+  for(const b of traffic4.bots){
+   if(b.done)continue;
+   const [lo,hi]=botRange4(b);if(w.z<lo-13||w.z>hi+13)continue;
+   w.otherTrains.push(...trainPose037(b.z,b.dir,b.loco,b.count,b,isCommuterEmu040(b),w.z));
+  }
+ }
+ return w.otherTrains.some(intersects)?'moving':null;
+}
+function stationWalkGround326(w,x,z,previous=null){
+ if(!stationWalkLimit326(w,x,z)||stationWalkTrains326(w,x,z))return null;
+ let y=stationWalkFloor325(w,x,z);
+ const cells=w.solids?.cells,entries=cells?.get(w.solids.index(x,z))||[];
+ let obstacle=false;
+ for(const b of entries){
+  const dx=x-b.x,dz=z-b.z;
+  if(Math.abs(dx*b.c-dz*b.s)>=b.hw+stationWalkRadius326||
+     Math.abs(dx*b.s+dz*b.c)>=b.hl+stationWalkRadius326)continue;
+  const top=b.y+b.hh,bottom=b.y-b.hh;
+  if(top<=y+.035||bottom>=y+1.79)continue;
+  // Only short real features with footing near the current floor are
+  // climbable; do not jump through a doorway lintel, fence or wall.
+  if(top-y>.64||bottom>y+.38)return null;
+  y=Math.max(y,top+.011);obstacle=true;
+ }
+ if(previous!=null&&y-previous>stationWalkStep326)return null;
+ return {y,obstacle};
+}
+function stationWalkPointSafe325(w,x,z){return stationWalkGround326(w,x,z,w.floor??null)!==null}
 function stationWalkPlan325(st,front=playerFront4()){
  const dir=S.job.dir,doorZ=front-2.6,doorX=playerTrackX4(doorZ),
-  w={job:S.job,st,dir,doorZ,doorX,slabs:paxSlabs061(st,dir),walls:st.op?[]:terminalBoardStructures323(st,dir)};
+  w={job:S.job,st,dir,doorZ,doorX,x:doorX,z:doorZ,slabs:paxSlabs061(st,dir),reachX:105,
+   reachBack:Math.min(305,Math.max(145,length4(S.job.count,S.loco)+15)),
+   ground:roadGroundSampler318(sceneryChunkClose4(sceneryActive4,front,dir)?sceneryActive4.cell:Math.floor(front/180)*180)};
+ w.solids=stationWalkSolids326(w);
  // Prefer a real deck at the cab. A properly stopped train on a freight
  // road can instead step onto the nearby shoulder, never into another gauge.
  let winner=null;
  for(const dz of [0,-1.2,1.2,-2.4,2.4,-3.6,3.6])for(const side of [-1,1])for(const dx of [2.4,2.65,2.9,3.15,3.45,3.85,4.35]){
   const z=doorZ+dz,x=playerTrackX4(z)+side*dx;
-  if(!stationWalkPointSafe325(w,x,z))continue;
+  const floor=stationWalkGround326(w,x,z);
+  if(!floor)continue;
+  const rail=stationWalkFloor325(w,x,z),deck=stationWalkDeck325(w,x,z);
+  if(deck===null&&rail>terrainHeight(x,z)+.40)continue;
   const score=Math.abs(dz)*.74+dx+(stationWalkDeck325(w,x,z)===null?1.8:0);
-  if(!winner||score<winner.score)winner={x,z,side,score};
+  if(!winner||score<winner.score)winner={x,z,side,score,floor:floor.y,eyeFeet:floor.y,hop:0};
  }
  if(!winner)return null;
  return Object.assign(w,winner,{entryX:winner.x,entryZ:winner.z,yaw:playerTrackYaw4(winner.z)+winner.side*.18,pitch:-.07,keys:new Set(),vx:0,vz:0,last:null});
@@ -13040,10 +13186,10 @@ function leaveStationWalk325(showCab=true){
  $('cameraBtn').textContent='Камера: '+cameraNames[camera3D.mode];lastRenderSignature='';
 }
 function stationWalkRenderKey325(){
- const w=stationWalkActive325();return w?[w.x,w.z,w.yaw,w.pitch].join(','):''
+ const w=stationWalkActive325();return w?[w.x,w.z,w.yaw,w.pitch,w.eyeFeet,w.hop].join(','):''
 }
 function stationWalkCamera325(front,aspect){
- const w=stationWalk325,y=stationWalkFloor325(w,w.x,w.z)+1.66,eye=[w.x,y,w.z-front],p=Math.cos(w.pitch);
+ const w=stationWalk325,y=(w.eyeFeet??stationWalkFloor325(w,w.x,w.z))+(w.hop||0)+1.66,eye=[w.x,y,w.z-front],p=Math.cos(w.pitch);
  const target=[eye[0]+Math.sin(w.yaw)*p,y+Math.sin(w.pitch),eye[2]+Math.cos(w.yaw)*p];
  return {eye,target,matrix:multiply(perspective(Math.PI/2.95,aspect,.075,5200),lookAt(eye,target))};
 }
@@ -13056,8 +13202,13 @@ function moveStationWalk325(w,forward,side){
   n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.14));
  for(let step=0;step<n;step++){
   const x=w.x+dx/n,z=w.z+dz/n;
-  if(stationWalkPointSafe325(w,x,w.z))w.x=x;
-  if(stationWalkPointSafe325(w,w.x,z))w.z=z;
+  const advance=(nx,nz)=>{
+   const next=stationWalkGround326(w,nx,nz,w.floor??null);if(!next)return;
+   const delta=next.y-(w.floor??next.y);
+   if(delta>.18)w.hop=Math.max(w.hop||0,Math.min(.20,delta*.24));
+   w.x=nx;w.z=nz;w.floor=next.y;
+  };
+  advance(x,w.z);advance(w.x,z);
  }
 }
 function stepStationWalk325(t){
@@ -13071,7 +13222,15 @@ function stepStationWalk325(t){
   const want=target[i]/m*2.85;w[name]+=(want-w[name])*(1-Math.exp(-dt*(want?10.5:15)));
   if(Math.abs(w[name])<.001&&!want)w[name]=0;
  }
+ w.otherTrains=null;
+ if(stationWalkTrains326(w,w.x,w.z)==='moving'){
+  leaveStationWalk325(true);updateUI();toast('К пути подошёл поезд. Вы вернулись в кабину.');return;
+ }
  if(w.vx||w.vz)moveStationWalk325(w,w.vz*dt,w.vx*dt);
+ w.eyeFeet+=(w.floor-w.eyeFeet)*(1-Math.exp(-dt*17));
+ w.hop*=Math.exp(-dt*10);
+ if(Math.abs(w.eyeFeet-w.floor)<.001)w.eyeFeet=w.floor;
+ if(w.hop<.001)w.hop=0;
  w.yaw+=clamp(target[2],-1,1)*2.16*dt;
  w.pitch=clamp(w.pitch+cameraVertical164(clamp(target[3],-1,1))*1.46*dt,-.73,.63);
 }
