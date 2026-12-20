@@ -10,7 +10,12 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
   await p.goto(process.env.PERM_URL||'http://127.0.0.1:8659/');
   await p.waitForFunction(()=>$('programBoot146')?.hidden,undefined,{timeout:50000});
   await p.locator('#menuNew').tap();if(await p.locator('#garageMenu').isVisible()){await p.locator('#garageMenu').tap();await p.locator('#menuNew').tap()}
-  if(await p.locator('#beginNewGame4').isVisible())await p.locator('#beginNewGame4').tap();
+  if(await p.locator('#beginNewGame4').isVisible()){
+   await p.locator('#startStation4').selectOption('0');
+   await p.locator('#startLoco4').selectOption('ВЛ10');
+   if(await p.locator('#confirmReset4').isVisible())await p.locator('#confirmReset4').check();
+   await p.locator('#beginNewGame4').tap()
+  }
   if(await p.locator('#garageContract').isVisible())await p.locator('#garageContract').tap();
   await p.locator('#cargoSelect').selectOption('local044');await p.locator('#destSelect').selectOption('68');await p.locator('#acceptBtn').tap();
   await p.waitForFunction(()=>S.mode==='running'&&!prepShift144&&!!S.job,undefined,{timeout:70000});
