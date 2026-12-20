@@ -1,0 +1,94 @@
+{
+  "depot-crew-3": {
+    "duration": 7.165,
+    "segments": [
+      {
+        "role": "driver",
+        "speaker": "denis",
+        "text": "Фонарь возьми. Под секцией темно, из прохода ничего не видно.",
+        "inPoint": 0.105,
+        "outPoint": 4.221
+      },
+      {
+        "role": "assistant",
+        "speaker": "dmitri",
+        "text": "Уже взял. Запасной лежит в кабине.",
+        "inPoint": 4.646,
+        "outPoint": 7.04
+      }
+    ],
+    "pause": {
+      "start": 4.221,
+      "end": 4.646
+    }
+  },
+  "depot-crew-4": {
+    "duration": 7.028,
+    "segments": [
+      {
+        "role": "driver",
+        "speaker": "denis",
+        "text": "Слышишь, как вентилятор гудит? Вчера такого звука не было.",
+        "inPoint": 0.105,
+        "outPoint": 3.921
+      },
+      {
+        "role": "assistant",
+        "speaker": "dmitri",
+        "text": "Слышу. Запишу в журнал, пусть посмотрят.",
+        "inPoint": 4.346,
+        "outPoint": 6.903
+      }
+    ],
+    "pause": {
+      "start": 3.921,
+      "end": 4.346
+    }
+  },
+  "depot-crew-5": {
+    "duration": 6.916,
+    "segments": [
+      {
+        "role": "driver",
+        "speaker": "denis",
+        "text": "На стекле опять наледь. Из кресла её почти не видно.",
+        "inPoint": 0.105,
+        "outPoint": 3.722
+      },
+      {
+        "role": "assistant",
+        "speaker": "dmitri",
+        "text": "Сейчас уберу. Заодно проверю дворники.",
+        "inPoint": 4.147,
+        "outPoint": 6.791
+      }
+    ],
+    "pause": {
+      "start": 3.722,
+      "end": 4.147
+    }
+  },
+  "depot-crew-6": {
+    "duration": 5.506,
+    "segments": [
+      {
+        "role": "driver",
+        "speaker": "denis",
+        "text": "Ты маршрут на сегодня посмотрел?",
+        "inPoint": 0.105,
+        "outPoint": 1.976
+      },
+      {
+        "role": "assistant",
+        "speaker": "dmitri",
+        "text": "Да. До Кунгура всё знакомо, дальше подсказывай.",
+        "inPoint": 2.401,
+        "outPoint": 5.381
+      }
+    ],
+    "pause": {
+      "start": 1.976,
+      "end": 2.401
+    }
+  }
+}
