@@ -12361,6 +12361,7 @@ function admitIdleService322(st,slot){
    if(!idlePortalFits324(b,front,gap>AI_VIEW4)||!botRailInvariant4(b)||!botConsistOnPhysicalRail1212(b)||spawnBotConflict129(b,42))continue;
    const end=st.op?center+d*185:center+d*(terminal?145:90);
    if(!commuterPathClear040(b,z,end))continue;
+   if(gap<AI_VIEW4&&(!separatedRoadFamily301(b)||botLineSignalLimit127(b,15)<14))continue;
    if(!st.op&&passingRoadOccupied203(st,b.arriveLane,b))continue;
    b.idleService322=st.id;b.committedPath036=true;
    t.idleSerial322=(t.idleSerial322||0)+1;roster.push(b);return b
