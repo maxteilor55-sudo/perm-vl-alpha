@@ -27,7 +27,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
     for(let n=1;n<40;n++){
      const a=sample(n*210-.01),b=sample(n*210+.01);
      maxFogJump=Math.max(maxFogJump,Math.abs(a.fog-b.fog));maxCloudJump=Math.max(maxCloudJump,Math.abs(a.cloud-b.cloud));
-     if(season!==3&&(a.w==='snow'||b.w==='snow'))throw Error('Snow outside winter');
+     if(season!==3&&(['snow','blizzard'].includes(a.w)||['snow','blizzard'].includes(b.w)))throw Error('Snow outside winter');
      if(season===3&&(a.w==='rain'||b.w==='rain'))throw Error('Rain on automatic winter front');
     }
    }
@@ -42,7 +42,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
    const rendered=[t-12,t,t+12].map(time=>{
     S.visualTime=time;const w={...weatherProfile312()};draw();
     if(!GL||contextBroken||GL.getError()!==GL.NO_ERROR||!weatherBuffer11)throw Error('WebGL weather render failed');
-    return {snow:w.snow,fog:weatherFog(),cloud:w.cloud,vertices:weatherMesh11.count/9,front:playerFront4()};
+    return {snow:w.snow,fog:weatherFog(),cloud:w.cloud,points:!!snowGpu320?.program,front:playerFront4()};
    });
    const before=sample(t);S.dayNumber++;const after=sample(t);
    if(JSON.stringify(before)!==JSON.stringify(after))throw Error('Midnight rolled the weather');
@@ -51,8 +51,24 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
   });
   assert.equal(profile.rendered[1].snow,.5);
   assert.notEqual(profile.rendered[0].fog,profile.rendered[2].fog);
-  assert.ok(Math.max(...profile.rendered.map(e=>e.vertices))<=(45+55)*36);
-  assert.ok(profile.rendered[1].vertices>Math.min(...profile.rendered.map(e=>e.vertices))&&profile.rendered[1].vertices<Math.max(...profile.rendered.map(e=>e.vertices)));
+  assert.ok(profile.rendered.some(e=>e.points),'GPU snow failed to link or draw');
+  const weatherGpu=await p.evaluate(()=>{
+   const gl=GL,existingDraw=gl.drawArrays,existingUpload=gl.bufferData,orig={...S};
+   const front=playerFront4(),view=cameraView3D(front,renderAspect),solar=railSolar032(S.time,3,S.pos,S.job.dir);
+   S.season=3;S.weatherMode='snow';const ordinary=weatherFog();S.weatherMode='blizzard';const blizzard=weatherFog();
+   drawSoftSnow320(front,view,solar);let uploads=0,draws=0,n=0;camera3D.mode=2;
+   gl.drawArrays=function(type,start,count){if(type!==gl.POINTS)throw Error('Snow must use a single point batch');draws++;n=Math.max(n,count);return existingDraw.call(this,type,start,count)};
+   gl.bufferData=function(...a){uploads++;return existingUpload.apply(this,a)};
+   try{
+    const pv=cameraView3D(front,renderAspect);
+    for(let i=0;i<30;i++){S.visualTime+=.02;drawSoftSnow320(front,pv,solar)}
+    const phase=Array.from(snowGpu320.phase);S.weatherMode='snow';S.visualTime+=.02;drawSoftSnow320(front,pv,solar);
+    const dist=Math.hypot(...Array.from(snowGpu320.phase, (s,i)=>s-phase[i]));
+    return {draws,uploads,n,blizzard,ordinary,dist,e:gl.getError(),summer:((S.season=1),weatherProfile312().snow)};
+   }finally{gl.drawArrays=existingDraw;gl.bufferData=existingUpload;Object.assign(S,orig);camera3D.mode=0;}
+  });
+  assert.equal(weatherGpu.draws,31);assert.equal(weatherGpu.uploads,0);
+  assert(weatherGpu.n<=456&&weatherGpu.n>=100&&weatherGpu.blizzard<weatherGpu.ordinary&&weatherGpu.dist<.5&&weatherGpu.e===0&&weatherGpu.summer===0,JSON.stringify(weatherGpu));
   await p.reload({waitUntil:'domcontentloaded'});await boot();
   const resumed=await p.evaluate(t=>{
    const liveTime=S.visualTime;S.visualTime=t;
@@ -63,9 +79,14 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
   assert.deepEqual(resumed.exact,profile.before);
   await p.locator('#menuContinue').tap();
   await p.evaluate(()=>settings());if(await p.locator('#settings151-image').count())await p.locator('#settings151-image').tap();
+  await p.locator('#weatherSelect4').selectOption('blizzard');
+  await p.reload({waitUntil:'domcontentloaded'});await boot();
+  assert.deepEqual(await p.evaluate(()=>({mode:S.weatherMode,w:weather4(),fog:weatherFog()})),{mode:'blizzard',w:'blizzard',fog:340});
+  await p.locator('#menuContinue').tap();
+  await p.evaluate(()=>settings());if(await p.locator('#settings151-image').count())await p.locator('#settings151-image').tap();
   await p.locator('#weatherSelect4').selectOption('clear');
   await p.reload({waitUntil:'domcontentloaded'});await boot();
   assert.deepEqual(await p.evaluate(()=>({mode:S.weatherMode,w:weather4(),fog:weatherFog()})),{mode:'clear',w:'clear',fog:2850});
-  assert.deepEqual(errors,[]);console.log(JSON.stringify(profile));
+  assert.deepEqual(errors,[]);console.log(JSON.stringify({profile,weatherGpu}));
  }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exit(1)});
