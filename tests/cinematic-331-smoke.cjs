@@ -35,7 +35,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
     S.job.dir=dir;S.pos=pos;S.job.count=count;
     const front=playerFront4();
     cineCut331(front);const ids=new Set();
-    for(let i=0;i<15;i++){
+    for(let i=0;i<cineShots331.length;i++){
      if(i){S.visualTime+=cineShots331[cine331.index].seconds+.01;cineAdvance331(front);}
      for(const zoom of [.22,1,1.8]){
       camera3D.zoom=zoom;
@@ -44,22 +44,31 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
       if(zoom===1)ids.add(v.cineShot);
      }
     }
-    if(ids.size!==15)throw Error('duplicate within shuffled reel');
+    if(ids.size!==cineShots331.length)throw Error('duplicate within shuffled reel');
     const last=cine331.index;cineCut331(front,1);
     if(cine331.index===last)throw Error('duplicate at boundary');
     cineCut331(front,-1);if(cine331.index!==last)throw Error('no back history');
    }
    camera3D.zoom=1;S.job.dir=1;S.pos=6.85;
    const f=playerFront4();cineCut331(f);
-   for(let i=0;i<15&&cine331.index!==2;i++)cineCut331(f,1);
+   for(let i=0;i<cineShots331.length&&cine331.index!==2;i++)cineCut331(f,1);
    const v1=cameraView3D(f,.45),q=cine331,v2=cameraView3D(f+50,.45);
    if(v1.eye[0]!==v2.eye[0]||Math.abs(v1.eye[2]-v2.eye[2]-50)>1e-8||v1.target[2]+f===v2.target[2]+f+50||q!==cine331)throw Error('trackside must remain anchored and pan');
+   S.job.count=32;cineCut331(f);for(let i=0;i<cineShots331.length&&cine331.index!==17;i++)cineCut331(f,1);
+   const fixed=cine331,clear=fixed.anchor+length4(S.job.count,S.loco)+25,origin=cameraView3D(f,.45).eye;
+   for(let z=f+24;z<clear;z+=24){
+    S.visualTime+=.82;
+    if(cineAdvance331(z)!==fixed)throw Error('cut before tail cleared');
+    const eye=cameraView3D(z,.45).eye;
+    if(eye[0]!==origin[0]||Math.abs(eye[2]+z-origin[2]-f)>.0001)throw Error('tripod drift');
+   }
+   S.visualTime+=1.4;if(cineAdvance331(clear)===fixed)throw Error('tripod failed to cut after tail');
    if(S.speed!==71||S.pos!==6.85)throw Error('camera mutated the train');
    S.pos=prev.pos;S.speed=prev.speed;S.visualTime=prev.clock;S.job.dir=prev.dir;S.paused=prev.pause;S.loco=prev.loco;S.job.count=prev.count;camera3D.zoom=prev.zoom;
    cineCut331(playerFront4());lastRenderSignature='';draw();
    return checked;
   });
-  assert.equal(results,5670);
+  assert.equal(results,6804);
   await p.screenshot({path:'/tmp/cine-qa/current.png'});
   await p.locator('#cameraBtn').tap();assert.match(await p.locator('#cameraBtn').textContent(),/Кабина/);
   assert.equal(await plus.getAttribute('aria-label'),'Приблизить');
@@ -70,6 +79,6 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
    cineManual332(1);return cine331.index!==0;
   }),true);
   assert.deepEqual(errors,[]);
-  console.log('Mobile UI and WebGL passed, 5670 camera poses; random cycles, two-way history, swipe, button labels and reduced motion passed.');
+  console.log('Mobile UI and WebGL passed, 6804 camera poses; random cycles, two-way history, swipe, button labels and reduced motion passed.');
  }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exit(1)});
