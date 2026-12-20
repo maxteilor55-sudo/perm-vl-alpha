@@ -400,6 +400,15 @@ main.shell .controls3d .job-actions #endTrip035{background:#232b2e;border-color:
 }
 
 .garage-pa164{position:absolute;z-index:2;pointer-events:none;top:calc(var(--garageSafeTop163,0px) + 35px);left:calc(var(--garageSafeLeft163,0px) + 11px);max-width:70%;padding:5px 8px;border-radius:6px;border:1px solid #c5b88e38;background:#111b20d9;color:#eadcc0;font-size:10px;letter-spacing:.04em}
+
+#stationWalkExit325{position:absolute;right:0;bottom:calc(100% + 8px);white-space:nowrap;min-height:38px;background:#1a3039e8;border-color:#acc58e8c;color:#e9f4d0}
+.station-walk-ui325{position:absolute;inset:0;z-index:5;pointer-events:none}
+.station-walk-ui325 .garage-sticks163{--garage-stick-row163:calc(18px + env(safe-area-inset-bottom) + var(--perm-tg-bottom,0px));z-index:7}
+.station-walk-ui325 .garage-stick163,.station-walk-actions325 button{pointer-events:auto}
+.station-walk-actions325{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:calc(28px + env(safe-area-inset-bottom) + var(--perm-tg-bottom,0px));display:grid;justify-items:end;gap:7px;max-width:57%}
+.station-walk-actions325 button{min-height:46px;background:#152b34ed;color:#eff8dd!important}
+#stationWalkStatus325{font-size:11px;padding:5px 8px;background:#13252edb;border-radius:7px;text-align:right}
+body.station-walking325 :is(.camera-controls,.speed-hud,.controls3d,.dispatch,.collapse-controls,.signal-hud,.route-telemetry4,.route-order12,.routebar,.progress){display:none!important}
 </style><link rel="stylesheet" href="assets/menu-alpha02.css"><link rel="stylesheet" href="assets/telegram-safe-021.css"><link rel="stylesheet" href="assets/cockpit-alpha03.css"><script id="telegramSdk065" src="https://telegram.org/js/telegram-web-app.js?63" async></script><style>#railRadio034[data-radio-role=dispatcher] b{color:#8ce3ff}#railRadio034[data-radio-role=driver] b{color:#f4c888}#railRadio034[data-radio-role=line] b{color:#c6cddd}</style>
 <style>.perm-avatar-art147,.perm-avatar-art147 *{pointer-events:none!important}</style>
 <style>.audio-mix155{margin:12px 0 16px;padding:12px;border:1px solid #ffffff27;border-radius:12px;background:#0a1a22aa}.audio-mix155 h3{margin:0 0 5px}.audio-mix155 .notice{margin:3px 0 7px}.audio-mix-row155{display:grid;grid-template-columns:1fr max-content;gap:0 8px;align-items:center;margin-top:8px}.audio-mix-row155 label{padding:0;margin:0;font-size:13px}.audio-mix-row155 output{color:#c4eafb;font-variant-numeric:tabular-nums}.audio-mix-row155 input[type=range]{grid-column:1/-1;width:100%;height:34px;margin:0;padding:0;accent-color:#6bc8e0;touch-action:pan-y}.audio-mix-row155 input:focus-visible{outline:2px solid #d6f1ff;outline-offset:2px}</style>
@@ -443,7 +452,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
  <div class="boot-card"><div class="boot-eyebrow">PERM VL · УРАЛЬСКАЯ СМЕНА</div><h1 id="programBootTitle146">Подготовка графики</h1><progress id="programBootMeter146" value="0" max="4" aria-label="Подготовка графики"></progress><p id="programBootStatus146" role="status">Запускаем игру…</p></div>
  </section><style>main.shell .controls3d .job-actions #endTrip035{background:#232b2e;border-color:#788588;color:#eee9db;font-weight:600;white-space:normal;line-height:1.15}</style><header><div class="brand">PERM–<b>VL</b> <span style="color:#a3c5bf">3D</span><div class="eyebrow">Уральская смена</div></div><div class="topbuttons"><button id="menuBtn" aria-label="Главное меню">☰</button><button id="trafficBtn" aria-label="Диспетчер">ДЦ</button><button id="mapBtn">Карта</button><button id="settingsBtn" aria-label="Настройки">Настройки</button><button id="helpBtn" aria-label="Управление">?</button><button id="fullscreenBtn">⛶</button></div></header>
 <main class="shell"><section class="stats"><div class="stat"><div class="eyebrow">На линии</div><strong id="location">Пермь II</strong></div><div class="stat"><div class="eyebrow">Касса</div><strong id="money">5 000 ₽</strong></div><div class="stat"><div class="eyebrow">Уральское время</div><strong id="clock">06:20</strong></div></section><span id="trainStat"></span>
-<section class="world"><canvas id="world" width="960" height="540" aria-label="Трёхмерный поезд, железная дорога и уральский пейзаж"></canvas><div id="fallbackScene" class="fallback-scene" hidden><div class="fb-sky"></div><div class="fb-clouds"></div><div class="fb-hills"></div><div class="fb-ground"></div><div class="fb-station"></div><div class="fb-catenary"></div><div class="fb-wire"></div><div class="fb-tracks"></div><div class="fb-ties"></div><div class="fb-loco"></div><div class="fb-cars"></div><div class="fb-snow"></div><div id="fallbackNote" class="fallback-note" hidden></div></div><div id="clouds3d" class="clouds3d"></div><div id="snow3d" class="snow3d" hidden></div><div id="cabOverlay" class="cab-overlay" hidden><div class="cab-windshield4"></div><div class="cab-dashboard4"><div class="cab-gauge4"><span id="cabSpeed4">0</span><small>КМ/Ч</small></div><div class="cab-gauge4"><span id="cabAmp4">0</span><small>ПОЗИЦИЯ</small></div><div class="cab-panel4"><div><span id="cabSignalLamp4" class="cab-signal4"></span><b id="cabSignalText4">ЗЕЛЁНЫЙ</b></div><div>Тормоз: <b id="cabBrake4">0%</b></div><div>До сигнала: <b id="cabSignalDist4">—</b></div><div>Уклон: <b id="cabGrade4">0.0‰</b></div><div>Напряжение: <b id="cabVolt4">3.0 кВ</b></div><div>ТМ: <b id="cabPipe12">5.0 бар</b></div><div>Ток: <b id="cabCurrent12">0 А</b></div><div>Масса: <b id="cabMass12">— т</b></div><div>Маршрут: <b id="cabRoute12">главный</b></div></div></div></div><div id="label3d0" class="world-label" hidden></div><div id="label3d1" class="world-label" hidden></div><div id="label3d2" class="world-label" hidden></div><div id="label3d3" class="world-label" hidden></div><div id="sceneLabel" class="scene-label"></div><div id="weatherLabel" class="scene-label scene-right"></div><div class="signal-hud" id="signalHUD"><i id="signalLamp"></i><div><b id="signalAspect">Путь свободен</b><small id="signalDistance">Следующий сигнал</small><span id="signalReason150" hidden></span></div></div><div id="routeOrder12" class="route-order12" hidden></div><div id="rain3d" class="rain3d" hidden></div><div id="cinematicFx" class="cinematic-fx"></div><div class="build-badge-ea">PERM VL ALPHA</div><div class="route-telemetry4"><span class="route-chip4">ПРОФИЛЬ <b id="routeGradeChip4">0.0‰</b></span><span class="route-chip4">ОГРАНИЧЕНИЕ <b id="routeLimitChip4">80</b></span><span class="route-chip4">СЛЕД. СТАНЦИЯ <b id="routeNextChip4">—</b></span></div><button id="collapseControls" class="collapse-controls" aria-label="Свернуть или развернуть управление">⌄</button><div class="speed-hud"><div class="speed"><strong id="speed">0</strong><span>км/ч<br>лимит <b id="limit">80</b></span></div><div class="meter"><div id="speedMeter"></div></div><small id="modeLabel">РУЧНОЕ УПРАВЛЕНИЕ</small></div><div class="camera-controls"><button id="cameraBtn">Камера: Обзор</button><span id="coachCameraStatus074" role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap"></span><button id="cabRadioToggle" type="button" aria-expanded="false" aria-controls="cabRadioPanel">Радио</button><button id="zoomOut3D" aria-label="Отдалить камеру">−</button><button id="zoomIn3D" aria-label="Приблизить камеру">+</button></div><section id="cabRadioPanel" class="cab-radio-panel" role="dialog" aria-modal="false" aria-label="Радио в кабине" hidden>
+<section class="world"><canvas id="world" width="960" height="540" aria-label="Трёхмерный поезд, железная дорога и уральский пейзаж"></canvas><div id="fallbackScene" class="fallback-scene" hidden><div class="fb-sky"></div><div class="fb-clouds"></div><div class="fb-hills"></div><div class="fb-ground"></div><div class="fb-station"></div><div class="fb-catenary"></div><div class="fb-wire"></div><div class="fb-tracks"></div><div class="fb-ties"></div><div class="fb-loco"></div><div class="fb-cars"></div><div class="fb-snow"></div><div id="fallbackNote" class="fallback-note" hidden></div></div><div id="clouds3d" class="clouds3d"></div><div id="snow3d" class="snow3d" hidden></div><div id="cabOverlay" class="cab-overlay" hidden><div class="cab-windshield4"></div><div class="cab-dashboard4"><div class="cab-gauge4"><span id="cabSpeed4">0</span><small>КМ/Ч</small></div><div class="cab-gauge4"><span id="cabAmp4">0</span><small>ПОЗИЦИЯ</small></div><div class="cab-panel4"><div><span id="cabSignalLamp4" class="cab-signal4"></span><b id="cabSignalText4">ЗЕЛЁНЫЙ</b></div><div>Тормоз: <b id="cabBrake4">0%</b></div><div>До сигнала: <b id="cabSignalDist4">—</b></div><div>Уклон: <b id="cabGrade4">0.0‰</b></div><div>Напряжение: <b id="cabVolt4">3.0 кВ</b></div><div>ТМ: <b id="cabPipe12">5.0 бар</b></div><div>Ток: <b id="cabCurrent12">0 А</b></div><div>Масса: <b id="cabMass12">— т</b></div><div>Маршрут: <b id="cabRoute12">главный</b></div></div></div></div><div id="label3d0" class="world-label" hidden></div><div id="label3d1" class="world-label" hidden></div><div id="label3d2" class="world-label" hidden></div><div id="label3d3" class="world-label" hidden></div><div id="sceneLabel" class="scene-label"></div><div id="weatherLabel" class="scene-label scene-right"></div><div class="signal-hud" id="signalHUD"><i id="signalLamp"></i><div><b id="signalAspect">Путь свободен</b><small id="signalDistance">Следующий сигнал</small><span id="signalReason150" hidden></span></div></div><div id="routeOrder12" class="route-order12" hidden></div><div id="rain3d" class="rain3d" hidden></div><div id="cinematicFx" class="cinematic-fx"></div><div class="build-badge-ea">PERM VL ALPHA</div><div class="route-telemetry4"><span class="route-chip4">ПРОФИЛЬ <b id="routeGradeChip4">0.0‰</b></span><span class="route-chip4">ОГРАНИЧЕНИЕ <b id="routeLimitChip4">80</b></span><span class="route-chip4">СЛЕД. СТАНЦИЯ <b id="routeNextChip4">—</b></span></div><button id="collapseControls" class="collapse-controls" aria-label="Свернуть или развернуть управление">⌄</button><div class="speed-hud"><div class="speed"><strong id="speed">0</strong><span>км/ч<br>лимит <b id="limit">80</b></span></div><div class="meter"><div id="speedMeter"></div></div><small id="modeLabel">РУЧНОЕ УПРАВЛЕНИЕ</small></div><div class="camera-controls"><button id="stationWalkExit325" type="button" hidden>Выйти из кабины</button><button id="cameraBtn">Камера: Обзор</button><span id="coachCameraStatus074" role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap"></span><button id="cabRadioToggle" type="button" aria-expanded="false" aria-controls="cabRadioPanel">Радио</button><button id="zoomOut3D" aria-label="Отдалить камеру">−</button><button id="zoomIn3D" aria-label="Приблизить камеру">+</button></div><section id="cabRadioPanel" class="cab-radio-panel" role="dialog" aria-modal="false" aria-label="Радио в кабине" hidden>
  <div class="cab-radio-title"><div><span>ПРИЁМНИК · LIVE</span><strong>Радио в кабине</strong></div><button id="cabRadioClose" type="button" aria-label="Закрыть радио">×</button></div>
  <label for="cabRadioStation">Станция</label><select id="cabRadioStation"></select>
  <div id="cabRadioStatus" role="status" aria-live="polite">Приёмник выключен</div>
@@ -452,14 +461,17 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
  <div class="cab-radio-links"><a id="cabRadioSource" target="_blank" rel="noopener noreferrer">Сайт станции ↗</a><a href="https://www.energyfm.ru/live" target="_blank" rel="noopener noreferrer">ENERGY · внешний эфир ↗</a></div>
  <small>Диспетчер и объявления звучат первыми. Интернет-эфир идёт напрямую от станции; доступность зависит от сети.</small>
 </section>
-<div id="pauseBadge" class="pausebadge" hidden>ПАУЗА</div><div id="renderError" class="render-error" hidden></div></section>
+<div class="station-walk-ui325" id="stationWalkUI325" hidden>
+ <div class="garage-sticks163" id="stationWalkSticks325"><div class="garage-stick163"><span class="garage-stick-label163">Движение</span><i class="garage-stick-thumb163"></i></div></div>
+ <div class="station-walk-actions325"><span id="stationWalkStatus325" role="status"></span><button id="stationWalkReturn325" type="button" class="primary">В кабину</button></div>
+</div><div id="pauseBadge" class="pausebadge" hidden>ПАУЗА</div><div id="renderError" class="render-error" hidden></div></section>
 <div class="dispatch"><i class="lamp"></i><span id="dispatch">Получите задание в депо.</span></div><div class="progress"><div id="progress"></div></div><button id="miniMapBtn" class="routebar"><span id="routeStart">ПЕРМЬ II</span><span id="routeDistance">Карта маршрута ↗</span><span id="routeEnd">ЕКАТЕРИНБУРГ</span></button>
 <section class="controls3d" aria-label="Пульт машиниста"><div class="drive-actions"><button id="pauseBtn">Ⅱ Пауза</button><button id="autoBtn" aria-label="Автоведение" aria-pressed="false">Авто: выкл</button><button id="hornBtn">Гудок</button><button id="reverseBtn">Реверс</button><button id="emergencyBtn" class="danger" aria-label="Экстренное торможение" title="Экстренное торможение">Экстр. стоп</button></div><div class="levers"><div class="lever"><label for="throttle">Тяга <b id="throttleValue">0 / 8</b></label><div class="lever-row"><button id="powerMinus" aria-label="Уменьшить тягу">−</button><input id="throttle" type="range" min="0" max="8" value="0"><button id="powerPlus" aria-label="Добавить тягу">+</button></div></div><div class="lever"><label for="brake">Тормоз <b id="brakeValue">0%</b></label><div class="lever-row"><button id="brakeMinus" aria-label="Отпустить тормоз">−</button><input id="brake" type="range" min="0" max="100" value="0"><button id="brakePlus" aria-label="Затормозить">+</button></div></div></div><div class="status3d"><span id="physics">ТМ 5.0 бар</span><span id="reverserLabel">ВПЕРЁД</span><button id="coastBtn">Тяга 0</button></div><div class="contract3d"><div><small id="jobNumber"></small><div class="route-name" id="destination">Первый рейс</div><div class="jobline" id="cargoLine">Выберите груз в депо</div><div class="jobline" id="arrivalLine"></div></div><div class="job-actions"><button id="depotBtn" class="primary">Депо</button><button id="unloadBtn" class="primary" hidden>Сдать груз</button><button id="endTrip035" class="end-trip035" hidden>Отказаться от груза</button></div></div></section></main><div id="overlay" class="overlay" hidden><div id="modal" class="modal" role="dialog" aria-modal="true" aria-label="Меню игры"></div></div><div id="permFlashStack165"><div id="permFlashCard165" role="status" aria-live="polite" aria-atomic="true" hidden></div></div><div id="railRadio034" class="radio-caption034" role="status" aria-live="polite" hidden></div>
 <script>
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-3.0.24';
+const PERM_VL_ALPHA_BUILD='beta-3.0.25';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -993,7 +1005,7 @@ function drawPlayerLocal044(front,doors){
  const modelSlots=emuConsist040({loco:S.loco,count:S.job.count}),coach=coachSlot074();
  for(let i=0;i<modelSlots.length;i++){
   if(coach?.index===i)continue;const slot=modelSlots[i],z=front-slot.dist,door=doorGroupForDraw068(doors,i,z);if(!visibleTrainVehicle065(z))continue;
-  const proxy=distantTrainVehicle065(z),model=proxy?trainProxy065('emu-'+slot.kind+(slot.kind==='motor'&&slot.lead?'-lead':'')):emuModel040(slot.kind,slot.lead);
+  const proxy=distantTrainVehicle065(z),model=proxy?trainProxy065('emu-'+slot.kind+(slot.kind==='motor'&&slot.lead?'-lead':'')):emuModel040(slot.kind,slot.lead,slot.kind==='head'&&!!stationWalkActive325());
   instance3DPose4(model,z,0,slot.flip,door,slot.kind==='head')
  }
 }
@@ -1158,7 +1170,7 @@ function stopDistance(){return S.speed*S.speed/(2*brakingDecel()*3600)*TRAVEL_RA
 function forceFor(v){const s=specs[S.loco],n=S.throttle/8,improvement=1+S.upgrades.motor*.1,health=.8+S.condition*.002;let f=Math.min(s.force*n,s.power*n/Math.max(v/3.6,2))*improvement*health;S.slip=S.season===3&&S.throttle>5&&v<20;return f*(S.slip?.64:1)}
 function setControls(t,b){S.throttle=clamp(Math.round(t),0,8);S.brake=clamp(Math.round(b),0,100);syncControls()}
 function syncControls(){for(const [id,v]of[['throttle',S.throttle],['brake',Math.round(S.brake)]]){if(document.activeElement!==$(id))$(id).value=v}$('throttleValue').textContent=S.throttle+' / 8';$('brakeValue').textContent=Math.round(S.brake)+'%'}
-function action(fn){if(S.mode!=='running'){toast('Сначала примите рейс и дождитесь сцепки');return}if(S.auto){S.auto=false;toast('Ручное управление')}startAudio();fn();syncControls();updateUI()}
+function action(fn){if(stationWalkActive325())return;if(S.mode!=='running'){toast('Сначала примите рейс и дождитесь сцепки');return}if(S.auto){S.auto=false;toast('Ручное управление')}startAudio();fn();syncControls();updateUI()}
 function deliveryPressure4(to,cargo,logs=S.logs){
  const station=stops[to].name,load=cargoTypes[cargo].name;
  const weights=[.075,.060,.045,.036,.027,.018];
@@ -1949,6 +1961,7 @@ function update(dt){if(isFrozen())return;updateTraffic(dt);S.visualTime+=dt;adva
    if(Number.isFinite(until)&&S.passengerAlight+1e-8>=until)unload();return
   }
  }
+ if(stationWalkActive325()){S.speed=0;S.tractionForce=0;S.tractionPower=0;return}
  if(passengerJob033(S.job)&&S.auto&&S.speed<=.15){
   const next=nextPassengerStop038(),here=passengerHere036();
   if(next&&here?.id===next.id&&(localPax044(S.job)||!next.terminal&&Math.abs(localGoal044(here)-S.pos)<.11)){unload();return}
@@ -2905,9 +2918,24 @@ function wagonFarModel147(index,tail){
 }
 function buildTrain3D(front){const mesh=train3D.clear();if(S.job){const slide=S.mode==='coupling'?Math.pow(1-clamp(S.couple/3.2,0,1),2)*40:0;for(let i=S.job.count-1;i>=0;i--)wagon3D(mesh,front-(S.loco==='ВЛ23'?23:39)-i*13.8-slide,i)}if(S.loco!=='ВЛ23')loco3D(mesh,front-24,false);loco3D(mesh,front-8,true);mesh.transform(0,0,0)}
 function init3D(){try{snowGpu320=null;weatherBuffer11=null;weatherTick11=-1;resetOpaqueScenery201();coachRoom074=null;coachSign074=null;couplerMesh070=null;couplerBuffer070=null;couplerKey070='';livingSky334=null;platformFigureBuffer334=null;platformFigureMesh334=null;platformFigureFrame334=null;platformFigureSet334=null;boardingMesh061=null;boardingBuffer061=null;boardingFrame061='';GL=c.getContext('webgl',{alpha:false,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:false});if(!GL)throw Error('WebGL недоступен');const gl=GL;railInst065=gl.getExtension('ANGLE_instanced_arrays');railBatchBuffer065=null;const compile=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s};program3D=gl.createProgram();gl.attachShader(program3D,compile(gl.VERTEX_SHADER,vertexShader3D));gl.attachShader(program3D,compile(gl.FRAGMENT_SHADER,fragmentShader3D));gl.linkProgram(program3D);if(!gl.getProgramParameter(program3D,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program3D));gl.useProgram(program3D);resetSceneryStream4();loc3D.uColorScale=gl.getUniformLocation(program3D,'uColorScale');loc3D.uCoachLight074=gl.getUniformLocation(program3D,'uCoachLight074');loc3D.uCoachNight151=gl.getUniformLocation(program3D,'uCoachNight151');gl.uniform1f(loc3D.uColorScale,1);for(const n of['aPosition','aNormal','aColor','aWheelPivot','aRailBatch065'])loc3D[n]=gl.getAttribLocation(program3D,n);for(const n of['uTranslate','uRotation','uWheelSpin','uCabMask071','uCabFace071','uCabSide071','uCabRender071','uMatteRedPaint066','uRailBatch065','uStockSnow320','uDoorAperture[0]','uMatrix','uOrigin','uSky','uEye','uLamp','uDay','uFog'])loc3D[n]=gl.getUniformLocation(program3D,n);loc3D.uLights=gl.getUniformLocation(program3D,'uLights[0]');loc3D.uLampCount155=gl.getUniformLocation(program3D,'uLampCount155');loc3D.uLampMin155=gl.getUniformLocation(program3D,'uLampMin155');loc3D.uLampMax155=gl.getUniformLocation(program3D,'uLampMax155');loc3D.uSun=gl.getUniformLocation(program3D,'uSun');loc3D.uTwilight=gl.getUniformLocation(program3D,'uTwilight');envBuffer=gl.createBuffer();trainBuffer=gl.createBuffer();signalBuffer037=null;gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);modelCache3D.clear();lastRenderSignature='';envCell=null;contextBroken=false;$('renderError').hidden=true;return true}catch(e){contextBroken=true;$('renderError').hidden=false;$('renderError').textContent='3D-контекст не запустился. Симуляция не заблокирована: попробуйте качество «низкое», затем перезапустите страницу в Chrome.';console.error(e);return false}}
-function cameraView3D(front,aspect){if(activeDriverCab148())return driverCabCamera148(front,aspect);const coach=coachView074(front,aspect);if(coach)return coach;if(menuPreviewActive4){const y=trackHeight(0);const target=[trackX(5)+38,y+5.4,8],eye=[trackX(-70)-62,y+16.5,-88];return{eye,target,matrix:multiply(perspective(Math.PI/3.25,aspect,.08,5200),lookAt(eye,target))}}const len=(S.loco==='ВЛ23'?16:32)+(S.job?S.job.count*13.8:0),locoCenter=front-(S.loco==='ВЛ23'?8:16),center=front-(len*.45),centerY=trackHeight(center),frontY=trackHeight(front);let target=[playerTrackX4(center),centerY+2.65,center-front],eye;
- if(camera3D.mode===0){const locoY=trackHeight(locoCenter);target=[playerTrackX4(locoCenter),locoY+2.8,locoCenter-front];const radius=clamp(78/Math.min(1.35,Math.max(.62,aspect)),58,112)*camera3D.zoom;eye=[target[0]+Math.cos(camera3D.azimuth)*radius*Math.cos(camera3D.elevation),target[1]+Math.sin(camera3D.elevation)*radius,target[2]+Math.sin(camera3D.azimuth)*radius*Math.cos(camera3D.elevation)]}
- else if(camera3D.mode===1){const z=front-52*camera3D.zoom;eye=[playerTrackX4(z)+17*camera3D.zoom,trackHeight(z)+7.0+3.5*camera3D.zoom,-52*camera3D.zoom];target[0]=playerTrackX4(front+30);target[1]=trackHeight(front+30)+3.0;target[2]=30}
+function cameraView3D(front,aspect){if(stationWalkActive325()&&!menuPreviewActive4)return stationWalkCamera325(front,aspect);if(activeDriverCab148())return driverCabCamera148(front,aspect);const coach=coachView074(front,aspect);if(coach)return coach;if(menuPreviewActive4){const y=trackHeight(0);const target=[trackX(5)+38,y+5.4,8],eye=[trackX(-70)-62,y+16.5,-88];return{eye,target,matrix:multiply(perspective(Math.PI/3.25,aspect,.08,5200),lookAt(eye,target))}}const len=(S.loco==='ВЛ23'?16:32)+(S.job?S.job.count*13.8:0),locoCenter=front-(S.loco==='ВЛ23'?8:16),center=front-(len*.45),centerY=trackHeight(center),frontY=trackHeight(front);let target=[playerTrackX4(center),centerY+2.65,center-front],eye;
+ if(camera3D.mode===0){
+  const locoY=trackHeight(locoCenter);
+  target=[playerTrackX4(locoCenter),locoY+2.8,locoCenter-front];
+  const radius=clamp(78/Math.min(1.35,Math.max(.62,aspect)),58,112)*camera3D.zoom,c=Math.cos(camera3D.elevation);
+  eye=[target[0]+Math.cos(camera3D.azimuth)*radius*c,target[1]+Math.sin(camera3D.elevation)*radius,target[2]+Math.sin(camera3D.azimuth)*radius*c];
+  if(camera3D.zoom<.55){
+   const z=front+eye[2],side=Math.abs(eye[0]-playerTrackX4(z)),rise=1-smoothStep4((side-3.1)/3.1);
+   // At a head-on or tail-on angle keep the eye above roofs, not inside the
+   // cab or first wagon. Side-on retains the normal low exterior close-up.
+   eye[1]=Math.max(eye[1],terrainHeight(eye[0],z)+.75,trackHeight(z)+2.8+3.45*rise);
+  }
+ }
+ else if(camera3D.mode===1){
+  const zoom=camera3D.zoom,z=front-52*zoom,close=smoothStep4((.55-zoom)/.33);
+  eye=[playerTrackX4(z)+17*zoom,trackHeight(z)+7.0+3.5*zoom-close*1.9,-52*zoom];
+  target=[lerp(playerTrackX4(front+30),playerTrackX4(locoCenter),close),lerp(trackHeight(front+30)+3,trackHeight(locoCenter)+2.8,close),lerp(30,locoCenter-front,close)];
+ }
  else if(camera3D.mode===2){const look=96;eye=[playerTrackX4(front),frontY+4.08,-.65];target=[playerTrackX4(front+look),trackHeight(front+look)+2.25,look]}
  else{const d=clamp(len*.86/Math.min(aspect,1.5),54,175)*camera3D.zoom;eye=[target[0]-d,centerY+8.5,target[2]+5]}
  if(!eye.every(Number.isFinite)||!target.every(Number.isFinite)){eye=[playerTrackX4(front),frontY+7,-42];target=[playerTrackX4(front+30),trackHeight(front+30)+2.8,30]}
@@ -3089,7 +3117,7 @@ function makeLocoCab071(mesh,loco,front,emuSlot=null,includeCrew=true){
   // One driver and one assistant in the active cab; they're seated, facing the desk.
   if(cabDir!==d||!includeCrew)continue;
   for(const x of [-.57,.57]){
-   const assistant=x<0, coat=crew(assistant?'#53665f':'#46596b'),skin=crew(assistant?'#bd9276':'#c8a07f'),cap=crew(assistant?'#3e4c48':'#324451');
+   const assistant=x<0;if(includeCrew==='assistant'&&!assistant)continue;const coat=crew(assistant?'#53665f':'#46596b'),skin=crew(assistant?'#bd9276':'#c8a07f'),cap=crew(assistant?'#3e4c48':'#324451');
    mesh.box(x,3.20,fromN(1.10),.463,.55,.31,coat);
    mesh.box(x,3.433,fromN(1.055),.16,.11,.15,skin);
    mesh.cylinder(x,3.58,fromN(1.03),.145,.25,skin,8,'y');
@@ -3142,7 +3170,7 @@ function drawStockCab071(model,z,phase,lead,x,y){
 
 const modelCache3D=new Map();
 let stockScratch147=null;
-function model3D(kind,index=0,inTraffic=false){const paint=inTraffic?'factory':locomotivePaintKey032(),tail=kind==='wagon'&&S.job&&index===S.job.count-1,key=kind==='wagon'?kind+'-'+S.job.cargo+'-'+index%2+'-'+(tail?'tail':'mid'):kind+'-'+S.loco+'-'+paint+(inTraffic?'-low':'-hero');if(modelCache3D.has(key))return modelCache3D.get(key);const mesh=new Mesh3D(9);mesh.data=stockScratch147||(stockScratch147=new Float32Array(180000));if(kind==='wagon')wagon3D(mesh,0,index,true,tail);else{mesh.captureCabShell077=true;loco3D(mesh,0,kind==='front',true,paint,inTraffic);makeLocoCab071(mesh,S.loco,kind==='front')}stockScratch147=mesh.data;mesh.data=mesh.data.slice(0,mesh.count);const buffer=GL.createBuffer();upload3D(buffer,mesh);const model={mesh,buffer};modelCache3D.set(key,model);return model}
+function model3D(kind,index=0,inTraffic=false,driverAway=false){const paint=inTraffic?'factory':locomotivePaintKey032(),tail=kind==='wagon'&&S.job&&index===S.job.count-1,key=kind==='wagon'?kind+'-'+S.job.cargo+'-'+index%2+'-'+(tail?'tail':'mid'):kind+'-'+S.loco+'-'+paint+(inTraffic?'-low':'-hero')+(driverAway?'-driver-away':'');if(modelCache3D.has(key))return modelCache3D.get(key);const mesh=new Mesh3D(9);mesh.data=stockScratch147||(stockScratch147=new Float32Array(180000));if(kind==='wagon')wagon3D(mesh,0,index,true,tail);else{mesh.captureCabShell077=true;loco3D(mesh,0,kind==='front',true,paint,inTraffic);makeLocoCab071(mesh,S.loco,kind==='front',null,driverAway?'assistant':true)}stockScratch147=mesh.data;mesh.data=mesh.data.slice(0,mesh.count);const buffer=GL.createBuffer();upload3D(buffer,mesh);const model={mesh,buffer};modelCache3D.set(key,model);return model}
 function instance3D(model,z){return instance3DPose4(model,z,0,0)}
 function instance3DPose4(model,z,lateral=0,yawAdd=0,door=null,leadCab=false){const yaw=playerTrackYaw4(z)+yawAdd,x=playerTrackX4(z)+lateral,y=trackHeight(z);queueCoachGlass074(model,x,y,z,yaw);
  if(!door?.length&&queueTrainProxy065(model,x,y,z,yaw))return;
@@ -3157,7 +3185,7 @@ function instance3DPose4(model,z,lateral=0,yawAdd=0,door=null,leadCab=false){con
  finally{GL.uniform4fv(uniform,clip.fill(0))}
 
 }else drawStockCab071(model,z,wheelSpinPhase063(z,Math.cos(yawAdd)<0?-1:1),leadCab,x,y)}
-function renderPlayerLoco4(trainFront,lateral=0,facing=S.locoFacing||1){const flip=facing<0?Math.PI:0;if(S.loco==='ВЛ23'){instance3DPose4(model3D('front'),trainFront-8,lateral,flip,null,true);return}if(facing>0){instance3DPose4(model3D('front'),trainFront-8,lateral,0,null,true);instance3DPose4(model3D('back'),trainFront-24,lateral,0)}else{instance3DPose4(model3D('back'),trainFront-8,lateral,Math.PI,null,true);instance3DPose4(model3D('front'),trainFront-24,lateral,Math.PI)}}
+function renderPlayerLoco4(trainFront,lateral=0,facing=S.locoFacing||1){const flip=facing<0?Math.PI:0,away=!!stationWalkActive325();if(S.loco==='ВЛ23'){instance3DPose4(model3D('front',0,false,away),trainFront-8,lateral,flip,null,true);return}if(facing>0){instance3DPose4(model3D('front',0,false,away),trainFront-8,lateral,0,null,true);instance3DPose4(model3D('back'),trainFront-24,lateral,0)}else{instance3DPose4(model3D('back',0,false,away),trainFront-8,lateral,Math.PI,null,true);instance3DPose4(model3D('front'),trainFront-24,lateral,Math.PI)}}
 function smoothStep4(t){t=clamp(t,0,1);return t*t*(3-2*t)}
 function turnaroundPose4(front){const t=clamp(S.turnaround/TURNAROUND_DURATION4,0,1),base=S.loco==='ВЛ23'?23:39,lastWagon=front-base-(Math.max(1,S.job?.count||4)-1)*13.8,start=lastWagon-31,side=(S.station%2?1:-1)*8.5;let z=start,x=0;if(t<.16){const u=smoothStep4(t/.16);z=lerp(start,start-18,u)}else if(t<.31){const u=smoothStep4((t-.16)/.15);z=lerp(start-18,start-22,u);x=lerp(0,side,u)}else if(t<.72){const u=smoothStep4((t-.31)/.41);z=lerp(start-22,front+30,u);x=side}else if(t<.86){const u=smoothStep4((t-.72)/.14);z=lerp(front+30,front+23,u);x=lerp(side,0,u)}else{const u=smoothStep4((t-.86)/.14);z=lerp(front+23,front,u);x=0}return{trainFront:z,lateral:x,facing:S.locoFacing||-1}}
 /* One render-only connector batch. Its anchors follow each model's actual centre/yaw/grade;
@@ -3781,7 +3809,7 @@ function applyDynamicLights155(front){
  gl.uniform3fv(loc3D.uLampMin155,dynamicLampMin155);gl.uniform3fv(loc3D.uLampMax155,dynamicLampMax155);
  return {count,lights};
 }
-function draw(){if(camera3D.mode===COACH_CAM074&&!coachCameraOffered074()){camera3D.mode=0;if(coachOutsideZoom074!==null){camera3D.zoom=coachOutsideZoom074;coachOutsideZoom074=null;}$('cameraBtn').textContent='Камера: '+cameraNames[0];}if(!coachCameraActive074()){const status=$('coachCameraStatus074');if(status?.textContent)status.textContent='';}if(menuPreview4&&!menuPreviewActive4){const snap={pos:S.pos,station:S.station,season:S.season,time:S.time,loco:S.loco,job:S.job,quality:S.quality,weather:S.weather,weatherMode:S.weatherMode},cam={mode:camera3D.mode,azimuth:camera3D.azimuth,elevation:camera3D.elevation,zoom:camera3D.zoom};menuPreviewActive4=true;try{S.pos=0;S.station=0;S.season=3;S.time=780;S.loco='ВЛ11';S.job={from:0,to:5,dir:1,cargo:2,count:6,km:19.3};S.quality=LOW_END_4?'low':'auto';S.weather=true;S.weatherMode='snow';camera3D.mode=0;camera3D.zoom=.88;if(!menuPreviewReady4&&GL){buildEnvironment3D(0,1);upload3D(envBuffer,environment3D);envCell=0;menuPreviewReady4=true}lastRenderSignature='';draw()}finally{Object.assign(S,snap);Object.assign(camera3D,cam);menuPreviewActive4=false}return}if(useFallbackCamera4()){updateFallbackScene4();driftFallbackSky334();return}if(!GL){if(!contextBroken)init3D();if(!GL){updateFallbackScene4();return}}if(contextBroken){updateFallbackScene4();return}const gl=GL,rect=c.getBoundingClientRect(),ratio=scenePixelRatio031(rect.width,rect.height,window.devicePixelRatio,S.quality,LOW_END_4),w=Math.max(1,Math.round(rect.width*ratio)),h=Math.max(1,Math.round(rect.height*ratio));$('fallbackScene').hidden=true;if(c.width!==w||c.height!==h){c.width=w;c.height=h}gl.viewport(0,0,w,h);renderAspect=w/h;const streamDir=S.job?.dir||1;drainScenery4(S.pos*WORLD_PER_KM*streamDir,streamDir);const signature=[S.pos,S.season,S.time,S.loco,S.passengerAlight,S.passengerStopId,S.job?.cargo,S.job?.count,S.job?.to,S.couple,S.turnaround,S.locoFacing,S.visualTime,camera3D.mode,camera3D.azimuth,camera3D.elevation,camera3D.zoom,driverYaw148,driverPitch148,coachPan074,coachPitch074,w,h,S.weather,S.weatherMode,S.quality,traffic4.bots?.length||0].join('|');if(signature===lastRenderSignature)return;lastRenderSignature=signature;
+function draw(){if(camera3D.mode===COACH_CAM074&&!coachCameraOffered074()){camera3D.mode=0;if(coachOutsideZoom074!==null){camera3D.zoom=coachOutsideZoom074;coachOutsideZoom074=null;}$('cameraBtn').textContent='Камера: '+cameraNames[0];}if(!coachCameraActive074()){const status=$('coachCameraStatus074');if(status?.textContent)status.textContent='';}if(menuPreview4&&!menuPreviewActive4){const snap={pos:S.pos,station:S.station,season:S.season,time:S.time,loco:S.loco,job:S.job,quality:S.quality,weather:S.weather,weatherMode:S.weatherMode},cam={mode:camera3D.mode,azimuth:camera3D.azimuth,elevation:camera3D.elevation,zoom:camera3D.zoom};menuPreviewActive4=true;try{S.pos=0;S.station=0;S.season=3;S.time=780;S.loco='ВЛ11';S.job={from:0,to:5,dir:1,cargo:2,count:6,km:19.3};S.quality=LOW_END_4?'low':'auto';S.weather=true;S.weatherMode='snow';camera3D.mode=0;camera3D.zoom=.88;if(!menuPreviewReady4&&GL){buildEnvironment3D(0,1);upload3D(envBuffer,environment3D);envCell=0;menuPreviewReady4=true}lastRenderSignature='';draw()}finally{Object.assign(S,snap);Object.assign(camera3D,cam);menuPreviewActive4=false}return}if(useFallbackCamera4()){updateFallbackScene4();driftFallbackSky334();return}if(!GL){if(!contextBroken)init3D();if(!GL){updateFallbackScene4();return}}if(contextBroken){updateFallbackScene4();return}const gl=GL,rect=c.getBoundingClientRect(),ratio=scenePixelRatio031(rect.width,rect.height,window.devicePixelRatio,S.quality,LOW_END_4),w=Math.max(1,Math.round(rect.width*ratio)),h=Math.max(1,Math.round(rect.height*ratio));$('fallbackScene').hidden=true;if(c.width!==w||c.height!==h){c.width=w;c.height=h}gl.viewport(0,0,w,h);renderAspect=w/h;const streamDir=S.job?.dir||1;drainScenery4(S.pos*WORLD_PER_KM*streamDir,streamDir);const signature=[S.pos,S.season,S.time,S.loco,S.passengerAlight,S.passengerStopId,S.job?.cargo,S.job?.count,S.job?.to,S.couple,S.turnaround,S.locoFacing,S.visualTime,camera3D.mode,camera3D.azimuth,camera3D.elevation,camera3D.zoom,driverYaw148,driverPitch148,coachPan074,coachPitch074,w,h,S.weather,S.weatherMode,S.quality,traffic4.bots?.length||0,stationWalkRenderKey325()].join('|');if(signature===lastRenderSignature)return;lastRenderSignature=signature;
  const dir=S.job?.dir||1,front=S.pos*WORLD_PER_KM*dir;if(sceneryRefreshNeeded146(front,dir)){refreshScenery4(front,dir)}
  const solar=railSolar032(S.time,S.season,S.pos,dir),day=solar.day,sky=skyColor4(day,solar.twilight),view=cameraView3D(front,renderAspect);lastMatrix3D=view.matrix;wagonEyeZ052=front+view.eye[2];beginTrainBudget065(front,view);trainView065.routeDir071=dir;trainView065.sunNight071=solar.elevation< -2;
  const worldPost=prepareWorldEdges164(gl,w,h);
@@ -4371,8 +4399,11 @@ function wideCameraZoom154(mode=camera3D.mode,aspect=renderAspect){
  if(mode===COACH_CAM074)return Math.min(1.8,(1.56/(aspect<.8?1.39:1.04))**(1/.38));
  return 1.8;
 }
+function exteriorCameraMin325(mode=camera3D.mode){
+ return mode===0?.145:mode===1?.22:.55;
+}
 function stepCameraZoom154(factor){
- const min=camera3D.mode===2?.84:.55,max=wideCameraZoom154();
+ const min=camera3D.mode===2?.84:exteriorCameraMin325(),max=wideCameraZoom154();
  camera3D.zoom=clamp(Math.min(camera3D.zoom,max)*factor,min,max);
  lastRenderSignature='';draw();
 }
@@ -4404,12 +4435,14 @@ function setup3DControls(){
   const dx=e.clientX-prev.x,dy=e.clientY-prev.y;prev.x=e.clientX;prev.y=e.clientY;
   if(e.cancelable)e.preventDefault();
   if(pointers.size===2){
+   if(stationWalkActive325())return;
    const [a,b]=pointers.values(),d=Math.hypot(a.x-b.x,a.y-b.y);
-   if(d>5&&pinch>5){camera3D.zoom=clamp(camera3D.zoom*pinch/d,.55,wideCameraZoom154());lastRenderSignature=''}
+   if(d>5&&pinch>5){camera3D.zoom=clamp(camera3D.zoom*pinch/d,exteriorCameraMin325(),wideCameraZoom154());lastRenderSignature=''}
    pinch=d;return
   }
   if(pointers.size!==1)return;
-  if(activeDriverCab148())changeDriverLook148(-dx*.009,-dy*.007);
+  if(stationWalkActive325())lookStationWalk325(dx,dy);
+  else if(activeDriverCab148())changeDriverLook148(-dx*.009,-dy*.007);
   else if(camera3D.mode===0){camera3D.azimuth-=dx*.006;camera3D.elevation=clamp(camera3D.elevation-dy*.004,.08,1.15);lastRenderSignature=''}
   else if(coachCameraActive074()){coachPan074=clamp(coachPan074-dx*.007,-1.80,1.80);coachPitch074=clamp(coachPitch074+dy*.004,-1.30,.78);lastRenderSignature=''}
  },{passive:false});
@@ -4418,7 +4451,7 @@ function setup3DControls(){
 
  $('cameraBtn').onclick=()=>{clearTouch();const order=coachCameraOffered074()&&!contextBroken?[0,1,2,COACH_CAM074]:[0,1,2],old=camera3D.mode;camera3D.mode=order[(order.indexOf(old)+1)%order.length];const interior=interiorCamera154(camera3D.mode);if(interior&&!interiorCamera154(old))coachOutsideZoom074=camera3D.zoom;if(interior){camera3D.zoom=wideCameraZoom154(camera3D.mode);if(camera3D.mode===COACH_CAM074){coachPan074=0;coachPitch074=-.045;}}else if(coachOutsideZoom074!==null){camera3D.zoom=coachOutsideZoom074;coachOutsideZoom074=null;}if((!GL||contextBroken)&&!menuPreview4){try{GL=null;contextBroken=false;init3D()}catch(e){contextBroken=true}}$('fallbackScene').hidden=true;$('cabOverlay').hidden=camera3D.mode!==2;lastRenderSignature='';$('cameraBtn').textContent='Камера: '+cameraNames[camera3D.mode];updateUI();draw();toast(camera3D.mode===0?'Обзор: проведите по экрану для вращения':camera3D.mode===2?'Кабина: живой 3D-вид из локомотива':cameraNames[camera3D.mode])};$('zoomIn3D').onclick=()=>stepCameraZoom154(.84);$('zoomOut3D').onclick=()=>stepCameraZoom154(1/.84);
  $('cameraBtn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')e.stopPropagation()});
- c.addEventListener('wheel',e=>{e.preventDefault();camera3D.zoom=clamp(camera3D.zoom*Math.exp(e.deltaY*.001),.55,1.8)},{passive:false});
+ c.addEventListener('wheel',e=>{e.preventDefault();camera3D.zoom=clamp(camera3D.zoom*Math.exp(e.deltaY*.001),exteriorCameraMin325(),1.8)},{passive:false});
  c.addEventListener('webglcontextlost',e=>{e.preventDefault();clearTouch();contextBroken=true;resetSceneryStream4(false);driverCabGL148=null;driverCabVBO148=driverCabLiveVBO148=null;worldEdgesContext164=worldEdges164=null;opaqueScenery201=null;save();lastRenderSignature='';updateFallbackScene4();if(!menuPreview4)toast('3D перегружен — включён облегчённый режим камеры')});c.addEventListener('webglcontextrestored',()=>{GL=null;contextBroken=false;lastRenderSignature='';init3D();if(!menuPreview4)toast('Графика восстановлена. Нажмите «Продолжить».')});
 }
 setup3DControls();
@@ -5172,11 +5205,11 @@ function emuGeometry040(mesh,kind,leadSlot,low){
  }
  exteriorPaxRoom074(mesh,windows,true);
 }
-function emuModel040(kind,leadSlot){
- const low=S.quality==='low',key='emu-ed4m-'+kind+'-'+leadSlot+'-'+low;
+function emuModel040(kind,leadSlot,driverAway=false){
+ const low=S.quality==='low',key='emu-ed4m-'+kind+'-'+leadSlot+'-'+low+(driverAway?'-driver-away':'');
  let record=modelCache3D.get(key);
  if(!record){
-  const mesh=new Mesh3D(31000);mesh.captureCabShell077=kind==='head'||kind==='rear';emuGeometry040(mesh,kind,leadSlot,low);if(mesh.captureCabShell077)makeLocoCab071(mesh,'ЭД4М',true,{lead:leadSlot});mesh.data=mesh.data.slice(0,mesh.count);
+  const mesh=new Mesh3D(31000);mesh.captureCabShell077=kind==='head'||kind==='rear';emuGeometry040(mesh,kind,leadSlot,low);if(mesh.captureCabShell077)makeLocoCab071(mesh,'ЭД4М',true,{lead:leadSlot},driverAway?'assistant':true);mesh.data=mesh.data.slice(0,mesh.count);
   const buffer=GL.createBuffer();upload3D(buffer,mesh);record={buffer,mesh};modelCache3D.set(key,record)
  }
  return record
@@ -9388,7 +9421,7 @@ function loop(t){
   requestAnimationFrame(loop);return;
  }
  const dt=last?Math.min(.12,(t-last)/1000):0;last=t;
- advanceFrame(dt);audioUpdate(dt,isFrozen());
+ stepStationWalk325(t);advanceFrame(dt);audioUpdate(dt,isFrozen());
  if(paintDue155(t)&&!(MOBILE_4&&navigator.scheduling?.isInputPending?.())){
   draw();nextPaint155=nextPaintTime155(t,nextPaint155);
  }
@@ -10283,16 +10316,17 @@ function syncGarageSticks163(){
  if(!host)return;
  if(host.hidden===ready)host.hidden=!ready
 }
-function installGarageSticks163(){
- const host=$('garageSticks163');if(!host)return;
- garageStick163.nodes=[...host.querySelectorAll('.garage-stick163')].map(node=>{
+function installGarageSticks163(){garageStick163.nodes=installWalkStick325($('garageSticks163'),garageWalkReady163)}
+function installWalkStick325(host,ready){
+ if(!host)return [];
+ return [...(host.querySelectorAll?.('.garage-stick163')||[])].map(node=>{
   const q={node,knob:node.querySelector('.garage-stick-thumb163'),id:null,x:0,y:0,cx:0,cy:0,radius:1};
   const move=e=>{
    const d=garageStickInput163(e.clientX-q.cx,e.clientY-q.cy,q.radius);
    q.x=d.x;q.y=d.y;paintGarageStick163(q,d.dx,d.dy)
   };
   node.addEventListener('pointerdown',e=>{
-   if(!garageWalkReady163()||q.id!==null||e.button>0)return;
+   if(!ready()||q.id!==null||e.button>0)return;
    e.preventDefault();e.stopPropagation();
    const box=node.getBoundingClientRect();
    q.id=e.pointerId;q.cx=box.left+box.width*.5;q.cy=box.top+box.height*.5;q.radius=Math.min(box.width,box.height)*.32;
@@ -12939,6 +12973,137 @@ function drawDriverCab148(front,view,solar){
 function driverCabFallback148(){if(document.body.classList.contains('perm-driver-3d148'))document.body.classList.remove('perm-driver-3d148')}
 installDriverCabControls148();
 
+// On foot is transient camera/input state. The saved train stays at the
+// exact rail position with full brake; stations, traffic and schedules keep ticking.
+var stationWalk325=null,stationWalkStick325=[];
+const WALK_CAM325=5;
+function stationWalkActive325(){return stationWalk325&&stationWalk325.job===S.job&&S.mode==='running'?stationWalk325:null}
+function stationWalkReady325(){return !!stationWalkActive325()&&!modalKind&&!document.hidden&&!contextBroken}
+function stationWalkStop325(){
+ if(!S.job||S.mode!=='running'||S.speed>.025||S.paused||modalKind||prepShift144||!GL||contextBroken)return null;
+ const st=segmentInfo().near,z=playerFront4();
+ const radius=st.op?27:Math.min(230,stationYardLength4(st.id)*.79);
+ return Math.abs(z-st.km*WORLD_PER_KM*S.job.dir)<=radius?st:null;
+}
+function stationWalkDeck325(w,x,z){
+ for(const p of w.slabs){
+  const dx=x-paxDeckX150(p,z),dz=z-p.z,u=dx*p.cs-dz*p.sn,v=dx*p.sn+dz*p.cs;
+  if(Math.abs(u)<=p.width*.5+.03&&Math.abs(v)<=p.length*.5+.03)return paxDeckY150(p,z)+p.slabTop;
+ }
+ return null;
+}
+function stationWalkFloor325(w,x,z){return Math.max(terrainHeight(x,z),stationWalkDeck325(w,x,z)??-Infinity)}
+function stationWalkPointSafe325(w,x,z){
+ if(Math.abs(z-w.doorZ)>27||Math.abs(x-w.doorX)>12)return false;
+ const save=w.railSections??(w.railSections=new Map()),key=Math.round(z*4);
+ let rails=save.get(key);
+ if(!rails){rails=clearanceRanges034(key*.25,w.dir,.18,w.st);save.set(key,rails)}
+ if(rails.some(([a,b])=>x+.24>a&&x-.24<b))return false;
+ const y=stationWalkFloor325(w,x,z);
+ return !w.walls.some(b=>x+.23>b[0]&&x-.23<b[3]&&y+1.68>b[1]&&y+.07<b[4]&&z+.23>b[2]&&z-.23<b[5]);
+}
+function stationWalkPlan325(st,front=playerFront4()){
+ const dir=S.job.dir,doorZ=front-2.6,doorX=playerTrackX4(doorZ),
+  w={job:S.job,st,dir,doorZ,doorX,slabs:paxSlabs061(st,dir),walls:st.op?[]:terminalBoardStructures323(st,dir)};
+ // Prefer a real deck at the cab. A properly stopped train on a freight
+ // road can instead step onto the nearby shoulder, never into another gauge.
+ let winner=null;
+ for(const dz of [0,-1.2,1.2,-2.4,2.4,-3.6,3.6])for(const side of [-1,1])for(const dx of [2.4,2.65,2.9,3.15,3.45,3.85,4.35]){
+  const z=doorZ+dz,x=playerTrackX4(z)+side*dx;
+  if(!stationWalkPointSafe325(w,x,z))continue;
+  const score=Math.abs(dz)*.74+dx+(stationWalkDeck325(w,x,z)===null?1.8:0);
+  if(!winner||score<winner.score)winner={x,z,side,score};
+ }
+ if(!winner)return null;
+ return Object.assign(w,winner,{entryX:winner.x,entryZ:winner.z,yaw:playerTrackYaw4(winner.z)+winner.side*.18,pitch:-.07,keys:new Set(),vx:0,vz:0,last:null});
+}
+function enterStationWalk325(){
+ const st=stationWalkStop325();if(!st)return;
+ const walk=stationWalkPlan325(st);if(!walk){toast('У кабины нет свободного места для выхода. Остановитесь чуть ближе к платформе.');return}
+ if(camera3D.mode===COACH_CAM074&&coachOutsideZoom074!==null){camera3D.zoom=coachOutsideZoom074;coachOutsideZoom074=null}
+ walk.outsideZoom=camera3D.mode===2?(coachOutsideZoom074??1):camera3D.zoom;
+ S.auto=false;setControls(0,100);S.air=100;S.speed=0;S.tractionForce=S.tractionPower=0;
+ stationWalk325=walk;camera3D.mode=WALK_CAM325;
+ if(!$('cabRadioPanel').hidden)$('cabRadioClose').click();
+ lastRenderSignature='';updateUI();draw();save();
+}
+function resetStationWalkInputs325(){
+ if(stationWalk325){stationWalk325.keys.clear();stationWalk325.last=null;stationWalk325.vx=stationWalk325.vz=0}
+ for(const node of stationWalkStick325)releaseGarageStick163(node)
+}
+function leaveStationWalk325(showCab=true){
+ if(!stationWalk325)return;
+ const w=stationWalk325;resetStationWalkInputs325();stationWalk325=null;
+ camera3D.mode=showCab?2:0;camera3D.zoom=showCab?wideCameraZoom154(2):Math.max(exteriorCameraMin325(0),w.outsideZoom);
+ coachOutsideZoom074=showCab?Math.max(exteriorCameraMin325(0),w.outsideZoom):null;
+ if(showCab){driverYaw148=0;driverPitch148=-.125}
+ $('cameraBtn').textContent='Камера: '+cameraNames[camera3D.mode];lastRenderSignature='';
+}
+function stationWalkRenderKey325(){
+ const w=stationWalkActive325();return w?[w.x,w.z,w.yaw,w.pitch].join(','):''
+}
+function stationWalkCamera325(front,aspect){
+ const w=stationWalk325,y=stationWalkFloor325(w,w.x,w.z)+1.66,eye=[w.x,y,w.z-front],p=Math.cos(w.pitch);
+ const target=[eye[0]+Math.sin(w.yaw)*p,y+Math.sin(w.pitch),eye[2]+Math.cos(w.yaw)*p];
+ return {eye,target,matrix:multiply(perspective(Math.PI/2.95,aspect,.075,5200),lookAt(eye,target))};
+}
+function lookStationWalk325(dx,dy){
+ const w=stationWalkActive325();if(!w)return;
+ w.yaw-=dx*.009;w.pitch=clamp(w.pitch+cameraVertical164(-dy)*.006,-.73,.63);
+}
+function moveStationWalk325(w,forward,side){
+ const s=Math.sin(w.yaw),c=Math.cos(w.yaw),dx=s*forward-c*side,dz=c*forward+s*side,
+  n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.14));
+ for(let step=0;step<n;step++){
+  const x=w.x+dx/n,z=w.z+dz/n;
+  if(stationWalkPointSafe325(w,x,w.z))w.x=x;
+  if(stationWalkPointSafe325(w,w.x,z))w.z=z;
+ }
+}
+function stepStationWalk325(t){
+ const w=stationWalkActive325();if(!w)return;
+ if(!stationWalkReady325()){w.last=null;return}
+ const dt=w.last===null?0:clamp((t-w.last)/1000,0,.052);w.last=t;if(!dt)return;
+ const move=stationWalkStick325[0],target=[move?.x||0,-(move?.y||0),0,0];
+ for(const key of w.keys){const add=garageWalkKeys163[key];if(add)for(let k=0;k<4;k++)target[k]+=add[k]}
+ const m=Math.max(1,Math.hypot(target[0],target[1]));
+ for(const [i,name] of ['vx','vz'].entries()){
+  const want=target[i]/m*2.85;w[name]+=(want-w[name])*(1-Math.exp(-dt*(want?10.5:15)));
+  if(Math.abs(w[name])<.001&&!want)w[name]=0;
+ }
+ if(w.vx||w.vz)moveStationWalk325(w,w.vz*dt,w.vx*dt);
+ w.yaw+=clamp(target[2],-1,1)*2.16*dt;
+ w.pitch=clamp(w.pitch+cameraVertical164(clamp(target[3],-1,1))*1.46*dt,-.73,.63);
+}
+function syncStationWalk325(){
+ if(stationWalk325&&(!stationWalkActive325()||contextBroken))leaveStationWalk325(false);
+ const w=stationWalkActive325(),visible=!!w&&!modalKind&&!prepShift144;
+ $('stationWalkUI325').hidden=!visible;
+ document.body.classList.toggle('station-walking325',!!w);
+ $('stationWalkExit325').hidden=!!w||!stationWalkStop325();
+ const prompt=w?'ПЕШКОМ · '+w.st.name:'';
+ if($('stationWalkStatus325').textContent!==prompt)$('stationWalkStatus325').textContent=prompt;
+}
+const beforeStationWalkUI325=updateUI;
+updateUI=function(){beforeStationWalkUI325();syncStationWalk325()};
+const beforeStationWalkMenu325=mainMenu4;
+mainMenu4=function(...args){if(stationWalk325)leaveStationWalk325(false);syncStationWalk325();return beforeStationWalkMenu325(...args)};
+stationWalkStick325=installWalkStick325($('stationWalkSticks325'),stationWalkReady325);
+$('stationWalkExit325').onclick=enterStationWalk325;
+$('stationWalkReturn325').onclick=()=>{leaveStationWalk325(true);updateUI();draw();save()};
+window.addEventListener('keydown',e=>{
+ if(!stationWalkReady325()||e.ctrlKey||e.altKey||e.metaKey||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName||''))return;
+ if(e.code==='Escape'||e.code==='KeyE'){
+  e.preventDefault();e.stopImmediatePropagation();$('stationWalkReturn325').click();return
+ }
+ if(garageWalkKeys163[e.code]||['KeyR','Space','KeyH','KeyP','Enter','KeyC'].includes(e.code)){
+  e.preventDefault();e.stopImmediatePropagation();
+  if(garageWalkKeys163[e.code])stationWalk325.keys.add(e.code)
+ }
+},true);
+window.addEventListener('keyup',e=>stationWalk325?.keys.delete(e.code),true);
+window.addEventListener('blur',resetStationWalkInputs325);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)resetStationWalkInputs325()});
 startProgramBoot146();
 
 </script></body></html>
