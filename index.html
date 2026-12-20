@@ -459,7 +459,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-3.0.13';
+const PERM_VL_ALPHA_BUILD='beta-3.0.14';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -4296,6 +4296,26 @@ function reciprocalClearanceDistance301(b,t,owner,prior){
  }
  return gap;
 }
+// Opposite-direction rail families do not share the station turnout blades.
+ // A stationary tail on the other family must not hold an approach on the
+ // independent road. Keep line signals, the owner's token and other guards.
+function independentArrivalRoad314(b,t,owner){
+ if(!S.job||S.mode!=='running'||owner==null||owner==='player'||!t||
+    t.side!==-b.dir||b.arriveStation!==t.st.id||b.wait>0||b.servicePlan040||
+    (t.tc-b.z)*b.dir < -66||!separatedRoadFamily301(b))return false;
+ const other=traffic4.bots.find(o=>o.id===owner&&!o.done);
+ if(!other||other.dir!==-b.dir||other.speed>.18||!separatedRoadFamily301(other)||
+    !overlaps4(botRange4(other),[t.tc-62,t.tc+62]))return false;
+ const own=botRange4(b),end=b.z+b.dir*150,
+  sweep=[Math.min(own[0],end)-4,Math.max(own[1],end)+4];
+ if(sweptStationRoadConflict301(b,sweep,expandedInterval14(playerRange4(),8),playerRouteLane11))return false;
+ for(const o of traffic4.bots){
+  if(o===b||o.done)continue;
+  const r=expandedInterval14(botRange4(o),4+Math.min(24,Math.abs(o.speed||0)*1.5));
+  if(sweptStationRoadConflict301(b,sweep,r,z=>laneAt4(o,z)))return false;
+ }
+ return true;
+}
 function botInterlockLimit4(bot,desired){
  desired=botLineSignalLimit127(bot,desired);
  const prior=reciprocalClearances301.get(bot);if(prior)prior.limit=0;
@@ -4303,6 +4323,7 @@ function botInterlockLimit4(bot,desired){
  const owner=routeInterlockOwner4(t.st.id,t.side);
  if(owner==null||owner===bot.id)return desired;
  if(canClearOccupiedExit206(bot,t,owner))return Math.min(desired,8.2);
+ if(desired>0&&independentArrivalRoad314(bot,t,owner))return Math.min(desired,5.5);
  const stop=t.tc-bot.dir*78,gap=(stop-bot.z)*bot.dir;
  // Only slow or stopped at the normal hold point. Never replace a red
  // line limit or expand a train's regular movement authority.
