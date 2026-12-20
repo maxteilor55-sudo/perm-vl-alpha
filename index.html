@@ -471,7 +471,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-3.0.30';
+const PERM_VL_ALPHA_BUILD='beta-3.0.31';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -2910,6 +2910,73 @@ function wagonFarModel147(index,tail){
 }
 function buildTrain3D(front){const mesh=train3D.clear();if(S.job){const slide=S.mode==='coupling'?Math.pow(1-clamp(S.couple/3.2,0,1),2)*40:0;for(let i=S.job.count-1;i>=0;i--)wagon3D(mesh,front-(S.loco==='ВЛ23'?23:39)-i*13.8-slide,i)}if(S.loco!=='ВЛ23')loco3D(mesh,front-24,false);loco3D(mesh,front-8,true);mesh.transform(0,0,0)}
 function init3D(){try{snowGpu320=null;weatherBuffer11=null;weatherTick11=-1;resetOpaqueScenery201();coachRoom074=null;coachSign074=null;couplerMesh070=null;couplerBuffer070=null;couplerKey070='';livingSky334=null;platformFigureBuffer334=null;platformFigureMesh334=null;platformFigureFrame334=null;platformFigureSet334=null;boardingMesh061=null;boardingBuffer061=null;boardingFrame061='';GL=c.getContext('webgl',{alpha:false,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:false});if(!GL)throw Error('WebGL недоступен');const gl=GL;railInst065=gl.getExtension('ANGLE_instanced_arrays');railBatchBuffer065=null;const compile=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s};program3D=gl.createProgram();gl.attachShader(program3D,compile(gl.VERTEX_SHADER,vertexShader3D));gl.attachShader(program3D,compile(gl.FRAGMENT_SHADER,fragmentShader3D));gl.linkProgram(program3D);if(!gl.getProgramParameter(program3D,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program3D));gl.useProgram(program3D);resetSceneryStream4();loc3D.uColorScale=gl.getUniformLocation(program3D,'uColorScale');loc3D.uCoachLight074=gl.getUniformLocation(program3D,'uCoachLight074');loc3D.uCoachNight151=gl.getUniformLocation(program3D,'uCoachNight151');gl.uniform1f(loc3D.uColorScale,1);for(const n of['aPosition','aNormal','aColor','aWheelPivot','aRailBatch065'])loc3D[n]=gl.getAttribLocation(program3D,n);for(const n of['uTranslate','uRotation','uWheelSpin','uCabMask071','uCabFace071','uCabSide071','uCabRender071','uMatteRedPaint066','uRailBatch065','uStockSnow320','uDoorAperture[0]','uMatrix','uOrigin','uSky','uEye','uLamp','uDay','uFog'])loc3D[n]=gl.getUniformLocation(program3D,n);loc3D.uLights=gl.getUniformLocation(program3D,'uLights[0]');loc3D.uLampCount155=gl.getUniformLocation(program3D,'uLampCount155');loc3D.uLampMin155=gl.getUniformLocation(program3D,'uLampMin155');loc3D.uLampMax155=gl.getUniformLocation(program3D,'uLampMax155');loc3D.uSun=gl.getUniformLocation(program3D,'uSun');loc3D.uTwilight=gl.getUniformLocation(program3D,'uTwilight');envBuffer=gl.createBuffer();trainBuffer=gl.createBuffer();signalBuffer037=null;gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);modelCache3D.clear();lastRenderSignature='';envCell=null;contextBroken=false;$('renderError').hidden=true;return true}catch(e){contextBroken=true;$('renderError').hidden=false;$('renderError').textContent='3D-контекст не запустился. Симуляция не заблокирована: попробуйте качество «низкое», затем перезапустите страницу в Chrome.';console.error(e);return false}}
+// The cinematic director is visual only. Its clock pauses with the game, and
+// audio may read the current view without triggering cuts or changing state.
+const cineShots331=[
+ {name:'chase',seconds:8}, {name:'lead',seconds:8.5},
+ {name:'trackside',seconds:9}, {name:'wide',seconds:9.5},
+ {name:'parallel',seconds:8}
+];
+const cineReduced331=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+let cine331=null;
+function cineCut331(front,step=0){
+ const previous=cine331,dir=S.job?.dir||1;
+ const index=previous&&step?(previous.index+step+cineShots331.length)%cineShots331.length:0;
+ const t=S.visualTime||0;
+ cine331={index,job:S.job,dir,front,at:t,side:previous&&step?(index===0?-previous.side:previous.side):dir};
+ if(index===2){
+  // Commit to one physical spot: the lens pans, but the world doesn't slide
+  // with the player. Place it for the speed at the start of this shot.
+  const approach=clamp(trainWorldRate155(Math.abs(S.speed||0))*3.8,14,81);
+  cine331.anchor=front+approach;
+  cine331.anchorX=trackX(cine331.anchor)+cine331.side*29;
+ }
+ return cine331;
+}
+function cineAdvance331(front){
+ const q=cine331,t=S.visualTime||0;
+ if(!q||q.job!==S.job||q.dir!==(S.job?.dir||1)||t<q.at||Math.abs(front-q.front)>1500)return cineCut331(front);
+ if(!cineReduced331?.matches&&(t-q.at>=cineShots331[q.index].seconds||
+    (q.index===2&&Math.abs(front-q.anchor)>180)))return cineCut331(front,1);
+ return q;
+}
+function cineView331(front,aspect){
+ const q=cine331&&cine331.job===S.job&&cine331.dir===(S.job?.dir||1)?cine331:null;
+ const reduce=!!cineReduced331?.matches,index=reduce?0:q?.index??0,side=q?.side??(S.job?.dir||1);
+ const age=clamp(((S.visualTime||0)-(q?.at??(S.visualTime||0)))/cineShots331[index].seconds,0,1);
+ const a=reduce ? .25 : smoothStep4(age),crop=clamp(camera3D.zoom,.22,1.8);
+ const loco=localPax044(S.job)?9:S.loco==='ВЛ23'?8:13;
+ const length=length4(S.job?.count||0,S.loco);
+ const portrait=1+.38*clamp((1-aspect)/.6,0,1);
+ let z,x,height,focus,fov;
+ // Approximate lens changes optically, rather than flying through the stock.
+ // Dolly and framing stay predictable at every supported zoom.
+ switch(index){
+  case 1: // look back at the nose from ahead of the locomotive
+   z=front+lerp(36,24,a);x=playerTrackX4(z)-side*lerp(21,15,a)*portrait;
+   height=lerp(7.7,6.7,a);focus=front-loco*.65;fov=.72;break;
+  case 2: // stationary trackside shot, with a continuous pan as the train passes
+   z=q.anchor;x=q.anchorX;
+   height=7.4;focus=front-loco-clamp((front-z)*.36,0,Math.min(18,length*.19));
+   fov=.85;break;
+  case 3: // reveal the length of the train and the landscape around it
+   z=front-lerp(73,98,a);x=playerTrackX4(z)-side*lerp(55,89,a)*portrait;
+   height=lerp(27,39,a);focus=front-clamp(length*.29,18,78);fov=.87;break;
+  case 4: // parallel dolly, opening onto the first cars
+   z=front-lerp(12,38,a);x=playerTrackX4(z)+side*lerp(25,34,a)*portrait;
+   height=lerp(8,10.5,a);focus=front-loco-clamp(length*.09,3,14);fov=.79;break;
+  default: // moving three-quarter rear shot
+   z=front-lerp(52,42,a);x=playerTrackX4(z)+side*lerp(22,16,a)*portrait;
+   height=lerp(10,8.5,a);focus=front-loco-4;fov=.83;
+ }
+ // Stay clear of rolling stock/earth, including a parallel line in a yard.
+ const y=Math.max(trackHeight(z)+height,terrainHeight(x,z)+3);
+ const eye=[x,y,z-front],target=[playerTrackX4(focus),trackHeight(focus)+2.35,focus-front];
+ const framing=1+.19*clamp((1-aspect)/.62,0,1);
+ fov=clamp(fov*framing*Math.pow(crop,.42),.50,1.29);
+ return {eye,target,fov,cineShot:cineShots331[index].name,
+  matrix:multiply(perspective(fov,aspect,.42,5200),lookAt(eye,target))};
+}
 function cameraView3D(front,aspect){if(stationWalkActive325()&&!menuPreviewActive4)return stationWalkCamera325(front,aspect);if(activeDriverCab148())return driverCabCamera148(front,aspect);const coach=coachView074(front,aspect);if(coach)return coach;if(menuPreviewActive4){const y=trackHeight(0);const target=[trackX(5)+38,y+5.4,8],eye=[trackX(-70)-62,y+16.5,-88];return{eye,target,matrix:multiply(perspective(Math.PI/3.25,aspect,.08,5200),lookAt(eye,target))}}const len=(S.loco==='ВЛ23'?16:32)+(S.job?S.job.count*13.8:0),locoCenter=front-(S.loco==='ВЛ23'?8:16),center=front-(len*.45),centerY=trackHeight(center),frontY=trackHeight(front);let target=[playerTrackX4(center),centerY+2.65,center-front],eye;
  if(camera3D.mode===0){
   const locoY=trackHeight(locoCenter);
@@ -2923,11 +2990,7 @@ function cameraView3D(front,aspect){if(stationWalkActive325()&&!menuPreviewActiv
    eye[1]=Math.max(eye[1],terrainHeight(eye[0],z)+.75,trackHeight(z)+2.8+3.45*rise);
   }
  }
- else if(camera3D.mode===1){
-  const zoom=camera3D.zoom,z=front-52*zoom,close=smoothStep4((.55-zoom)/.33);
-  eye=[playerTrackX4(z)+17*zoom,trackHeight(z)+7.0+3.5*zoom-close*1.9,-52*zoom];
-  target=[lerp(playerTrackX4(front+30),playerTrackX4(locoCenter),close),lerp(trackHeight(front+30)+3,trackHeight(locoCenter)+2.8,close),lerp(30,locoCenter-front,close)];
- }
+ else if(camera3D.mode===1)return cineView331(front,aspect);
  else if(camera3D.mode===2){const look=96;eye=[playerTrackX4(front),frontY+4.08,-.65];target=[playerTrackX4(front+look),trackHeight(front+look)+2.25,look]}
  else{const d=clamp(len*.86/Math.min(aspect,1.5),54,175)*camera3D.zoom;eye=[target[0]-d,centerY+8.5,target[2]+5]}
  if(!eye.every(Number.isFinite)||!target.every(Number.isFinite)){eye=[playerTrackX4(front),frontY+7,-42];target=[playerTrackX4(front+30),trackHeight(front+30)+2.8,30]}
@@ -3755,7 +3818,7 @@ function drawLivingSky334(view,sky,solar){
  const gl=GL;if(!gl||livingSky334===false)return;
  try{if(!livingSky334)livingSky334=makeLivingSky334(gl)}catch(e){livingSky334=false;return}
  const {program,p,uniform:u,buffer,texture}=livingSky334,f=V3.norm(V3.sub(view.target,view.eye)),east=V3.norm(V3.cross(f,[0,1,0])),up=V3.cross(east,f);
- const fov=camera3D.mode===2?(Math.PI/2.72)*clamp(camera3D.zoom,.84,1.08):Math.PI/3,spread=Math.tan(fov/2);
+ const fov=view.fov??(camera3D.mode===2?(Math.PI/2.72)*clamp(camera3D.zoom,.84,1.08):Math.PI/3),spread=Math.tan(fov/2);
  gl.useProgram(program);gl.depthMask(false);gl.depthFunc(gl.LEQUAL);
  gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.enableVertexAttribArray(p);gl.vertexAttribPointer(p,2,gl.FLOAT,false,0,0);
  // WebGL leaves previously enabled arrays active. Point unused ones away from obsolete scene buffers.
@@ -3803,6 +3866,7 @@ function applyDynamicLights155(front){
 }
 function draw(){if(camera3D.mode===COACH_CAM074&&!coachCameraOffered074()){camera3D.mode=0;if(coachOutsideZoom074!==null){camera3D.zoom=coachOutsideZoom074;coachOutsideZoom074=null;}$('cameraBtn').textContent='Камера: '+cameraNames[0];}if(!coachCameraActive074()){const status=$('coachCameraStatus074');if(status?.textContent)status.textContent='';}if(menuPreview4&&!menuPreviewActive4){const snap={pos:S.pos,station:S.station,season:S.season,time:S.time,loco:S.loco,job:S.job,quality:S.quality,weather:S.weather,weatherMode:S.weatherMode},cam={mode:camera3D.mode,azimuth:camera3D.azimuth,elevation:camera3D.elevation,zoom:camera3D.zoom};menuPreviewActive4=true;try{S.pos=0;S.station=0;S.season=3;S.time=780;S.loco='ВЛ11';S.job={from:0,to:5,dir:1,cargo:2,count:6,km:19.3};S.quality=LOW_END_4?'low':'auto';S.weather=true;S.weatherMode='snow';camera3D.mode=0;camera3D.zoom=.88;if(!menuPreviewReady4&&GL){buildEnvironment3D(0,1);upload3D(envBuffer,environment3D);envCell=0;menuPreviewReady4=true}lastRenderSignature='';draw()}finally{Object.assign(S,snap);Object.assign(camera3D,cam);menuPreviewActive4=false}return}if(useFallbackCamera4()){updateFallbackScene4();driftFallbackSky334();return}if(!GL){if(!contextBroken)init3D();if(!GL){updateFallbackScene4();return}}if(contextBroken){updateFallbackScene4();return}const gl=GL,rect=c.getBoundingClientRect(),ratio=scenePixelRatio031(rect.width,rect.height,window.devicePixelRatio,S.quality,LOW_END_4),w=Math.max(1,Math.round(rect.width*ratio)),h=Math.max(1,Math.round(rect.height*ratio));$('fallbackScene').hidden=true;if(c.width!==w||c.height!==h){c.width=w;c.height=h}gl.viewport(0,0,w,h);renderAspect=w/h;const streamDir=S.job?.dir||1;drainScenery4(S.pos*WORLD_PER_KM*streamDir,streamDir);const signature=[S.pos,S.season,S.time,S.loco,S.passengerAlight,S.passengerStopId,S.job?.cargo,S.job?.count,S.job?.to,S.couple,S.turnaround,S.locoFacing,S.visualTime,camera3D.mode,camera3D.azimuth,camera3D.elevation,camera3D.zoom,driverYaw148,driverPitch148,coachPan074,coachPitch074,w,h,S.weather,S.weatherMode,S.quality,traffic4.bots?.length||0,stationWalkRenderKey325()].join('|');if(signature===lastRenderSignature)return;lastRenderSignature=signature;
  const dir=S.job?.dir||1,front=S.pos*WORLD_PER_KM*dir;if(sceneryRefreshNeeded146(front,dir)){refreshScenery4(front,dir)}
+ if(camera3D.mode===1)cineAdvance331(front);
  const solar=railSolar032(S.time,S.season,S.pos,dir),day=solar.day,sky=skyColor4(day,solar.twilight),view=cameraView3D(front,renderAspect);lastMatrix3D=view.matrix;wagonEyeZ052=front+view.eye[2];beginTrainBudget065(front,view);trainView065.routeDir071=dir;trainView065.sunNight071=solar.elevation< -2;
  const worldPost=prepareWorldEdges164(gl,w,h);
  gl.useProgram(program3D);gl.uniform1f(loc3D.uCoachNight151,trainView065.sunNight071?1:0);gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(loc3D.uMatrix,false,view.matrix);gl.uniform3fv(loc3D.uOrigin,[0,0,front]);gl.uniform3fv(loc3D.uSky,sky);gl.uniform3fv(loc3D.uEye,view.eye);const lamp=playerHeadlightOrigin1212(front),lighting=applyDynamicLights155(front),cover=cloudCover4(),fog=weatherFog();gl.uniform3fv(loc3D.uLamp,lamp);gl.uniform1f(loc3D.uDay,day);gl.uniform4f(loc3D.uSun,...solar.vector,cover);gl.uniform1f(loc3D.uTwilight,solar.twilight);gl.uniform1f(loc3D.uFog,fog);gl.uniform3fv(loc3D.uTranslate,[0,0,0]);gl.uniform2fv(loc3D.uRotation,[1,0]);
@@ -4482,6 +4546,11 @@ function setup3DControls(){
   for(const id of held)try{if(worldInput165.hasPointerCapture(id))worldInput165.releasePointerCapture(id)}catch(_){}
  }
  function drop(e){
+  const tap=pointers.get(e.pointerId),dx=e.clientX-tap?.startX,dy=e.clientY-tap?.startY;
+  if(e.type==='pointerup'&&tap&&!tap.multitouch&&mode===1&&camera3D.mode===1&&canTouch()&&
+     !cineReduced331?.matches&&Math.abs(dx)>64&&Math.abs(dx)>Math.abs(dy)*1.6){
+    cineCut331(playerFront4(),dx<0?1:-1);lastRenderSignature='';draw()
+  }
   if(!pointers.delete(e.pointerId))return;pinch=0;if(!pointers.size)mode=-1;
  }
  window.addEventListener('blur',clearTouch);
@@ -4490,9 +4559,9 @@ function setup3DControls(){
  worldInput165.addEventListener('pointerdown',e=>{
   if(!canTouch(e)||e.button!==0)return;
   if(e.isPrimary||mode!==camera3D.mode){clearTouch();mode=camera3D.mode}
-  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY});
   try{worldInput165.setPointerCapture(e.pointerId)}catch(_){}
-  if(pointers.size===2){const [a,b]=pointers.values();pinch=Math.hypot(a.x-b.x,a.y-b.y)}
+  if(pointers.size===2){const [a,b]=pointers.values();a.multitouch=b.multitouch=true;pinch=Math.hypot(a.x-b.x,a.y-b.y)}
   if(e.cancelable)e.preventDefault()
  },{passive:false});
  worldInput165.addEventListener('pointermove',e=>{
@@ -4515,7 +4584,7 @@ function setup3DControls(){
  for(const type of ['pointerup','pointercancel','lostpointercapture'])worldInput165.addEventListener(type,drop);
  worldInput165.addEventListener('dblclick',e=>{if(canTouch(e)&&activeDriverCab148()){driverYaw148=0;driverPitch148=-.125;lastRenderSignature=''}});
 
- $('cameraBtn').onclick=()=>{clearTouch();const order=coachCameraOffered074()&&!contextBroken?[0,1,2,COACH_CAM074]:[0,1,2],old=camera3D.mode;camera3D.mode=order[(order.indexOf(old)+1)%order.length];const interior=interiorCamera154(camera3D.mode);if(interior&&!interiorCamera154(old))coachOutsideZoom074=camera3D.zoom;if(interior){camera3D.zoom=wideCameraZoom154(camera3D.mode);if(camera3D.mode===COACH_CAM074){coachPan074=0;coachPitch074=-.045;}}else if(coachOutsideZoom074!==null){camera3D.zoom=coachOutsideZoom074;coachOutsideZoom074=null;}if((!GL||contextBroken)&&!menuPreview4){try{GL=null;contextBroken=false;init3D()}catch(e){contextBroken=true}}$('fallbackScene').hidden=true;$('cabOverlay').hidden=camera3D.mode!==2;lastRenderSignature='';$('cameraBtn').textContent='Камера: '+cameraNames[camera3D.mode];updateUI();draw();toast(camera3D.mode===0?'Обзор: проведите по экрану для вращения':camera3D.mode===2?'Кабина: живой 3D-вид из локомотива':cameraNames[camera3D.mode])};$('zoomIn3D').onclick=()=>stepCameraZoom154(.84);$('zoomOut3D').onclick=()=>stepCameraZoom154(1/.84);
+ $('cameraBtn').onclick=()=>{clearTouch();const order=coachCameraOffered074()&&!contextBroken?[0,1,2,COACH_CAM074]:[0,1,2],old=camera3D.mode;camera3D.mode=order[(order.indexOf(old)+1)%order.length];if(camera3D.mode===1){cine331=null;cineCut331(playerFront4())}const interior=interiorCamera154(camera3D.mode);if(interior&&!interiorCamera154(old))coachOutsideZoom074=camera3D.zoom;if(interior){camera3D.zoom=wideCameraZoom154(camera3D.mode);if(camera3D.mode===COACH_CAM074){coachPan074=0;coachPitch074=-.045;}}else if(coachOutsideZoom074!==null){camera3D.zoom=coachOutsideZoom074;coachOutsideZoom074=null;}if((!GL||contextBroken)&&!menuPreview4){try{GL=null;contextBroken=false;init3D()}catch(e){contextBroken=true}}$('fallbackScene').hidden=true;$('cabOverlay').hidden=camera3D.mode!==2;lastRenderSignature='';$('cameraBtn').textContent='Камера: '+cameraNames[camera3D.mode];updateUI();draw();toast(camera3D.mode===0?'Обзор: проведите по экрану для вращения':camera3D.mode===2?'Кабина: живой 3D-вид из локомотива':camera3D.mode===1?'Следом: кинокамера · свайп меняет ракурс':cameraNames[camera3D.mode])};$('zoomIn3D').onclick=()=>stepCameraZoom154(.84);$('zoomOut3D').onclick=()=>stepCameraZoom154(1/.84);
  $('cameraBtn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')e.stopPropagation()});
  c.addEventListener('wheel',e=>{e.preventDefault();camera3D.zoom=clamp(camera3D.zoom*Math.exp(e.deltaY*.001),exteriorCameraMin325(),1.8)},{passive:false});
  c.addEventListener('webglcontextlost',e=>{e.preventDefault();clearTouch();contextBroken=true;resetSceneryStream4(false);driverCabGL148=null;driverCabVBO148=driverCabLiveVBO148=null;worldEdgesContext164=worldEdges164=null;opaqueScenery201=null;save();lastRenderSignature='';updateFallbackScene4();if(!menuPreview4)toast('3D перегружен — включён облегчённый режим камеры')});c.addEventListener('webglcontextrestored',()=>{GL=null;contextBroken=false;lastRenderSignature='';init3D();if(!menuPreview4)toast('Графика восстановлена. Нажмите «Продолжить».')});
