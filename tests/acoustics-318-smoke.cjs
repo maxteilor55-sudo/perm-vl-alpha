@@ -21,14 +21,14 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
       const old={hall:[1.55,.19,2.7],platform:[.92,.135,3.8],halt:[.54,.085,5.6]};
       if(type==='shed'){connectGarageRoom317(ctx,input,out,{variant:2})}
       else{
-       const spec=stationIR316(ctx,type),conv=ctx.createConvolver(),wet=ctx.createGain();
-       conv.normalize=false;conv.buffer=spec.buf;wet.gain.value=spec.wet;input.connect(conv);conv.connect(wet);wet.connect(out);
+       const room=connectStationRoom319(ctx,type,out);
+       room.returnGain.gain.value=room.wet;input.connect(room.send);
       }
       const buf=ctx.createBuffer(1,Math.floor(sr*.22),sr);
       const x=buf.getChannelData(0);for(let i=0;i<x.length;i++){const t=i/sr;x[i]=Math.sin(t*380*6.28)*.2*Math.min(1,t/.01)*Math.min(1,(.22-t)/.03)}
       shot.buffer=buf;shot.connect(input);shot.start();
       const rendered=await ctx.startRendering(),f=rendered.getChannelData(0);
-      return {first:f.findIndex(v=>Math.abs(v)>1e-4)/sr,early:rms(f,sr,.08,.56),tail:rms(f,sr,1.3,1.8),late:rms(f,sr,2.0,2.55),peak:f.reduce((a,v)=>Math.max(a,Math.abs(v)),0),oldLength:old[type]?.[0]};
+      return {first:f.findIndex(v=>Math.abs(v)>1e-4)/sr,early:rms(f,sr,.08,.56),shortTail:rms(f,sr,.55,.92),tail:rms(f,sr,1.3,1.8),late:rms(f,sr,2.0,2.55),peak:f.reduce((a,v)=>Math.max(a,Math.abs(v)),0),oldLength:old[type]?.[0]};
     }
     const rooms={};for(const type of ['hall','platform','halt','shed'])rooms[type]=await render(type);
     const lines=garageCrewLines318.map(line=>{
@@ -42,10 +42,10 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
   assert.equal(out.lines.length,6);assert(out.lines.every(Boolean),JSON.stringify(out.lines));
   assert(out.muted&&out.before>0);
   for(const [style,r] of Object.entries(out.rooms)){
-    assert(r.first>=.02&&r.first<.11&&r.early>.013&&r.peak<.5,JSON.stringify({style,r}));
-    assert(r.tail>.000045,JSON.stringify({style,r}));
+    assert(r.first>=.02&&r.first<.11&&r.early>(style==='shed'?.013:.003)&&r.peak<.5,JSON.stringify({style,r}));
+    assert(style==='shed'?r.tail>.000045:r.tail<1e-6,JSON.stringify({style,r}));
   }
-  assert(out.rooms.hall.late>out.rooms.platform.late&&out.rooms.hall.late>.00001&&out.rooms.shed.late>.00001,JSON.stringify(out.rooms));
+  assert(out.rooms.hall.shortTail>out.rooms.platform.shortTail&&out.rooms.hall.shortTail>.0005&&out.rooms.shed.late>.00001,JSON.stringify(out.rooms));
   assert.deepEqual(errors,[]);
   console.log('PASS six timed depot conversations, browser audio unlock via normal entry, wet station/garage reflection strength with clean peaks',JSON.stringify(out));
  }finally{await browser.close()}

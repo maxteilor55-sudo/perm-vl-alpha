@@ -459,7 +459,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-3.0.18';
+const PERM_VL_ALPHA_BUILD='beta-3.0.19';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -4098,7 +4098,20 @@ const PERM2_PLAYER_MAIN4=-48,PERM2_OPPOSITE_MAIN4=81,PERM2_EAST_LANES4=[-54,-60,
 const PERM2_KEEP_OUT_MIN4=-28,PERM2_KEEP_OUT_MAX4=61;
 function perm2LaneClear4(lane){return lane<=PERM2_KEEP_OUT_MIN4-10||lane>=PERM2_KEEP_OUT_MAX4+10}
 function stationOffsetsFor4(stationId){const count=stationTrackCount4(stationId);if(stationId===0){const a=[PERM2_OPPOSITE_MAIN4,PERM2_PLAYER_MAIN4,...PERM2_EAST_LANES4,...PERM2_WEST_LANES4];return a.slice(0,count)}const legacy=stationMetaFor4(stationId).legacyYardTracks;return legacy?stationOffsets4(legacy).filter(lane=>lane<=10):stationOffsets4(count)}
-function stationSideLane4(dir,slot=0,stationId=0){if(stationId===0){const pool=dir>0?PERM2_EAST_LANES4:PERM2_WEST_LANES4;return pool[Math.abs(slot)%pool.length]}if(stationMetaFor4(stationId).legacyYardTracks){const pool=stationOffsetsFor4(stationId).filter(x=>dir>0?x<PLAYER_LANE4:x>OPPOSITE_LANE4);return pool[Math.abs(slot)%pool.length]}const tracks=Math.max(4,stationTrackCount4(stationId)),perSide=Math.max(1,Math.ceil((tracks-2)/2)),rank=1+(Math.abs(slot)%perSide);return dir>0?PLAYER_LANE4-5*rank:OPPOSITE_LANE4+5*rank}
+// A generated route may reserve only roads that are built in the scene. The
+// previous odd-track shortcut rounded each half of a station up: at Ферма
+// that assigned eastbound arrivals to the nonexistent -15 siding.
+const stationSideRoadCache319=new Map();
+function stationSideLane4(dir,slot=0,stationId=0){
+ const key=stationId*2+(dir>0?1:0);
+ let road=stationSideRoadCache319.get(key);
+ if(!road){
+  const main=stationId===0?(dir>0?PERM2_PLAYER_MAIN4:PERM2_OPPOSITE_MAIN4):baseLaneForDir4(dir),
+   offsets=stationOffsetsFor4(stationId),sides=offsets.filter(lane=>dir>0?lane<main-.2:lane>main+.2);
+  road=sides.length?sides:[main];stationSideRoadCache319.set(key,road);
+ }
+ return road[Math.abs(slot)%road.length];
+}
 function stopNames4(z,dir){const routeDir=S.job?.dir||1,km=z/WORLD_PER_KM*routeDir;const open=stops.filter(s=>!s.op),near=open.slice().sort((a,b)=>Math.abs(a.km-km)-Math.abs(b.km-km))[0];const destinations=open.filter(s=>(s.km-km)*dir*routeDir>1.5).sort((a,b)=>Math.abs(a.km-km)-Math.abs(b.km-km));return{from:near.id,to:(destinations[0]||near).id}}
 function configureBotRoute4(bot){const base=baseLaneForDir4(bot.dir);bot.lane=base;bot.departStation=bot.from;bot.arriveStation=bot.to;const fm=stationMetaFor4(bot.from),tm=stationMetaFor4(bot.to);bot.departLane=fm&&!stops[bot.from].op?stationSideLane4(bot.dir,bot.id+3,bot.from):base;bot.arriveLane=tm&&!stops[bot.to].op?stationSideLane4(bot.dir,bot.id,bot.to):base;bot.routeStation=bot.to;bot.routeMode=(bot.departLane!==base||bot.arriveLane!==base)?'siding':'main';bot.routeLane=bot.arriveLane;bot.routeState=bot.wait>0?'parked':'line'}
 function addBot4(z,dir,delay=0){const route=stopNames4(z,dir),id=++traffic4.serial;const bot={id,z,dir,speed:0,wait:delay,count:aiCountChoice14(id*37+z*.011),cargo:id%passengerCargoId033,loco:['ВЛ8','ВЛ10','ВЛ23','ВЛ11','2ТЭ10В','2ТЭ116','2ЭС10','2ЭС6'][id%8],...route,done:false,delivered:false};if(!trafficPortalFind037(bot,z))return null;traffic4.bots.push(bot);return bot}
@@ -7060,9 +7073,6 @@ function stationRoomProfile316(id){
  return st?'platform':'platform';
 }
 const roomProfiles318={
- hall:{length:3.64,wet:.90,decay:1.55,scatter:.040,low:2550,delays:[.056,.113,.184,.302,.459,.698],taps:[.71,.59,.47,.38,.26,.15]},
- platform:{length:2.86,wet:.78,decay:1.70,scatter:.034,low:2400,delays:[.041,.087,.157,.246,.373,.555],taps:[.66,.52,.42,.29,.19,.11]},
- halt:{length:1.83,wet:.52,decay:2.25,scatter:.026,low:2250,delays:[.035,.071,.128,.202,.319],taps:[.61,.42,.31,.23,.12]},
  shed:{length:3.55,wet:.83,decay:1.78,scatter:.041,low:3200,delays:[.031,.066,.132,.209,.337,.505],taps:[.67,.61,.53,.42,.28,.19]}
 };
 function reflectiveIR318(ctx,p,spread=1){
@@ -7081,24 +7091,45 @@ function reflectiveIR318(ctx,p,spread=1){
  }
  return {buf,length,wet:p.wet,low:p.low};
 }
-function stationIR316(ctx,profile){return reflectiveIR318(ctx,roomProfiles318[profile]||roomProfiles318.platform)}
+// Small feed-forward reflection network for station speakers. Never allocate a
+// multi-second stereo impulse or start an FFT when an announcement starts.
+const stationReflection319={
+ hall:{low:2650,wet:.81,delays:[.051,.109,.191,.312,.493,.690],taps:[.25,.17,.13,.09,.055,.034]},
+ platform:{low:2430,wet:.72,delays:[.040,.085,.149,.242,.403],taps:[.23,.15,.105,.07,.040]},
+ halt:{low:2270,wet:.61,delays:[.033,.071,.129,.232],taps:[.20,.135,.082,.046]}
+};
+function connectStationRoom319(ctx,style,dest){
+ const spec=stationReflection319[style]||stationReflection319.platform,
+  send=ctx.createBiquadFilter(),returnGain=ctx.createGain(),taps=[];
+ send.type='lowpass';send.frequency.value=spec.low;send.Q.value=.31;
+ returnGain.gain.value=0;returnGain.connect(dest);
+ for(let i=0;i<spec.delays.length;i++){
+  const delay=ctx.createDelay(.75),gain=ctx.createGain();
+  delay.delayTime.value=spec.delays[i];gain.gain.value=spec.taps[i];
+  send.connect(delay);delay.connect(gain);gain.connect(returnGain);taps.push({delay,gain});
+ }
+ return {style,send,returnGain,wet:spec.wet,length:spec.delays.at(-1),taps};
+}
 function stationRoom316(id){
  const style=stationRoomProfile316(id);
- if(stationRooms316.has(style))return stationRooms316.get(style);
- const setup=stationIR316(ac,style),convolver=ac.createConvolver(),returnGain=ac.createGain(),low=ac.createBiquadFilter();
- convolver.normalize=false;convolver.buffer=setup.buf;low.type='lowpass';low.frequency.value=setup.low;low.Q.value=.31;
- returnGain.gain.value=setup.wet;convolver.connect(low);low.connect(returnGain);returnGain.connect(audioVolumeBus155('station'));
- const room={style,convolver,returnGain,wet:setup.wet,length:setup.length};stationRooms316.set(style,room);return room;
+ if(!stationRooms316.has(style))stationRooms316.set(style,connectStationRoom319(ac,style,audioVolumeBus155('station')));
+ return stationRooms316.get(style);
+}
+function connectStationVoice319(ctx,input,dest){
+ const dry=ctx.createGain(),t=ctx.currentTime;
+ dry.gain.setValueAtTime(0,t);dry.gain.linearRampToValueAtTime(.90,t+.013);
+ input.connect(dry);dry.connect(dest);return dry;
 }
 function voiceColor316(input,channel,dest,id){
- const hp=ac.createBiquadFilter(),clarity=ac.createBiquadFilter();
+ const hp=ac.createBiquadFilter(),clarity=ac.createBiquadFilter();let stationVoice;
  hp.type='highpass';hp.frequency.value=channel==='radio034'?185:125;hp.Q.value=.45;
- clarity.type='peaking';clarity.frequency.value=channel==='radio034'?1850:2150;clarity.Q.value=.83;clarity.gain.value=channel==='radio034'?2.0:1.45;
- input.connect(hp);hp.connect(clarity);clarity.connect(dest);
+ clarity.type='peaking';clarity.frequency.value=channel==='radio034'?1850:2150;clarity.Q.value=.83;clarity.gain.value=channel==='radio034'?2.0:1.0;
+ input.connect(hp);hp.connect(clarity);
  if(channel==='stationPA'){
-  try{const room=stationRoom316(id),t=ac.currentTime;room.returnGain.gain.setTargetAtTime(room.wet,t,.055);clarity.connect(room.convolver);}catch(e){}
- }
- return ()=>{hp.disconnect();clarity.disconnect()};
+  stationVoice=connectStationVoice319(ac,clarity,dest);
+  try{const room=stationRoom316(id),t=ac.currentTime;room.returnGain.gain.setTargetAtTime(room.wet,t,.035);stationVoice.connect(room.send);}catch(e){}
+ }else clarity.connect(dest);
+ return ()=>{hp.disconnect();clarity.disconnect();stationVoice?.disconnect()};
 }
 function playRecorded4(key,gain,rate=1,buffer=recordedBuffers4[key],spatialOutput155=null,stationId316=null){
  if(!ac||ac.state!=='running'||!buffer||recordedShots4[key])return false;
@@ -9275,6 +9306,7 @@ function garageUpdatePanel161(){
 function pickGarageCamera161(mode){
  if(!garageViews161.includes(mode))return;
  resetGarageSticks163();garageLook161.mode=mode;garageLook161.keys.clear();garageLook161.points.clear();
+ if(mode!=='orbit'&&garageSound164&&ac)quietGarageCrew319(garageSound164,ac.currentTime);
  if(mode==='cab'){garageLook161.yaw=0;garageLook161.pitch=-.10;garageLook161.zoom=garageCabMaxZoom163}
  else if(mode==='walk'){garageLook161.zoom=1;garageLook161.yaw=-2.56;garageLook161.pitch=-.02;garageLook161.walkX=6.4;garageLook161.walkZ=19}
  else{garageLook161.yaw=.65;garageLook161.pitch=.20;garageLook161.zoom=1}
@@ -9364,10 +9396,18 @@ function garageToolSound164(q,view,st,t){
   spatial=garageSpatial317(view,garageVisualAnchors317(info).work[kind==='drill'?1:kind==='tap'?0:2]);
  garageShot317(q,t,b[kind],spatial,({tap:.44,scrape:.33,drill:.51,saw:.40}[kind])*(.28+1.25*spatial.gain),.78+rnd(q.serial*91+st.id)*.48)
 }
+function quietGarageCrew319(q,t){
+ const talk=q.talk;if(!talk)return;
+ q.talk=null;
+ try{
+  talk.gain.gain.cancelScheduledValues(t);
+  talk.gain.gain.setTargetAtTime(0,t,.014);
+  talk.source.stop(t+.065)
+ }catch(_){}
+}
 function garageCrewSound317(q,view,st,t){
  if(garageLook161.mode!=='orbit'||q.paBusy||recordedShots4.garagePA164){
-  if(q.talk){const talk=q.talk;q.talk=null;try{talk.gain.gain.setTargetAtTime(0,t,.045);talk.source.stop(t+.13)}catch(e){}}
-  return
+  quietGarageCrew319(q,t);return
  }
  const info=garageScene4?.info||garageLayout161(st),spatial=garageSpatial317(view,garageVisualAnchors317(info).talk,41,20),
   level=.40*spatial.gain;
@@ -9380,7 +9420,7 @@ function garageCrewSound317(q,view,st,t){
  q.toolAt=Math.max(q.toolAt,t+clip.duration+.38)
 }
 function garageActorVoice318(role,shot=garageSound164?.talk,now=ac?.currentTime){
- if(!shot?.line||!Number.isFinite(now))return false;
+ if(garageLook161.mode!=='orbit'||!shot?.line||!Number.isFinite(now))return false;
  const elapsed=now-shot.start,timing=shot.line.roles[role];
  return !!timing&&elapsed>=timing[0]&&elapsed<=timing[1];
 }
@@ -9660,12 +9700,16 @@ function buildGarageShell4(info=garageLayout161()){
 function makeGarageGL4(canvas){
  const gl=canvas.getContext('webgl',{alpha:false,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:true});
  if(!gl)return null;
- const vertex=`attribute vec3 p;attribute vec3 n;attribute vec3 c;uniform mat4 m;uniform float z;varying vec3 world;varying vec3 surface;varying vec3 color;varying vec3 normal;void main(){world=p+vec3(0.,0.,z);surface=p;color=c;normal=n;gl_Position=m*vec4(world,1.);}`;
+ const vertex=`attribute vec3 p;attribute vec3 n;attribute vec3 c;uniform mat4 m;uniform float z;uniform vec3 crewHeadAt319;uniform vec2 crewHeadRot319;uniform mediump float layer317;varying vec3 world;varying vec3 surface;varying vec3 color;varying vec3 normal;void main(){
+ world=p+vec3(0.,0.,z);surface=p;color=c;normal=n;
+ if(layer317>3.5){vec2 d=crewHeadRot319;world=vec3(p.x*d.x+p.z*d.y,p.y,-p.x*d.y+p.z*d.x)+crewHeadAt319;normal=vec3(n.x*d.x+n.z*d.y,n.y,-n.x*d.y+n.z*d.x);}
+ gl_Position=m*vec4(world,1.);
+ }`;
  const fragment=`precision mediump float;varying vec3 world;varying vec3 surface;varying vec3 color;varying vec3 normal;
  uniform vec3 amber,mist,eye317;uniform vec2 rows;uniform float fixedLight,layer317;
- uniform vec4 mask317,face317,side317;
+ uniform vec4 mask317,face317,side317;uniform sampler2D assistantFace319;
  void main(){vec3 n=normalize(normal);
- if(layer317>1.5){
+ if(layer317>1.5&&layer317<3.5){
   float incidence=abs(dot(n,normalize(eye317-world)));
   vec3 tint=mix(vec3(.31,.43,.45),mist,.20);
   gl_FragColor=vec4(tint,layer317>2.5?mix(.13,.045,incidence):mix(.27,.10,incidence));return;
@@ -9678,6 +9722,10 @@ function makeGarageGL4(canvas){
   if(nose||side)discard;
  }
  vec3 pig=cabin?vec3(color.rg,max(0.,-color.b-.10)):color;
+ if(layer317>3.5) {
+  vec3 skin=mix(vec3(.58,.42,.35),vec3(.155,.135,.12),1.-smoothstep(.41,.70,color.g));
+  pig=color.b>.5?skin:texture2D(assistantFace319,color.rg).rgb;
+ }
  float warm=.21+.35*max(0.,dot(n,normalize(vec3(.64,.62,.48))));
  float cool=.18+.24*max(0.,dot(n,normalize(vec3(-.72,.38,.26))));
  float bays=pow(max(0.,cos((world.z-rows.x)*3.141593/max(rows.y,1.))),3.0);
@@ -9689,10 +9737,24 @@ function makeGarageGL4(canvas){
  function shader(type,source){const o=gl.createShader(type);gl.shaderSource(o,source);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o}
  const program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program);
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
- const loc={};for(const k of['p','n','c'])loc[k]=gl.getAttribLocation(program,k);for(const k of['m','z','amber','mist','rows','fixedLight','eye317','layer317','mask317','face317','side317'])loc[k]=gl.getUniformLocation(program,k);
- const buffers=Array.from({length:9},()=>gl.createBuffer()),counts=Array(9).fill(0);
+ const loc={};for(const k of['p','n','c'])loc[k]=gl.getAttribLocation(program,k);for(const k of['m','z','amber','mist','rows','fixedLight','eye317','layer317','mask317','face317','side317','crewHeadAt319','crewHeadRot319','assistantFace319'])loc[k]=gl.getUniformLocation(program,k);
+ const buffers=Array.from({length:10},()=>gl.createBuffer()),counts=Array(10).fill(0);
+ const assistantTexture319=gl.createTexture(),assistantImage319=new Image();
+ gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,assistantTexture319);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,new Uint8Array([185,132,107,0]));
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.activeTexture(gl.TEXTURE0);
+ const scene319={assistantTexture319,assistantReady319:false,assistantHead319:null};
+ assistantImage319.onload=()=>{
+  if(gl.isContextLost())return;
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,assistantTexture319);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,assistantImage319);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.activeTexture(gl.TEXTURE0);scene319.assistantReady319=true
+ };
+ assistantImage319.src='./assets/garage/assistant-head-319.png';
  const nativeAA=gl.getContextAttributes()?.antialias===true;
- return{gl,program,loc,buffers,counts,ready:false,nativeAA,edgeAA:nativeAA?null:makeGarageEdgeAA163(gl,shader)};
+ return Object.assign(scene319,{gl,program,loc,buffers,counts,ready:false,nativeAA,edgeAA:nativeAA?null:makeGarageEdgeAA163(gl,shader)});
 }
 // If Android's WebView declines multisampling, smooth only high-contrast
 // edges in one fullscreen pass. The scene itself and its textures stay intact.
@@ -9838,7 +9900,27 @@ function garageVisualAnchors317(info){
  return {talk:[3.49,1.52,front+.71],work:[[info.toolSide*1.56,.74,slots[0][1]+3.85],
   [-info.toolSide*1.56,.72,(slots[1]?.[1]??slots[0][1])-3.72],[info.toolSide*7.9,1.05,bench]]};
 }
-function garageConversation317(m,x,z,yaw,t,actor){
+// Look from the assistant's position, not in the same direction as the camera.
+function assistantGaze319(view,x,z,rest){
+ if(!view||garageLook161.mode==='orbit')return rest;
+ const angle=Math.atan2(view.eye[0]-x,view.eye[2]-z),delta=Math.atan2(Math.sin(angle-rest),Math.cos(angle-rest));
+ return rest+clamp(delta,-1.62,1.62)
+}
+function assistantHeadMesh319(){
+ const m=new Mesh3D(14000),shape=[.055,.47,.73,.89,.97,1,.99,.96,.92,.87,.78,.68,.54,.36,.065],steps=12;
+ const point=(j,k,rear)=>{
+  const v=j/(shape.length-1),a=(k/steps-.5)*Math.PI,x=Math.sin(a)*shape[j]*.126;
+  const nose=rear?0:.020*Math.exp(-((x/.026)**2+((v-.597)/.123)**2));
+  const p=[x,.141-v*.284,.006+(rear?-1:1)*Math.cos(a)*shape[j]*(rear?.122:.100)+nose];
+  return {p,n:V3.norm([Math.sin(a),(.5-v)*.68,(rear?-1:1)*Math.cos(a)]),uv:[.5+Math.sin(a)*.5,v,rear?1:0]}
+ };
+ for(const rear of [false,true])for(let j=0;j<shape.length-1;j++)for(let k=0;k<steps;k++){
+  const a=point(j,k,rear),b=point(j,k+1,rear),c=point(j+1,k+1,rear),d=point(j+1,k,rear);
+  for(const q of [a,b,c,a,c,d])m.vertex(q.p,q.n,q.uv)
+ }
+ return m
+}
+function garageConversation317(m,x,z,yaw,t,actor,view=null,scene=null){
  const speaking=garageActorVoice318(actor),move=speaking?Math.sin(t*5.7):.25*Math.sin(t*2.7),nod=Math.sin(t*(speaking?3.7:2.1)+actor);
  const uniform=actor===0?'#344852':'#516269',vest=actor===0?'#516674':'#687879',skin=actor===0?'#c29878':'#cda17d';
  m.transform(x,0,z,yaw);
@@ -9854,9 +9936,18 @@ function garageConversation317(m,x,z,yaw,t,actor){
  m.beam([.19,1.39,.018],e,.117,uniform);m.beam(e,h,.089,uniform);m.box(...h,.078,.099,.098,skin);
  m.beam([-.19,1.38,.02],[-.27,1.16,.045],.111,uniform);
  m.beam([-.27,1.16,.045],[-.22,1.00,.07],.084,uniform);m.box(-.22,1.00,.07,.075,.09,.089,skin);
- m.cylinder(0,1.63+nod*.016,.03+nod*.015,.111,.24,skin,10,'y');
- m.cylinder(0,1.765+nod*.016,.021,.132,.065,uniform,10,'y');m.box(0,1.735+nod*.016,.123,.233,.021,.151,uniform);
- if(speaking)m.box(0,1.572+nod*.016,.141,.069,.021+Math.abs(move)*.012,.013,'#705348');
+ const headYaw=actor===1?assistantGaze319(view,x,z,yaw):yaw,hy=1.649+nod*.014;
+ const hx=x+Math.sin(yaw)*.029,hz=z+Math.cos(yaw)*.029;
+ m.transform(hx,0,hz,headYaw);
+ m.cylinder(0,1.505,-.016,.057,.118,skin,10,'y');
+ if(actor===1&&scene?.assistantReady319){
+  scene.assistantHead319={at:[hx,hy,hz],rot:[Math.cos(headYaw),Math.sin(headYaw)]};
+  for(const sign of [-1,1])m.cylinder(sign*.113,hy-.030,.003,.024,.044,skin,8,'y');
+ }else{
+  m.cylinder(0,hy-.019,0,.111,.24,skin,10,'y');
+  m.cylinder(0,hy+.116,-.008,.132,.065,uniform,10,'y');m.box(0,hy+.086,.094,.233,.021,.151,uniform)
+ }
+ if(speaking)m.box(0,hy-.074,.116,.064,.012+Math.abs(move)*.012,.013,'#705348');
 }
 function garageWheelWorker317(m,[contact,y,z],t,kind){
  const side=Math.sign(contact)||1,reach=Math.sin(t*(kind===0?3.5:4.15)+kind)*.12,
@@ -9902,7 +9993,7 @@ function garageFigure161(m,x,z,yaw,t,variant,task){
  m.cylinder(0,1.714,.01,.144,.097,orange,11,'y');m.box(0,1.671,.111,.258,.025,.17,orange);
  if(task)m.box(.31,1.14,.33+reach*.17,.052,.044,.16,'#b1b8ab');
 }
-function buildGarageCrew161(info,t,mesh){
+function buildGarageCrew161(info,t,mesh,view=null,scene=null){
  const m=mesh.clear(),z0=-9+9*Math.sin(t*.15+.31+info.id*.07),points=garageVisualAnchors317(info),
   [, ,talkZ]=points.talk;
  // Keep the remaining aisle walker clear of the two crouched specialists.
@@ -9910,7 +10001,7 @@ function buildGarageCrew161(info,t,mesh){
  garageFigure161(m,info.toolSide*6.92,points.work[2][2]-.39,info.toolSide*Math.PI/2,t,2,true);
  garageWheelWorker317(m,points.work[0],t,0);garageWheelWorker317(m,points.work[1],t,1);
  if(garageLook161.mode==='orbit')garageConversation317(m,4.26,talkZ+.29,-1.96,t,0);
- garageConversation317(m,2.72,talkZ-.29,1.18,t,1);
+ garageConversation317(m,2.72,talkZ-.29,1.18,t,1,view,scene);
  return m;
 }
 function refreshGarageScene161(scene){
@@ -9921,7 +10012,7 @@ function refreshGarageScene161(scene){
  const emu=garageEmu162(),k=[emu?'ЭД4М':S.loco,locomotivePaintKey032(),S.upgrades.motor,S.upgrades.brakes,S.condition>=99.999].join(':');
  if(scene.locoKey!==k){scene.locoKey=k;loadGarageLocomotive4(scene);if($('garageSceneLabel161'))$('garageSceneLabel161').textContent=emu?'ЭД4М · пригородный':locoLabel053(S.loco)}
  if(garageLook161.mode==='cab'&&(!scene.counts[4]||scene.cabModel164!==driverCabModel164())){
-  scene.cabModel164=driverCabModel164();loadGarageMesh4(scene,4,buildDriverCab148(scene.cabModel164));
+  scene.cabModel164=driverCabModel164();loadGarageMesh4(scene,4,buildDriverCab148(scene.cabModel164,false));
   const face=new Mesh3D(14000);buildDriverFaces148(face,0,'red',0,8,8);loadGarageMesh4(scene,5,face);
   if(!scene.counts[8])loadGarageMesh4(scene,8,garageInteriorGlass317());
  }
@@ -9950,17 +10041,19 @@ function drawGarageCanvas4(t=performance.now()){
   const r=host.getBoundingClientRect(),scale=garagePixelScale163(r.width,r.height),
    w=Math.max(1,Math.round(r.width*scale)),h=Math.max(1,Math.round(r.height*scale));
   if(c.width!==w||c.height!==h){c.width=w;c.height=h}
-  const tick=Math.floor(t/48),info=scene.info,cab=garageLook161.mode==='cab',
-   crewKey=scene.locoKey+':'+garageLook161.mode;
-  if(tick!==garageCrewTick161||scene.crewLookKey317!==crewKey){
-   garageCrewTick161=tick;garageTime161=tick*.048;scene.crewLookKey317=crewKey;
-   loadGarageMesh4(scene,3,buildGarageCrew161(info,garageTime161,scene.crewMesh??(scene.crewMesh=new Mesh3D(48000))));
-  }
   const gl=scene.gl,{program,loc,buffers,counts}=scene,aspect=w/h,view=garageCameraPose161(aspect);
   scene.view=view;try{tickGarageSound164(view)}catch(_){endGarageSound164()}
+  if(scene.assistantReady319&&!counts[9])loadGarageMesh4(scene,9,assistantHeadMesh319());
+  const tick=Math.floor(t/48),info=scene.info,cab=garageLook161.mode==='cab',
+   crewKey=scene.locoKey+':'+garageLook161.mode+':'+scene.assistantReady319;
+  if(tick!==garageCrewTick161||scene.crewLookKey317!==crewKey){
+   garageCrewTick161=tick;garageTime161=tick*.048;scene.crewLookKey317=crewKey;
+   loadGarageMesh4(scene,3,buildGarageCrew161(info,garageTime161,scene.crewMesh??(scene.crewMesh=new Mesh3D(48000)),view,scene));
+  }
   const post=bindGarageEdgeAA163(gl,scene.edgeAA,w,h);
   gl.viewport(0,0,w,h);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(.09,.084,.085,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.useProgram(program);gl.uniformMatrix4fv(loc.m,false,multiply(perspective(view.fov,aspect,.075,100),lookAt(view.eye,view.target)));
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,scene.assistantTexture319);gl.uniform1i(loc.assistantFace319,1);gl.activeTexture(gl.TEXTURE0);
   gl.uniform3fv(loc.amber,info.warm);gl.uniform3fv(loc.mist,info.cool);gl.uniform2f(loc.rows,info.lightShift,info.posts);
   gl.uniform3fv(loc.eye317,view.eye);
   const slots=garageStockSlots164().filter(([i])=>!cab||i!==1),
@@ -9976,6 +10069,10 @@ function drawGarageCanvas4(t=performance.now()){
   draw(0,0);
   for(const [i,z] of slots)draw(i,z,scene.stockCab317?.[i]?1:0);
   draw(3,0);
+  if(counts[9]&&scene.assistantHead319){
+   const h=scene.assistantHead319;
+   gl.uniform3fv(loc.crewHeadAt319,h.at);gl.uniform2fv(loc.crewHeadRot319,h.rot);draw(9,0,4)
+  }
   if(cab){draw(4,view.frontZ);draw(5,view.frontZ)}
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
   try{
@@ -10738,9 +10835,9 @@ function playerFreightExitYield069(){
  if(!prior)t.playerFreightExit069={job:S.job,stationId:st.id,tc,z:sig.z,lane:playerRouteLane11(sig.z),bot:b.id};
 }
 function dispatcherExitText069(st,fallback){
- if(!S.job||S.mode!=='running'||playerWorldDir4()!==1||Math.abs(playerFront4()-stationExitSignalZ4(st,1))>105)return fallback;
+ if(!S.job||S.mode!=='running'||playerWorldDir4()!==1||!playerTouchesPoints036(st))return fallback;
  const sig=nextSignal4();
- if(sig.kind!=='exit'||sig.stationId!==st.id||sig.distance>105)return fallback;
+ if(sig.kind!=='exit'||sig.stationId!==st.id)return fallback;
  if(sig.aspect==='red')return 'выходной закрыт: '+sig.reason;
  if(sig.aspect==='yellow')return 'выезд разрешён с ограничением: '+sig.reason;
  return 'выходной открыт, маршрут свободен'
@@ -11439,7 +11536,7 @@ const cabThemes164={
  'ЭД4М':['#cbc8b9','#898f83','#617171','#4c5956','round',3]
 };
 function driverCabModel164(){return localPax044(S.job)||garageEmu162()?'ЭД4М':S.loco}
-function buildDriverCab148(model=driverCabModel164()){
+function buildDriverCab148(model=driverCabModel164(),includeAssistant=true){
  const m=new Mesh3D(95000),theme=cabThemes164[model]||cabThemes164['ВЛ10'],
   [cream,paint,sills,panel,type,instruments]=theme,trim='#36464a',
    edge='#627778',rubber='#222d34',grey='#879594',salt='#b2bbb0',dark='#202b30';
@@ -11510,6 +11607,7 @@ function buildDriverCab148(model=driverCabModel164()){
   b(x-.29,3.035,-1.71,.063,.071,.50,'#526364');b(x+.29,3.035,-1.71,.063,.071,.50,'#526364')
  }
  m.transform(0,0,0);
+ if(!includeAssistant)return m;
  const x=-.74,coat='#647887',pants='#3b4755',cuffs='#50626f',skin='#c69c7d',cap='#415365';
  m.transform(x,.24,-1.42,-.19);
  b(0,3.19,.00,.376,.50,.245,coat);
