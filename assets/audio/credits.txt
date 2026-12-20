@@ -41,3 +41,37 @@ vl11-226-horn.mp3 — Steel Monsters, звуковая дорожка видео
 шума, усиление, короткие затухания, кодирование MP3. Тембр и высота
 сигнала не синтезировались и не менялись.
 Для ВЛ10 используется как запись родственной серии, а не как ВЛ10-1535.
+
+Beta 3.0.16 — new locomotive sound layers. Licensed field segments are
+looped beneath independent speed/load modelling. They are not isolated,
+lab-recorded traction curves; the wheel track remains independent.
+
+vl10-departure-hum-loop.mp3 — Альф Алматы, ВЛ10-1484 departing Truskavets,
+source https://commons.wikimedia.org/wiki/File:VL10-1484_with_passenger_train_departs_from_Truskavets.webm
+CC BY 3.0 Unported (https://creativecommons.org/licenses/by/3.0/).
+Excerpt ~01:12–01:15.5, low underbody hum; band isolation, pitch stabilisation,
+crossfade, mono MP3. The ВЛ family can use this as a clearly labelled proxy.
+
+granit-equipment-loop.mp3 — Olezka100, 2ЭС10-001 Гранит at Shcherbinka.
+Source https://commons.wikimedia.org/wiki/File:2ES10-001_Granite,_Schherbinka.webm
+CC BY 3.0 Unported. Excerpt ~01:58.7–02:02.25 (machinery room), filtered
+equipment harmonics, level shaping, crossfade, mono MP3. Equipment texture,
+not a verified isolated traction motor recording.
+
+te10v-prime-mover-loop.mp3 — LedAntZep, 2ТЭ10В-4805 with a freight train.
+Source https://commons.wikimedia.org/wiki/File:2TE10V-4805_with_freight_train.webm
+CC BY 3.0 Unported. Excerpt 00:06.10–00:11.95, high/low-pass filtering to
+isolate the low engine band, dynamic levelling, mono MP3, runtime crossfade.
+
+te116-prime-mover-loop.mp3 — Эдуард Шаповалов, ДТ116-003 with a 2ТЭ116-type
+traction section leaving Podkletnoye. Source
+https://commons.wikimedia.org/wiki/File:DT116-003_departure.webm
+CC BY 3.0 Unported. Excerpt 00:25.90–00:30.45, early approach/engine band,
+high/low-pass filtering, dynamic levelling, mono MP3, runtime crossfade.
+
+sinara-auxiliary-loop.mp3 — eva tools, 2ЭС6 interior (cab/machinery equipment).
+Source https://commons.wikimedia.org/wiki/File:2ES6_interior_-_compressor_and_its_failures.webm
+CC BY 3.0 Unported. Excerpt ~01:26–01:30.25; isolated stationary 263.8/282.2 Hz
+bands and selected harmonics, level shaping, crossfade, mono MP3. This is
+recorded auxiliary/equipment hum; not documented as an isolated traction or
+compressor motor.

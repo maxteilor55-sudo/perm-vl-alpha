@@ -459,7 +459,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-3.0.15';
+const PERM_VL_ALPHA_BUILD='beta-3.0.16';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -1529,15 +1529,15 @@ function betaReportPanel(){
 let pendingImport=null;
 
 // Web Audio: original restrained ambient arpeggio, electric motors and rail joints.
-let ac,master,tractionAudio047,noiseGain,noiseFilter,noteClock=0,noteStep=0,railClock=0;
+let ac,master,masterPeakAudio316,tractionAudio047,noiseGain,noiseFilter,noteClock=0,noteStep=0,railClock=0;
 // A single phase-coherent harmonic voice per motor keeps the tone continuous without beats.
 const motorSounds157={
- ed4m:{wave:[.36,.74,1,.47,.21,.076,.031,.011],base:76,slope:2.83,cut:1550, rise:1400,gain:.185},
- granit:{wave:[.44,.15,.78,1,.40,.093,.027,.014],base:69,slope:2.35,cut:1400,rise:1750,gain:.173},
- sinara:{wave:[.61,.46,1,.62,.18,.10,.040,.016],base:57,slope:2.14,cut:1250,rise:1300,gain:.170},
- vl:{wave:[.69,1,.72,.26,.092,.032,.011],base:43,slope:1.75,cut:950,rise:1120,gain:.162},
- te10:{wave:[.87,1,.62,.32,.17,.078,.044,.020],idle:23,steps:14.5,cut:650,rise:440,gain:.155},
- te116:{wave:[.74,1,.50,.29,.12,.064,.027,.014],idle:29,steps:13.6,cut:740,rise:525,gain:.149}
+ ed4m:{wave:[.67,1,.53,.27,.11,.050,.020],base:107,slope:3.26,cut:1640,rise:1570,gain:.177,aux:392,ratio:2.93,fan:1130},
+ granit:{wave:[.63,.37,1,.34,.19,.076,.025],base:93,slope:2.82,cut:1460,rise:1940,gain:.171,aux:508,ratio:3.47,fan:899},
+ sinara:{wave:[.77,1,.46,.25,.12,.064,.029],base:79,slope:2.19,cut:1310,rise:1340,gain:.174,aux:314,ratio:2.41,fan:740},
+ vl:{wave:[.74,1,.39,.19,.072,.036,.014],base:66,slope:1.82,cut:1050,rise:1090,gain:.165,aux:196,ratio:1.28,fan:630},
+ te10:{wave:[.87,1,.59,.28,.14,.088,.039,.020],idle:26,steps:22.3,cut:610,rise:469,gain:.157,aux:121,ratio:1.58,fan:490},
+ te116:{wave:[.74,1,.44,.27,.15,.058,.032,.014],idle:34,steps:19.1,cut:741,rise:540,gain:.151,aux:158,ratio:1.37,fan:570}
 };
 function motorProfile157(loco,emu=false){
  if(emu||loco==='ЭД4М')return 'ed4m';
@@ -1553,12 +1553,47 @@ function motorWave157(ctx,profile){
  }
  return bank.get(profile)
 }
+const motorFieldFiles316=Object.freeze({vl:'vl10-departure-hum-loop.mp3',granit:'granit-equipment-loop.mp3',sinara:'sinara-auxiliary-loop.mp3',te10:'te10v-prime-mover-loop.mp3',te116:'te116-prime-mover-loop.mp3'}); // Audited local recordings added by name; never a live external stream.
+const motorFieldPrepared316=new Map();
+function makeMotorAir316(ctx){
+ // One stationary, seam-tapered colour of air feeding a fan filter; no repeating puffs.
+ const n=ctx.sampleRate*2,buffer=ctx.createBuffer(1,n,ctx.sampleRate),x=buffer.getChannelData(0);
+ let seed=87371,pink=0;
+ for(let i=0;i<n;i++){seed=(Math.imul(seed,1664525)+1013904223)|0;const white=seed/2147483648;pink+=.15*(white-pink);x[i]=pink*Math.min(1,i/380,(n-1-i)/380);}
+ return buffer;
+}
+function kIsTraction316(loco,profile){return profile==='vl'&&['ВЛ10','ВЛ11'].includes(loco)}
+function motorFieldKey316(loco,profile){return Object.hasOwn(motorFieldFiles316,loco)?loco:profile}
+function motorFieldUpdate316(g,t,live,diesel,q,loco,speed){
+ if(g.ctx!==ac)return false;
+ const k=motorFieldKey316(loco,q.profile),raw=recordedBuffers4['motor-'+k];
+ if(g.field?.k!==k&&g.field){
+  const old=g.field;old.level.gain.setTargetAtTime(0,t,.110);try{old.source.stop(t+.55)}catch(e){}g.field=null;
+ }
+ if(!g.field&&raw){
+  let clip=motorFieldPrepared316.get(k);
+  if(!clip){clip=seamlessTractionBed156(g.ctx,raw);motorFieldPrepared316.set(k,clip)}
+  const source=g.ctx.createBufferSource(),level=g.ctx.createGain(),filter=g.ctx.createBiquadFilter();
+  source.buffer=clip;source.loop=true;level.gain.value=0;filter.type='lowpass';filter.Q.value=.3;filter.frequency.value=3100;
+  source.connect(filter);filter.connect(level);level.connect(g.bus);
+  source.onended=()=>{source.disconnect();filter.disconnect();level.disconnect()};source.start(t);g.field={k,source,level,filter};
+ }
+ const a=g.field;if(!a)return false;
+ const rolling=clamp(speed/100,0,1.3),electricEquipment=['granit','sinara','ed4m'].includes(k);
+ a.level.gain.setTargetAtTime(live?clamp((electricEquipment?.105:.16)+q.gain*(electricEquipment?1.95:2.9),0,electricEquipment?.42:.65):0,t,live?.25:.085);
+ a.filter.frequency.setTargetAtTime(1000+q.cut*.80,t,.24);
+ a.source.playbackRate.setTargetAtTime((diesel?.80:electricEquipment?.98:.82)+rolling*(diesel?.28:electricEquipment?.095:.34),t,.33);return true;
+}
 function createTractionAudio047(ctx,output){
  const bus=ctx.createGain(),tone=ctx.createOscillator(),color=ctx.createBiquadFilter(),level=ctx.createGain();
  bus.connect(output);level.gain.value=0;color.type='lowpass';color.Q.value=.3;color.frequency.value=1050;
  tone.frequency.value=43;tone.setPeriodicWave(motorWave157(ctx,'vl'));
  tone.connect(color);color.connect(level);level.connect(bus);tone.start();
- return {ctx,bus,tone,color,level,profile:'vl',last:-Infinity,continuous:null};
+ const aux=ctx.createOscillator(),auxLevel=ctx.createGain(),fan=ctx.createBufferSource(),fanFilter=ctx.createBiquadFilter(),fanLevel=ctx.createGain();
+ aux.type='sine';aux.frequency.value=210;auxLevel.gain.value=0;aux.connect(auxLevel);auxLevel.connect(bus);aux.start();
+ fan.buffer=makeMotorAir316(ctx);fan.loop=true;fanFilter.type='bandpass';fanFilter.frequency.value=730;fanFilter.Q.value=.68;fanLevel.gain.value=0;
+ fan.connect(fanFilter);fanFilter.connect(fanLevel);fanLevel.connect(bus);fan.start();
+ return {ctx,bus,tone,color,level,aux,auxLevel,fanFilter,fanLevel,field:null,profile:'vl',last:-Infinity,continuous:null};
 }
 function tractionTargets047(speed,controller,air,force,maxForce,diesel,loco=''){
  const profile=motorProfile157(loco,diesel===false&&loco==='ЭД4М'),p=motorSounds157[profile],
@@ -1585,7 +1620,12 @@ function updateTractionAudio047(graph,t,live,diesel,speed,controller,air,force,m
  }
  graph.tone.frequency.setTargetAtTime(q.hz,t,diesel?.36:.18);
  graph.color.frequency.setTargetAtTime(q.cut,t,.27);
- graph.level.gain.setTargetAtTime(live?q.gain:0,t,live?.23:.09);
+ const model=motorSounds157[q.profile],hasField=motorFieldUpdate316(graph,t,live,diesel,q,loco,c.speed);
+ graph.level.gain.setTargetAtTime(live?q.gain*(hasField?(diesel?.42:kIsTraction316(loco,q.profile)?.61:.84):1):0,t,live?.23:.09);
+ graph.aux.frequency.setTargetAtTime(q.hz*({vl:1.55,sinara:2.45,granit:4.38,ed4m:3.42,te10:4.41,te116:3.38}[q.profile]||2.45),t,.18);
+ graph.auxLevel.gain.setTargetAtTime(live?q.gain*(diesel?.075:hasField?.08:.155):0,t,live?.23:.078);
+ graph.fanFilter.frequency.setTargetAtTime(model.fan+q.cut*.11,t,.28);
+ graph.fanLevel.gain.setTargetAtTime(live?(.008+q.gain*.30)*(hasField?.60:1):0,t,live?.24:.074);
 }
 function playerMotorLoco157(){return localPax044(S.job)?'ЭД4М':S.loco}
 
@@ -1595,6 +1635,17 @@ const audioMixChannels155=[
  ['dispatch','Диспетчерская связь'],['music','Музыка']];
 const audioMixPrefs155=Object.fromEntries(audioMixChannels155.map(([k])=>[k,100]));
 const audioMixBuses155=new Map();let audioMixSave155=0;
+const audioTrim316=Object.freeze({traction:2.28,wheel:2.52,horn:1.55,environment:2.60,station:2.68,onboard:2.54,dispatch:2.64,music:1.46});
+function audioMaster316(ctx,input){
+ const guard=ctx.createDynamicsCompressor();guard.threshold.value=-12;guard.knee.value=9;guard.ratio.value=7;
+ guard.attack.value=.004;guard.release.value=.165;input.connect(guard);
+ const peak=ctx.createWaveShaper(),curve=new Float32Array(4097);
+ for(let i=0;i<curve.length;i++){const x=i/(curve.length-1)*2-1,a=Math.abs(x);
+  curve[i]=Math.sign(x)*(a<.80?a:.80+.114*Math.tanh((a-.80)/.114));}
+ peak.curve=curve;guard.connect(peak);peak.connect(ctx.destination);
+ return {guard,peak};
+}
+
 try{
  const prefs=JSON.parse(localStorage.getItem('permvl-mix-v1')||'{}');
  for(const [k] of audioMixChannels155)if(Number.isFinite(prefs?.[k]))audioMixPrefs155[k]=clamp(Math.round(prefs[k]),0,100);
@@ -1602,7 +1653,7 @@ try{
 function audioVolume155(key){return (audioMixPrefs155[key]??100)/100}
 function audioVolumeBus155(key){
  if(!ac||!master)return master;
- if(!audioMixBuses155.has(key)){const bus=ac.createGain();bus.gain.value=audioVolume155(key);bus.connect(master);audioMixBuses155.set(key,bus)}
+ if(!audioMixBuses155.has(key)){const bus=ac.createGain(),trim=ac.createGain();bus.gain.value=audioVolume155(key);trim.gain.value=audioTrim316[key]||1;bus.connect(trim);trim.connect(master);audioMixBuses155.set(key,bus)}
  return audioMixBuses155.get(key);
 }
 function saveAudioVolume155(){
@@ -1740,7 +1791,7 @@ function trainHorn155(key,bot,gain,buffer){
  if(!playRecorded4(key,gain,h.rate,buffer,output)){output.input.disconnect();output.pan?.disconnect();return false}
  recordedShots4[key].worldBot155=bot;return true;
 }
-function startAudio(){try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.65;master.connect(ac.destination);trainSound155=initTrainSound155();tractionAudio047=createTractionAudio047(ac,trainSound155.cab.input);const buffer=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),arr=buffer.getChannelData(0);for(let i=0;i<arr.length;i++)arr[i]=Math.random()*2-1;const n=ac.createBufferSource();n.buffer=seamlessTractionBed156(ac,buffer);n.loop=true;noiseFilter=ac.createBiquadFilter();noiseFilter.type='lowpass';noiseFilter.frequency.value=900;noiseGain=ac.createGain();noiseGain.gain.value=0;n.connect(noiseFilter);noiseFilter.connect(noiseGain);noiseGain.connect(trainSound155.wheels.input);n.start()}if(ac.state==='suspended')ac.resume().catch(()=>{});}catch(e){}}
+function startAudio(){try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.73;masterPeakAudio316=audioMaster316(ac,master);trainSound155=initTrainSound155();tractionAudio047=createTractionAudio047(ac,trainSound155.cab.input);const buffer=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),arr=buffer.getChannelData(0);for(let i=0;i<arr.length;i++)arr[i]=Math.random()*2-1;const n=ac.createBufferSource();n.buffer=seamlessTractionBed156(ac,buffer);n.loop=true;noiseFilter=ac.createBiquadFilter();noiseFilter.type='lowpass';noiseFilter.frequency.value=900;noiseGain=ac.createGain();noiseGain.gain.value=0;n.connect(noiseFilter);noiseFilter.connect(noiseGain);noiseGain.connect(trainSound155.wheels.input);n.start()}if(ac.state==='suspended')ac.resume().catch(()=>{});}catch(e){}}
 function tone(freq,dur,vol=.06,type='sine',delay=0,target=master){if(!ac)return;let o=ac.createOscillator(),a=ac.createGain(),t=ac.currentTime+delay;o.type=type;o.frequency.value=freq;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(vol,t+.02);a.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(a);a.connect(target);o.start(t);o.stop(t+dur+.03)}
 // Trim the encoded seam and overlap ends with a raised-cosine window.
 function seamlessTractionBed156(ctx,buffer){
@@ -1768,7 +1819,7 @@ function horn(){
  if(!playRecorded4('horn',vlBuffer ? .80 : .54,1,vlBuffer||recordedBuffers4.horn))[196,247,294].forEach(f=>tone(f,1,.05,'sawtooth',0,trainSound155?.horn.input||audioVolumeBus155('horn')));
  toast('Ту-у-у!');
 }
-function chime(){if(S.audio)[392,494,587,784].forEach((f,i)=>tone(f,.6,.055,'sine',i*.12))}
+function chime(){if(S.audio)[392,494,587,784].forEach((f,i)=>tone(f,.6,.067,'sine',i*.12,audioVolumeBus155('onboard')))}
 let railJointInterval101=1,railJointAccent101=0;
 function audioUpdate(dt,frozen){
  if(!ac)return;
@@ -6786,7 +6837,7 @@ let recordedLoad4=false,rollingSource4=null,rollingGain4=null,brakeLast4=null,br
 function loadRecorded4(){
  if(!ac||recordedLoad4)return;
  recordedLoad4=true;
- for(const [key,file] of Object.entries(recordedFiles4)){
+ for(const [key,file] of [...Object.entries(recordedFiles4),...Object.entries(motorFieldFiles316).map(([k,v])=>['motor-'+k,v])]){
   const load=name=>fetch('./assets/audio/'+name)
    .then(r=>{if(!r.ok)throw Error('audio asset '+r.status);return r.arrayBuffer()})
    .then(data=>new Promise((resolve,reject)=>ac.decodeAudioData(data,resolve,reject)));
@@ -6827,21 +6878,61 @@ function radioGate154(now,duration){
 }
 function stopRecordedShot4(key){
  if(key==='radio034'&&radioGateNodes154.length)stopRadioGate154();
+ if(key==='stationPA'&&ac&&recordedShots4[key])for(const room of stationRooms316.values()){room.returnGain.gain.cancelScheduledValues(ac.currentTime);room.returnGain.gain.setTargetAtTime(0,ac.currentTime,.075)}
  const item=recordedShots4[key];if(!item)return;
  delete recordedShots4[key];
  const t=ac.currentTime;
  try{item.gain.gain.cancelScheduledValues(t);item.gain.gain.setTargetAtTime(0,t,.015);item.source.stop(t+.075)}catch(e){}
 }
-function playRecorded4(key,gain,rate=1,buffer=recordedBuffers4[key],spatialOutput155=null){
+const stationRooms316=new Map();
+function stationRoomProfile316(id){
+ const st=Number.isInteger(id)?stops[id]:null;
+ if(st?.op)return 'halt';
+ if([0,24,68].includes(id))return 'hall';
+ return st?'platform':'platform';
+}
+function stationIR316(ctx,profile){
+ const cfg={hall:[1.55,.19,2.7],platform:[.92,.135,3.8],halt:[.54,.085,5.6]}[profile]||[.92,.135,3.8];
+ const [length,wet,decay]=cfg,n=Math.ceil(ctx.sampleRate*length),buf=ctx.createBuffer(2,n,ctx.sampleRate);
+ const early=profile==='hall'?[.032,.060,.094,.133]:profile==='platform'?[.025,.046,.078]:[.022,.052];
+ for(let c=0;c<2;c++){
+  const out=buf.getChannelData(c);let rng=57773+c*7229,low=0;
+  for(let i=0;i<n;i++){rng=(Math.imul(rng,1664525)+1013904223)|0;low+=.22*(rng/2147483648-low);
+   const t=i/ctx.sampleRate,late=t-.047;out[i]=late>0?low*.12*Math.min(1,late/.040)*Math.exp(-t*decay*2):0;}
+  early.forEach((delay,j)=>{const a=Math.round((delay+c*.004)*ctx.sampleRate);out[a]+=(c===1&&j%2?-1:1)*(.73/(1+j*.53));});
+ }
+ return {buf,length,wet};
+}
+function stationRoom316(id){
+ const style=stationRoomProfile316(id);
+ if(stationRooms316.has(style))return stationRooms316.get(style);
+ const setup=stationIR316(ac,style),convolver=ac.createConvolver(),returnGain=ac.createGain(),low=ac.createBiquadFilter();
+ convolver.buffer=setup.buf;low.type='lowpass';low.frequency.value=2950;low.Q.value=.25;
+ returnGain.gain.value=setup.wet;convolver.connect(low);low.connect(returnGain);returnGain.connect(audioVolumeBus155('station'));
+ const room={style,convolver,returnGain,wet:setup.wet,length:setup.length};stationRooms316.set(style,room);return room;
+}
+function voiceColor316(input,channel,dest,id){
+ const hp=ac.createBiquadFilter(),clarity=ac.createBiquadFilter();
+ hp.type='highpass';hp.frequency.value=channel==='radio034'?185:125;hp.Q.value=.45;
+ clarity.type='peaking';clarity.frequency.value=channel==='radio034'?1850:2150;clarity.Q.value=.83;clarity.gain.value=channel==='radio034'?2.0:1.45;
+ input.connect(hp);hp.connect(clarity);clarity.connect(dest);
+ if(channel==='stationPA'){
+  try{const room=stationRoom316(id),t=ac.currentTime;room.returnGain.gain.setTargetAtTime(room.wet,t,.055);clarity.connect(room.convolver);}catch(e){}
+ }
+ return ()=>{hp.disconnect();clarity.disconnect()};
+}
+function playRecorded4(key,gain,rate=1,buffer=recordedBuffers4[key],spatialOutput155=null,stationId316=null){
  if(!ac||ac.state!=='running'||!buffer||recordedShots4[key])return false;
  try{
   const source=ac.createBufferSource(),node=ac.createGain();
   source.buffer=buffer;source.playbackRate.value=rate;node.gain.value=gain;
   const ownBus=key==='horn'?trainSound155?.horn:['joint','brake'].includes(key)?trainSound155?.wheels:null;
   const group={horn:'horn',meetHorn101:'horn',meetTail101:'horn',botHorn101:'horn',joint:'wheel',brake:'wheel',birds:'environment',stationPA:'station',radio034:'dispatch'}[key];
-  source.connect(node);node.connect(spatialOutput155?.input||ownBus?.input||(group?audioVolumeBus155(group):master));
+  const dest=spatialOutput155?.input||ownBus?.input||(group?audioVolumeBus155(group):master);
+  source.connect(node);let cleanup;
+  if(key==='stationPA'||key==='radio034')cleanup=voiceColor316(node,key,dest,stationId316);else node.connect(dest);
   const item={source,gain:node,spatialOutput155};recordedShots4[key]=item;
-  source.onended=()=>{source.disconnect();node.disconnect();if(spatialOutput155){spatialOutput155.input.disconnect();spatialOutput155.pan?.disconnect()}if(recordedShots4[key]===item)delete recordedShots4[key]};
+  source.onended=()=>{source.disconnect();node.disconnect();cleanup?.();if(spatialOutput155){spatialOutput155.input.disconnect();spatialOutput155.pan?.disconnect()}if(recordedShots4[key]===item)delete recordedShots4[key]};
   if(key==='radio034'){const t=ac.currentTime;radioGate154(t,buffer.duration/rate);source.start(t+.075)}else source.start();return true;
  }catch(e){delete recordedShots4[key];return false}
 }
@@ -6882,7 +6973,7 @@ function loadStationPA032(file){
   .then(b=>new Promise((resolve,reject)=>ac.decodeAudioData(b,resolve,reject))).catch(()=>null);
  speechBuffers034.set(file,work);return work;
 }
-function stationPAVolume032(distance){return .12+.30*(1-clamp(distance/5,0,1))}
+function stationPAVolume032(distance){return .075+.42*Math.pow(1-clamp(distance/5.05,0,1),1.22)}
 function nearestPA034(){
  // Stations serve announcement cues; isolated operating points do not host vocal PA.
  let best=null,dist=5.0001;
@@ -6910,15 +7001,16 @@ function radioCast104(event,sig,variant){
  const dispatcher=event==='red'||event==='hold'||event==='route';
  const st=dispatcher?(stationVoiceById104.has(sig?.stationId)?stops[sig.stationId]:nearestPA034()):null;
  const voice=dispatcher?stationVoiceById104.get(st?.id)||'dmitri':'denis';
- return {file:'radio-'+event+'-'+voice+'-'+(variant%2+1),stationId:st?.id,dispatcher};
+ return {file:'radio-'+event+'-'+voice+'-'+(variant%2+(dispatcher&&voice==='dmitri'?3:1)),stationId:st?.id,dispatcher};
 }
+const exactVoiceCaptions316=Object.freeze({"pa-platform-6": "Уважаемые пассажиры, не заходите за ограничительную линию у края платформы.", "pa-platform-7": "Пассажиры, при посадке и выходе будьте внимательны. Не задерживайтесь в дверях.", "radio-botarrive-3": "Диспетчер, проходим входной сигнал. Следуем на станцию.", "radio-botarrive-4": "Диспетчер, входим на станцию. Следуем по установленному маршруту.", "radio-botdepart-3": "Диспетчер, прошли выходной светофор. Продолжаем движение.", "radio-botdepart-4": "Диспетчер, состав отправился. Следуем по перегону.", "radio-red-dmitri-3": "Машинист, впереди запрещающий сигнал. Остановитесь перед светофором.", "radio-red-dmitri-4": "Вижу красный на вашем пути. Ожидайте перед светофором.", "radio-hold-dmitri-3": "Машинист, пока оставайтесь на месте. Следите за показанием светофора.", "radio-hold-dmitri-4": "Стоянку продлеваем. Отправление только по разрешающему сигналу.", "radio-route-dmitri-3": "Маршрут приготовлен. Дальше действуйте по показанию светофора.", "radio-route-dmitri-4": "Стрелки по маршруту установлены. Перед отправлением проверьте сигнал."});
 function railRadioCaption034(file,duration,stationId,movement300=null){
  if(typeof document==='undefined')return;
  const caption=document.getElementById('railRadio034');if(!caption)return;
  if(!file&&caption.dataset.voice==='pa')return;
  clearTimeout(railCaptionTimer034);
  if(!file){caption.hidden=true;return}
- const event=file.split('-')[1],text={
+ const event=file.split('-')[1],text=exactVoiceCaptions316[file]||{
   red:'Впереди красный. Ожидайте разрешающего сигнала.',
   hold:'Путь приёма занят. Остановитесь перед входным.',
   route:'Маршрут приёма назначен. Следуйте по сигналам.',
@@ -6951,7 +7043,7 @@ function queueSpeech034(kind,file,valid,volume,onPlayed,fallback,stationId,movem
   speech034.busy=false;
   if(!buffer||speech034.job!==S.job||isFrozen()||!voiceChannelEnabled302(kind)||!valid())return;
   if(kind==='radio034')preemptOnboardForRadio067();
-  if(playRecorded4(kind,volume(),1,buffer)){if(kind==='radio034')railRadioCaption034(file,buffer.duration,stationId,movement300);onPlayed?.()}
+  if(playRecorded4(kind,volume(),1,buffer,null,stationId??movement300?.stationId??(kind==='stationPA'?nearestMovementPA300()?.id:null))){if(kind==='radio034')railRadioCaption034(file,buffer.duration,stationId,movement300);onPlayed?.()}
  });
  return true;
 }
@@ -7191,7 +7283,7 @@ function playPaxAnnouncement041(near){
   if(!buffer){q.retryAt=ac.currentTime+30;return}
   if(job!==S.job||isFrozen()||now?.id!==near.id||!stationPAEligible035(now)||recordedShots4.stationPA||recordedShots4.radio034)return;
   if(!paxAnnouncementCandidates041(now).some(other=>other.key===e.key))return;
-  if(!playRecorded4('stationPA',stationPAVolume032(Math.abs(S.pos-near.km)),1,buffer))return;
+  if(!playRecorded4('stationPA',stationPAVolume032(Math.abs(S.pos-near.km)),1,buffer,null,near.id))return;
   speech034.station=near.id;speech034.paNext=ac.currentTime+34;q.availableAt=ac.currentTime+(e.local?8:20);q.served.add(e.key);
   if(q.served.size>96)q.served.delete(q.served.values().next().value);
   if(typeof document!=='undefined'){
@@ -7393,7 +7485,7 @@ function stationPAUpdate032(active){
    const seq=q.radioVariant++,cast=radioCast104(event,sig,seq);
    const fallback='radio-'+event+'-'+(cast.dispatcher?seq%(event==='hold'?3:5)+1:1);
    if(queueSpeech034('radio034',cast.file,valid,()=>.46,()=>{
-    q.heard.add(key);q.radioNext=Math.max(q.radioNext,ac.currentTime+26);
+    q.heard.add(key);q.radioNext=Math.max(q.radioNext,ac.currentTime+18);
     if(event==='departed'&&localDeparture)q.localDepartAt302=ac.currentTime+58;
    },fallback,cast.stationId)){q.radioNext=t+2.6;return;}
 
@@ -7404,14 +7496,14 @@ function stationPAUpdate032(active){
  if(radio&&S.mode==='running'&&t>=q.radioNext&&t>=botSignalAudio101.radioAt&&!q.busy&&!recordedShots4.stationPA&&!recordedShots4.radio034){
   const e=botSignalAudio101.events.find(x=>!x.radio&&!x.b.done&&t-x.t<11&&(x.kind!=='route'||protectedStationRoute300(x.b)?.id===x.id));
   if(e){
-   const variant=(q.radioVariant++%2)+1,route=e.kind==='route',
+   const variant=(q.radioVariant++%4)+1,route=e.kind==='route',
     cast=route?radioCast104('route',{stationId:e.id},variant-1):null,
     file=route?cast.file:'radio-'+(e.kind==='entry'?'botarrive':'botdepart')+'-'+variant;
    const valid=()=>S.audio&&!e.b.done&&Math.abs(e.b.z-playerFront4())<1150&&
     (route?protectedStationRoute300(e.b)?.id===e.id:ac.currentTime-e.t<13);
    if(queueSpeech034('radio034',file,valid,()=>.29,()=>{
-    e.radio=true;botSignalAudio101.radioAt=ac.currentTime+42;
-   },route?'radio-route-'+variant:null,e.id,e)){botSignalAudio101.radioAt=t+2;return}
+    e.radio=true;botSignalAudio101.radioAt=ac.currentTime+31;
+   },route?'radio-route-'+variant:'radio-'+(e.kind==='entry'?'botarrive':'botdepart')+'-1',e.id,e)){botSignalAudio101.radioAt=t+2;return}
   }
  }
  // Keep the original natural-sounding station clips. The procedural numbered PA is disabled.
@@ -7439,10 +7531,15 @@ function stationPAUpdate032(active){
  if(named){file=stationPAFiles034.get(near.id);}
  else if(stopped){file='pa-commuter-'+((q.paVariant++%6)+1);}
  else if(dep){file='pa-depart-'+((q.paVariant++%3)+1);}
- else{return;}
- const id=near.id;
- if(queueSpeech034('stationPA',file,()=>stationPAEligible035(stops[id])&&nearestPA034()?.id===id&&(!stopped||(!stopped.done&&stopped.routeState==='passenger_stop'&&stopped.from===id))&&(!dep||(!dep.b.done&&!dep.pa&&ac.currentTime-dep.t<12)),()=>stationPAVolume032(Math.abs(S.pos-stops[id].km)),()=>{
+ else if(S.job&&S.mode==='running'&&S.speed<.18&&!near.op&&Math.abs(S.pos-near.km)<.30&&!q.heard.has('platform-notice:'+near.id)){
+  file='pa-platform-'+(6+q.paVariant++%2);
+ }else{return;}
+ const platformNotice=file==='pa-platform-6'||file==='pa-platform-7',id=near.id;
+ if(queueSpeech034('stationPA',file,()=>stationPAEligible035(stops[id])&&nearestPA034()?.id===id&&(!platformNotice||(S.speed<.18&&Math.abs(S.pos-stops[id].km)<.35))&&(!stopped||(!stopped.done&&stopped.routeState==='passenger_stop'&&stopped.from===id))&&(!dep||(!dep.b.done&&!dep.pa&&ac.currentTime-dep.t<12)),()=>stationPAVolume032(Math.abs(S.pos-stops[id].km)),()=>{
   if(named)q.lastStation=id;
+  if(platformNotice){q.heard.add('platform-notice:'+id);const c=$('railRadio034');
+   if(c){clearTimeout(railCaptionTimer034);c.dataset.voice='pa';delete c.dataset.radioRole;c.textContent='ВОКЗАЛ '+near.name+' · '+exactVoiceCaptions316[file];c.hidden=false;
+    railCaptionTimer034=setTimeout(()=>{if(c.dataset.voice==='pa')c.hidden=true},7200);}}
   if(stopped)q.seenStops.add(stopped.id+':'+stopped.from);if(dep)dep.pa=true;
   q.station=id;q.lastPaStart201=ac.currentTime;q.paNext=q.lastPaStart201+(stopped?52:62+(near.id%3)*7);
  })){
@@ -9000,9 +9097,9 @@ function tickGarageSound164(view){
   // Indoor listening to an existing loudspeaker outdoors, softer than a route-side announcement.
   filter.type='lowpass';filter.frequency.value=1660;filter.Q.value=.4;
   const source=ac.createBufferSource(),gain=ac.createGain(),start=ac.currentTime;
-  source.buffer=buffer;source.connect(filter);filter.connect(gain);gain.gain.setValueAtTime(.19,start);gain.connect(output.input);
+  source.buffer=buffer;source.connect(filter);filter.connect(gain);gain.gain.setValueAtTime(.26,start);const roomEnd=voiceColor316(gain,'stationPA',output.input,st.id);
   recordedShots4.garagePA164={source,gain,station:st.id,clip};
-  source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect();output.input.disconnect();output.pan?.disconnect();if(recordedShots4.garagePA164?.source===source)delete recordedShots4.garagePA164};
+  source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect();roomEnd();output.input.disconnect();output.pan?.disconnect();if(recordedShots4.garagePA164?.source===source)delete recordedShots4.garagePA164};
   source.start(start);q.captionUntil=start+Math.min(8,buffer.duration);
   if(label){label.textContent='Громкоговоритель · '+st.name;label.hidden=false}
  }).catch(()=>{q.paBusy=false})
