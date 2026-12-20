@@ -22,8 +22,8 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
     const gains={};
     for(const k of contexts){const old=await render(.07,1,false),current=await render(.07,audioTrim316[k]);gains[k]=20*Math.log10(current.rms/old.rms)}
     const peaks=await render(3,1),rooms={};
-    for(const id of [0,5,4]){const style=stationRoomProfile316(id),spec=stationIR316(ac,style);
-     const ir=spec.buf.getChannelData(0);rooms[style]={length:spec.length,wet:spec.wet,earlyNonZero:ir.findIndex(v=>Math.abs(v)>.2)/ac.sampleRate,late:Math.max(...Array.from(ir.subarray(Math.floor(ac.sampleRate*.28),Math.floor(ac.sampleRate*.38))).map(Math.abs))};}
+    for(const id of [0,5,4]){const style=stationRoomProfile316(id),p=stationReflection319[style],room=stationRoom316(id);
+     rooms[style]={length:room.length,wet:room.wet,earlyNonZero:room.taps[0].delay.delayTime.value,late:p.taps[p.taps.length-1]};}
     const radio={volume:0,muted:false};cabBroadcast.player=radio;cabBroadcast.volume=43;cabBroadcast.muted=false;stopRecordedShot4('radio034');stopRecordedShot4('stationPA');
     cabBroadcastPriority();const before=[radio.volume,radio.muted];
     const v=await loadStationPA032('pa-platform-6');
