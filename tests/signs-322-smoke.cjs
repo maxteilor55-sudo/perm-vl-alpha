@@ -10,12 +10,12 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
  await p.locator('#menuNew').click();await p.locator('#garageContract').click();await p.locator('#acceptBtn').click();
  await p.waitForFunction(()=>S.mode==='running'&&stationSigns321.shader&&stationSigns321.textures.size,undefined,{timeout:70000});
  const stats=await p.evaluate(()=>{
-  S.paused=true;const bad=[];let signs=0,led=0,actual=0,delay=0,attached=0,minAngle=1;
+  S.paused=true;const bad=[];let signs=0,led=0,actual=0,delay=0,attached=0,minNormal=1;
   for(const dir of [-1,1])for(const st of stops){
    S.job.dir=dir;
    const places=stationSignPlaces321(st,dir),names=places.filter(x=>!x.led),boards=places.filter(x=>x.led);
    if(names.length!==2||!st.name||names.some(p=>p.w>10||p.h>1.3))bad.push(['name',st.id,dir]);
-   if(boards.length!==([0,68].includes(st.id)?4:0))bad.push(['terminalBoard',st.id,dir]);
+   if(boards.length!==([0,68].includes(st.id)?2:0))bad.push(['terminalBoard',st.id,dir]);
    for(const a of places){
     if(a.attached)attached++;
     if(![a.x,a.y,a.z,a.w,a.h,a.ax,a.az].every(Number.isFinite))bad.push(['finite',st.id,dir,a]);
@@ -24,14 +24,13 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
      if(clearanceRanges034(z,dir,.16,st).some(([p,q])=>x+.16>p&&x-.16<q))bad.push(['clearance',st.id,dir,i,x,z]);
     }
    }
-   for(const side of [-1,1]){
-    const faces=boards.filter(q=>q.mount===side);
-    if(!faces.length)continue;
-    for(let degree=0;degree<360;degree+=3){
-     const theta=degree*Math.PI/180,ex=Math.cos(theta),ez=Math.sin(theta);
-     const best=Math.max(...faces.map(f=>Math.abs(f.ax*ez-f.az*ex)));
-     minAngle=Math.min(minAngle,best);
-     if(best<.70)bad.push(['edge-on',st.id,dir,side,degree,best]);
+   if(boards.length){
+    const boxes=terminalBoardStructures323(st,dir);
+    for(const f of boards){
+     if(!terminalBoardSolid323(f,boxes,dir,st))bad.push(['structureOrRailOverlap',st.id,dir,f]);
+     const nearRail=Math.min(...clearanceRails034(f.z,dir,st).map(x=>Math.abs(f.x-x)));
+     if(nearRail>8||nearRail<2.1)bad.push(['farFromPlatform',nearRail]);
+     minNormal=Math.min(minNormal,Math.abs(f.az));
     }
    }
    signs+=names.length;led+=boards.length;
@@ -46,10 +45,17 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
    train.arriveLane=lanes[1];r=stationBoardRows321(st);
    if(r[0]?.track!==2||!r[0]?.changed)bad.push(['change',r]);
    train.speed=0;r=stationBoardRows321(st);if(r[0]?.approach||r[0]?.etaSeconds!==null)bad.push(['hold',r]);
-   traffic4.bots=[];if(stationBoardRows321(st).length)bad.push(['phantom',st.id]);
+   const destination=st.id===0?68:0;
+   traffic4.bots.push({...train,id:204,serviceNo:'6812',done:false,serviceStop040:st.id,terminal040:false,serviceDestination:destination,
+      departLane:lanes[1],readyVisual040:220,routeState:'passenger_stop'});
+   const departure=terminalBoardDepartures323(st);
+   if(departure.length!==1||departure[0].destination!==stops[destination].name||departure[0].track!==2||departure[0].seconds!==20)
+    bad.push(['departures',departure]);
+   traffic4.bots.at(-1).terminal040=true;if(terminalBoardDepartures323(st).length)bad.push(['terminalCanNotDepart',st.id]);
+   traffic4.bots=[];if(stationBoardRows321(st).length||terminalBoardDepartures323(st).length)bad.push(['phantom',st.id]);
   }
-  return {signs,led,actual,delay,attached,minAngle,bad};
+  return {signs,led,actual,delay,attached,minNormal,bad};
  });
- assert.deepEqual(errors,[]);assert.deepEqual(stats.bad,[],JSON.stringify(stats));assert.equal(stats.signs,276);assert.equal(stats.led,16);assert.equal(stats.actual,4);assert.equal(stats.delay,4);assert(stats.attached>0);assert(stats.minAngle>.70);console.log(JSON.stringify(stats));
+ assert.deepEqual(errors,[]);assert.deepEqual(stats.bad,[],JSON.stringify(stats));assert.equal(stats.signs,276);assert.equal(stats.led,8);assert.equal(stats.actual,4);assert.equal(stats.delay,4);assert(stats.attached>0);assert(stats.minNormal>.90);console.log(JSON.stringify(stats));
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
