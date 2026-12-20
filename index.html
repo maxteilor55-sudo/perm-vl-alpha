@@ -459,7 +459,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-3.0.12';
+const PERM_VL_ALPHA_BUILD='beta-3.0.13';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -3630,7 +3630,7 @@ function draw(){if(camera3D.mode===COACH_CAM074&&!coachCameraOffered074()){camer
  // views. Draw exactly the same geometry first so the world uses early-Z.
  const coachPose202=coachPose074(front);
  drawDriverCab148(front,view,solar);drawCoachOpaque202(coachPose202);
- drawOpaqueScenery201(front,dir,view,solar,sky,{lamp,cover,fog,...lighting});drawPlatformPeople334(front,dir);renderTrain3D(front);renderPlayerBoarding061(front);renderTraffic3D(front,dir);drawTrainCouplers070(front);flushTrainBudget065();renderCrossings125(front,dir);renderTrainLights11(front);if(!sceneryChunkClose4(sceneryActive4,front,dir))renderAIRailGuarantee1212(front);renderDieselSmoke1212(front);renderWeatherParticles11(front);drawLivingSky334(view,sky,solar);drawCoachGlass074();drawCoachInterior074(coachPose202,front,view);
+ drawOpaqueScenery201(front,dir,view,solar,sky,{lamp,cover,fog,...lighting});drawPlatformPeople334(front,dir);renderTrain3D(front);renderPlayerBoarding061(front);renderTraffic3D(front,dir);drawTrainCouplers070(front);flushTrainBudget065();renderCrossings125(front,dir,solar);renderTrainLights11(front);if(!sceneryChunkClose4(sceneryActive4,front,dir))renderAIRailGuarantee1212(front);renderDieselSmoke1212(front);renderWeatherParticles11(front);drawLivingSky334(view,sky,solar);drawCoachGlass074();drawCoachInterior074(coachPose202,front,view);
  if(worldPost)finishWorldEdges164(gl,w,h);
  updateWorldLabels3D(front,dir,view.matrix);$('cabOverlay').hidden=camera3D.mode!==2;
 }
@@ -6654,11 +6654,13 @@ function stepCrossingLanes122(r,dt,blocked){
    // Clamp advance, never snap back to the stop line.
    const q=Math.max(c.q,Math.min(next,limit));
    if(q<next-1e-6)c.speed=0;
+   // Use actual braking demand; do not make lights part of road movement.
+   c.braking=Number.isFinite(limit)&&(desired<.48||c.speed>desired+.12||q<next-1e-6);
    c.q=q;leader=c;
   }
   // Recycling is outside the visible road end, never at the gate or tracks.
   let tail=cars.at(-1)?.q??-280;
-  for(const c of cars)if(c.q>326){c.q=Math.min(-326,tail-35);c.speed=7;tail=c.q}
+  for(const c of cars)if(c.q>326){c.q=Math.min(-326,tail-35);c.speed=7;c.braking=false;tail=c.q}
  }
  const clearing=r.lanes.some(l=>l.cars.some(c=>c.q>-20&&c.q<20));
  const target=!blocked||clearing?1:0;
@@ -6674,9 +6676,20 @@ function stepCrossings122(dt){
   stepCrossingLanes122(r,dt,crossingClosed125(z));
  }
 }
-function dynamicCar125(mesh,profile,lx,lz,seed,travelSign,truck=false,hatch=false){
+const roadLampPaint313={head:[1.20,1.10,.88],tail:[1.10,.055,.028],brake:[1.52,.092,.043]};
+function dynamicCar125(mesh,profile,lx,lz,seed,travelSign,truck=false,hatch=false,lamps=false,braking=false){
  const p=crossingRoadPoint122(profile,lx,lz),yaw=trackYaw(profile.z)+travelSign*Math.PI/2;
  car11(mesh,p[0],p[2],seed,truck,hatch,yaw,p[1]);
+ if(lamps||braking){
+  // Four bumper quads at most, in the existing road mesh; no light slots or extra draw.
+  const x=truck?.88:.62,y=truck?.71:.55,
+   front=truck?2.94:hatch?1.64:2.14,rear=truck?-3.34:-front;
+  for(const side of[-1,1]){
+   const u=side*x-.14,v=side*x+.14;
+   if(lamps)mesh.quad([u,y-.08,front],[v,y-.08,front],[v,y+.08,front],[u,y+.08,front],roadLampPaint313.head);
+   mesh.quad([v,y-.08,rear],[u,y-.08,rear],[u,y+.08,rear],[v,y+.08,rear],braking?roadLampPaint313.brake:roadLampPaint313.tail);
+  }
+ }
 }
 function drawCrossingArm053(mesh,p,side,angle,red){
  const lx=side*16.5,baseZ=side*4.44,base=crossingRoadPoint122(p,lx,baseZ),
@@ -6704,8 +6717,9 @@ function drawCrossingArm053(mesh,p,side,angle,red){
  }
  mesh.beam(mid(.985),mid(1),.213,'#c24635');
 }
-function renderCrossings125(front,dir){
+function renderCrossings125(front,dir,solar){
  if(!GL)return;
+ const dim=(solar||railSolar032(S.time,S.season,S.pos,dir)).elevation<0||weatherFog()<1250;
  if(!crossingBuffer125)crossingBuffer125=GL.createBuffer();
  const mesh=crossingMesh125.clear();
  for(let index=0;index<crossings11.length;index++){
@@ -6716,7 +6730,7 @@ function renderCrossings125(front,dir){
   for(const l of r.lanes)for(const c of l.cars){
    if(Math.abs(c.q)>317)continue;
 
-   dynamicCar125(mesh,p,l.sign*c.q,l.sign*1.75,c.seed,l.sign,c.truck,c.hatch);
+   dynamicCar125(mesh,p,l.sign*c.q,l.sign*1.75,c.seed,l.sign,c.truck,c.hatch,dim,c.braking||c.speed<.35);
   }
  }
  upload3D(crossingBuffer125,mesh);GL.uniform3fv(loc3D.uTranslate,[0,0,0]);GL.uniform2fv(loc3D.uRotation,[1,0]);renderMesh3D(crossingBuffer125,mesh)
