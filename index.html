@@ -459,7 +459,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-3.0.14';
+const PERM_VL_ALPHA_BUILD='beta-3.0.15';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -4301,12 +4301,18 @@ function reciprocalClearanceDistance301(b,t,owner,prior){
  // independent road. Keep line signals, the owner's token and other guards.
 function independentArrivalRoad314(b,t,owner){
  if(!S.job||S.mode!=='running'||owner==null||owner==='player'||!t||
-    t.side!==-b.dir||b.arriveStation!==t.st.id||b.wait>0||b.servicePlan040||
-    (t.tc-b.z)*b.dir < -66||!separatedRoadFamily301(b))return false;
+    b.wait>0||b.servicePlan040||(t.tc-b.z)*b.dir < -66||!separatedRoadFamily301(b))return false;
+ const arrival=t.side===-b.dir&&b.arriveStation===t.st.id;
+ const own=botRange4(b),near=throatCenter4(t.st,-b.dir);
+ const leaving=t.side===b.dir&&b.departStation===t.st.id&&
+   routeInterlockOwner4(t.st.id,-b.dir)===b.id&&overlaps4(own,[near-62,near+62]);
+ if(!arrival&&!leaving)return false;
  const other=traffic4.bots.find(o=>o.id===owner&&!o.done);
  if(!other||other.dir!==-b.dir||other.speed>.18||!separatedRoadFamily301(other)||
     !overlaps4(botRange4(other),[t.tc-62,t.tc+62]))return false;
- const own=botRange4(b),end=b.z+b.dir*150,
+ if(leaving&&(!other.servicePlan040||other.serviceStop040!==t.st.id||other.routeState!=='awaiting_slot'||
+   other.departureArmed040||other.terminal040||!(other.readyVisual040<=S.visualTime)))return false;
+ const end=b.z+b.dir*150,
   sweep=[Math.min(own[0],end)-4,Math.max(own[1],end)+4];
  if(sweptStationRoadConflict301(b,sweep,expandedInterval14(playerRange4(),8),playerRouteLane11))return false;
  for(const o of traffic4.bots){
