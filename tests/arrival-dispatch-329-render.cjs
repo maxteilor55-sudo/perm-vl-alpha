@@ -16,8 +16,14 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
   }
   if(await p.locator('#garageContract').isVisible())await p.locator('#garageContract').tap();
   await p.locator('#cargoSelect').selectOption('local044');await p.locator('#destSelect').selectOption('68');await p.locator('#acceptBtn').tap();
-  try{await p.waitForFunction(()=>S.mode==='running'&&!prepShift144&&!!S.job,undefined,{timeout:90000});}
-  catch(e){console.error(errors,await p.evaluate(()=>({mode:S.mode,prep:!!prepShift144,job:!!S.job,broken:contextBroken,worker:sceneryWorkerFailed4,position:S.pos})));throw e;}
+  await p.waitForFunction(()=>!!S.job,undefined,{timeout:40000});
+  if(await p.locator('#shiftPreparationSkip144').isVisible())await p.locator('#shiftPreparationSkip144').tap();
+  const ready=await p.evaluate(()=>{
+   loop=()=>{};
+   for(let i=0;i<6500&&S.mode==='coupling'&&!prepShift144;i++)update(1/120);
+   return [S.mode,!!prepShift144,!!GL];
+  });
+  assert.deepEqual(ready,['running',false,true]);
   const attempt=await p.evaluate(()=>{
    const st=stops[24],center=st.km*WORLD_PER_KM,half=stationYardLength4(st.id);
    loop=()=>{};traffic4.bots=[];traffic4.interlocks={};traffic4.commuterThroats040={};
@@ -36,7 +42,8 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
    if(selected===old)throw Error('Express not rerouted');
    let arrived=false,elapsed=0;
    for(let i=0;i<18000;i++){
-    S.visualTime=i/120;updateTraffic(1/120);elapsed=S.visualTime;
+    S.visualTime=i/120;const before=b.z,read=assignedArrivalSignal329(b);updateTraffic(1/120);elapsed=S.visualTime;
+    if(read&&before<read.z&&b.z>=read.z&&read.aspect==='red')throw Error('Passed actual red');
     if(!traffic4.bots.includes(b)||botConflictsPlayer14(b,0))throw Error('Lost/overlapping express');
     if(b.serviceStop040===st.id){arrived=true;break;}
    }
