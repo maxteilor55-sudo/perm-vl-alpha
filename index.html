@@ -471,7 +471,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-3.0.27';
+const PERM_VL_ALPHA_BUILD='beta-3.0.28';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -3837,7 +3837,7 @@ function stationInbound321(st){
  if(!st||!S.job||S.mode!=='running')return [];
  const geo=S.job.dir||1,center=st.km*WORLD_PER_KM*geo,now=S.visualTime||0,rows=[];
  for(const b of traffic4.bots){
-  if(b.done||!b.servicePlan040||!passengerJob033(b)||!Number.isFinite(b.z))continue;
+  if(b.done||b.permDepot328||!b.servicePlan040||!passengerJob033(b)||!Number.isFinite(b.z))continue;
   const slot=b.servicePlan040[b.serviceIndex040],
     here=b.serviceStop040===st.id&&Math.abs(center-b.z)<stationYardLength4(st.id),
     inbound=b.to===st.id&&slot?.id===st.id&&b.arriveStation===st.id&&!here;
@@ -4674,6 +4674,111 @@ function playerWorldDir4(){return S.reverse>=0?1:-1}
 function playerRange4(){return interval4(playerFront4(),1,S.job?length4(S.job.count,S.loco):32)}
 function routeInterlockOwner4(stationId,side){return traffic4.interlocks?.[throatKey4(stationId,side)]?.owner||null}
 let interlockStations205;
+// Perm II's passenger turnover must leave a gap for a player who is
+// waiting with the brake set. This meter gates only new competing claims;
+// an incumbent, a physically occupied throat and the signal checks remain.
+function playerExitIntent328(){
+ return S.auto||S.throttle>0||S.speed>.15;
+}
+function playerExitFairGate328(st,side,bot){
+ const q=traffic4.playerExitFair328;
+ return !!q&&q.job===S.job&&q.stationId===st.id&&side===1&&
+  (q.phase==='drain'||q.phase==='window')&&!q.allowed.has(bot.id)&&
+  Number.isFinite(playerExitFairMerge328(q,bot));
+}
+function playerExitFairMerge328(q,b){
+ const cache=q.merges??(q.merges=new WeakMap()),old=cache.get(b);
+ const signature=[b.dir,b.departStation,b.departLane,b.arriveStation,b.arriveLane,b.previousStation036,b.previousLane036,b.throughStation318,b.throughLane318];
+ if(old&&signature.every((v,i)=>v===old.signature[i]))return old.z;
+ const start=b.dir>0?q.start:q.end,finish=b.dir>0?q.end:q.start,
+   n=Math.max(1,Math.ceil(Math.abs(finish-start)/2));
+ let first=Infinity;
+ for(let i=0;i<=n;i++){
+  const z=lerp(start,finish,i/n);
+  if(Math.abs(laneAt4(b,z)-playerRouteLane11(z))<3.45){first=z;break;}
+ }
+ cache.set(b,{signature,z:first});
+ return first;
+}
+function preparePlayerExitFair328(){
+ const t=traffic4,st=stops[0],job=S.job,f=job?playerFront4():0,now=S.visualTime||0;
+ if(!job||job.to===0||S.mode!=='running'||playerWorldDir4()!==1||Math.abs(f)>stationYardLength4(0)+18||
+    (typeof stationWalkActive325==='function'&&stationWalkActive325())){
+  t.playerExitFair328=null;return;
+ }
+ const sig=stationSignalDescriptor031(st,1,'exit'),tc=throatCenter4(st,1),lane=playerRouteLane11(sig.z);
+ let q=t.playerExitFair328;
+ if(f< -70||f>tc-61.95||!freightReceptionSignal035(sig)){
+  t.playerExitFair328=null;return;
+ }
+ if(!q||q.job!==job||Math.abs(q.lane-lane)>.08){
+  q=t.playerExitFair328={job,stationId:st.id,lane,end:sectionEnd156(sig),phase:'watch',redSince:null,poll:0,coolUntil:0,allowed:new Set()};
+ }
+ const intent=playerExitIntent328();
+ if(q.phase==='window'){
+  if(intent&&!q.extended){q.extended=true;q.expires=Math.min(q.cap,Math.max(q.expires,now+19));}
+  if(S.speed>.25&&f-q.progress>=11){
+   q.progress=f;q.expires=Math.min(q.cap,Math.max(q.expires,now+14));
+  }
+  if(now<q.expires)return;
+  q.phase='watch';q.redSince=null;q.coolUntil=now+11;q.allowed.clear();
+ }else if(q.phase==='drain'){
+  if(now<q.expires)return;
+  q.phase='watch';q.redSince=null;q.coolUntil=now+5;q.allowed.clear();
+ }
+ const intentLatch=intent&&!q.activeGreenAwarded,justActed=intent&&!q.lastIntent;
+ q.lastIntent=intent;
+ if(now<q.poll&&!justActed)return;
+ q.poll=now+.26;
+ const reading=nextSignal4(f,1);
+ if(reading.kind!=='exit'||reading.stationId!==0){q.redSince=null;return;}
+ if(reading.aspect==='red'){
+  q.sawRed=true;q.greenAwarded=false;q.activeGreenAwarded=false;
+  if(now<q.coolUntil)return;
+  q.redSince??=now;
+  if(now-q.redSince<(intent?2.5:6.5))return;
+ }else{
+  q.redSince=null;
+  // A real green can appear between scheduled drain windows when the old
+  // train clears by itself. Protect that same opening before a staged
+  // parallel train acquires the shared exit; never change the reading.
+  if(!intentLatch&&(reading.aspect!=='green'||!q.sawRed||q.greenAwarded))return;
+  q.greenAwarded=true;
+  if(intent)q.activeGreenAwarded=true;
+ }
+ const key=throatKey4(0,1),owner=routeInterlockOwner4(0,1),incumbent=t.commuterThroats040?.[key];
+ if(owner!=null&&owner!=='player')q.allowed.add(owner);
+ if(incumbent)q.allowed.add(incumbent.id);
+ // A train already on the path ahead must be allowed to drain the section,
+ // not trapped by the very priority request waiting for it.
+ const end=q.end;
+ for(const b of t.bots){
+  if(b.done)continue;
+  const r=botRange4(b),lo=Math.max(f,r[0]),hi=Math.min(end,r[1]);if(hi<lo)continue;
+  let blocks=false;
+  for(let z=lo;z<=hi;z+=Math.max(1,(hi-lo)/10))
+   if(Math.abs(laneAt4(b,z)-playerRouteLane11(z))<3.35){blocks=true;break;}
+  if(blocks||Math.abs(laneAt4(b,hi)-playerRouteLane11(hi))<3.35)q.allowed.add(b.id);
+ }
+ q.start=f;q.merges=null;q.phase='drain';q.expires=now+(intent?22:14);
+}
+function grantPlayerExitFair328(){
+ const t=traffic4,q=t.playerExitFair328;
+ if(!q||q.job!==S.job||(q.phase!=='drain'&&q.phase!=='window'))return;
+ const st=stops[0],f=playerFront4(),sig=stationSignalDescriptor031(st,1,'exit'),tc=throatCenter4(st,1),key=throatKey4(0,1);
+ const owner=routeInterlockOwner4(0,1);
+ if(owner!=null&&owner!=='player'||t.commuterThroats040?.[key]||
+    t.bots.some(b=>!b.done&&overlaps4(botRange4(b),[tc-62,tc+62])))return;
+ const end=q.end;
+ if(leadingObstruction204(f,1,Math.max(0,end-f))||signalPathOccupied031(sig.z,end,'player',true,null))return;
+ t.interlocks[key]={owner:'player',tc,stationId:0,side:1};
+ if(q.phase==='drain'){
+  q.phase='window';q.allowed.clear();
+  q.extended=playerExitIntent328();q.greenAwarded=true;if(q.extended)q.activeGreenAwarded=true;
+  q.progress=f;q.cap=(S.visualTime||0)+72;
+  q.expires=(S.visualTime||0)+(q.extended?23:11);
+ }
+}
 function refreshInterlocks4(){
  const job=S.job;
  if(!job){traffic4.interlocks={};return}
@@ -4721,7 +4826,7 @@ function refreshInterlocks4(){
       owner='player';nearest=Math.max(0,pAhead);keep=prev==='player'
      }
      for(const [b] of live){
-      if(b.wait>0||b.blockedByPlayerUntil206>(S.visualTime||0))continue;
+      if(b.wait>0||b.blockedByPlayerUntil206>(S.visualTime||0)||playerExitFairGate328(st,side,b))continue;
       const ahead=(tc-b.z)*b.dir;
       if(ahead>-18&&ahead<220){
        const d=Math.max(0,ahead);
@@ -4862,6 +4967,14 @@ function botInterlockLimit4(bot,desired){
  const prior=reciprocalClearances301.get(bot);if(prior)prior.limit=0;
  const t=nearestThroatForBot4(bot);if(!t)return desired;
  const owner=routeInterlockOwner4(t.st.id,t.side);
+ const fair=traffic4.playerExitFair328;
+ if(fair&&t.st.id===0&&t.side===1&&(fair.phase==='drain'||fair.phase==='window')){
+  const merge=playerExitFairMerge328(fair,bot);
+  if(playerExitFairGate328(t.st,t.side,bot)){
+   const margin=9,gap=Math.min((merge-bot.z)*bot.dir,(t.tc-bot.dir*78-bot.z)*bot.dir)-margin;
+   return Math.min(desired,Math.sqrt(Math.max(0,gap)*.72));
+  }
+ }
  if(owner==null||owner===bot.id)return desired;
  if(canClearOccupiedExit206(bot,t,owner))return Math.min(desired,8.2);
  if(desired>0&&independentArrivalRoad314(bot,t,owner))return Math.min(desired,5.5);
@@ -5091,7 +5204,8 @@ function updateTraffic(dt){if(!S.job)return;const key=`${S.job.from}:${S.job.to}
   if(yardDepartureHold045(b))continue;
   if(b.servicePlan040){if(trafficDistance037(b,f)>AI_VIEW4+TRAFFIC_DESPAWN_PAD037){b.done=true;continue}if(holdCommuter040(b))continue;}
   if(b.wait>0){const stopping=passengerJob033(b)&&b.delivered;b.routeState=b.delivered?(stopping?'passenger_stop':'loading'):'parked';b.wait=Math.max(0,b.wait-dt);if(b.wait<=0){b.routeState='departing';if(b.finishedPassengerLine033)b.done=true;if(b.delivered&&!b.servicePlan040&&!b.done)b.stationDeparture300={stationId:b.from,z:b.z};b.delivered=false}continue}
-  const target=b.passingBerth318?.station===b.to?b.passingBerth318.front:stops[b.to].km*WORLD_PER_KM*(S.job?.dir||1),remaining=(target-b.z)*b.dir,distToStation=Math.abs(target-b.z);let desired=(passengerJob033(b)?24:b.dir>0?18.8:16.4)+(b.id%4)*.75;
+  const target=b.permDepot328?.end??(b.passingBerth318?.station===b.to?b.passingBerth318.front:stops[b.to].km*WORLD_PER_KM*(S.job?.dir||1)),remaining=(target-b.z)*b.dir,distToStation=Math.abs(target-b.z);let desired=(passengerJob033(b)?24:b.dir>0?18.8:16.4)+(b.id%4)*.75;
+  if(b.permDepot328)desired=Math.min(desired,11,Math.sqrt(Math.max(0,remaining-4)*.85));
   if(b.routeMode==='siding'&&distToStation<stationYardLength4(b.to)+30)desired=Math.min(desired,8.2);
   if(remaining>=0&&distToStation<130)desired=Math.min(desired,Math.sqrt(Math.max(0,distToStation-5)*1.12));
   let ownLaneCpu;for(const other of traffic4.bots){if(other===b||other.done||other.dir!==b.dir)continue;const gap=safeGapAhead4(b,other);if(!(gap>=0&&gap<310))continue;if(ownLaneCpu===undefined)ownLaneCpu=laneAt4(b,b.z);if(Math.abs(ownLaneCpu-laneAt4(other,other.z))>1.8)continue;desired=Math.min(desired,Math.sqrt(Math.max(0,gap-40)*1.05))}
@@ -5101,12 +5215,13 @@ function updateTraffic(dt){if(!S.job)return;const key=`${S.job.from}:${S.job.to}
   desired=aiFullTrainLimit205(b,desired);
   b.speed+=clamp(desired-b.speed,-.78*dt,.62*dt);b.speed=reciprocalClearanceStep301(b,aiFullTrainStep205(b,Math.max(0,b.speed),dt),dt);
   const passingExit=passingExitDistance318(b);if(Number.isFinite(passingExit))b.speed=Math.min(b.speed,Math.max(0,passingExit-4)/Math.max(dt,1e-8));
+  if(b.permDepot328)b.speed=Math.min(b.speed,Math.max(0,remaining-4)/Math.max(dt,1e-8));
   b.z+=b.speed*dt*b.dir;if(b.servicePlan040)commuterMovement040(b);
   else if(b.stationDeparture300&&b.speed>.30&&(b.z-b.stationDeparture300.z)*b.dir>3){
    if(typeof recordStationMovement300==='function')recordStationMovement300(b,'departure',b.stationDeparture300.stationId);
    b.stationDeparture300=null
   }
-  if(remaining>=-1&&distToStation<=6.5&&b.speed<.68){const arrivalLane=b.arriveStation===b.to?b.arriveLane:baseLaneForDir4(b.dir),previousStation=b.departStation,previousLane=b.departLane;if(b.servicePlan040){arriveCommuter040(b,arrivalLane,previousStation,previousLane);traffic4.completed++;continue}b.speed=0;if(typeof recordStationMovement300==='function')recordStationMovement300(b,'arrival',b.to);b.wait=b.dwellTarget||16+(b.id%6)*3;b.routeState=passengerJob033(b)?'passenger_stop':'loading';b.delivered=true;traffic4.completed++;const future=stopNames4(b.z+b.dir*10,b.dir);b.from=b.to;b.to=future.to;if(b.to===b.from){if(passengerJob033(b))b.finishedPassengerLine033=true;else b.done=true}else{configureBotRoute4(b);b.departLane=arrivalLane;
+  if(!b.permDepot328&&remaining>=-1&&distToStation<=6.5&&b.speed<.68){const arrivalLane=b.arriveStation===b.to?b.arriveLane:baseLaneForDir4(b.dir),previousStation=b.departStation,previousLane=b.departLane;if(b.servicePlan040){arriveCommuter040(b,arrivalLane,previousStation,previousLane);traffic4.completed++;continue}b.speed=0;if(typeof recordStationMovement300==='function')recordStationMovement300(b,'arrival',b.to);b.wait=b.dwellTarget||16+(b.id%6)*3;b.routeState=passengerJob033(b)?'passenger_stop':'loading';b.delivered=true;traffic4.completed++;const future=stopNames4(b.z+b.dir*10,b.dir);b.from=b.to;b.to=future.to;if(b.to===b.from){if(passengerJob033(b))b.finishedPassengerLine033=true;else b.done=true}else{configureBotRoute4(b);b.departLane=arrivalLane;
    b.previousStation036=previousStation;b.previousLane036=previousLane;
    b.routeMode=(b.departLane!==baseLaneForDir4(b.dir)||b.arriveLane!==baseLaneForDir4(b.dir))?'siding':'main';
   }b.routeState=passengerJob033(b)?'passenger_stop':'loading'}
@@ -11972,6 +12087,7 @@ function commuterPathClear040(b,z0,z1){
   (!S.job||S.mode==='depot'||S.mode==='crashed'||!touches(playerRange4(),playerRouteLane11));
 }
 function commuterDeparturePermit040(b,st){
+ if(playerExitFairGate328(st,b.dir,b))return false;
  const key=throatKey4(st.id,b.dir),slots=traffic4.commuterThroats040??(traffic4.commuterThroats040={}),
   owner=routeInterlockOwner4(st.id,b.dir),held=slots[key];
  if(held&&held.id!==b.id)return false;
@@ -12011,12 +12127,34 @@ function retirePassedCommuterDwell309(b,st,now){
  b.plannedDeparture=next.depart==null?null:b.serviceClock040+next.depart*COMMUTER_CLOCK_SCALE040;
  return true;
 }
+function stagePermDepot328(b,now){
+ // A completed westbound train clears its existing route toward the
+ // rendered west lead. Its identity/doors and running direction do not change.
+ const st=stops[0],t=traffic4;
+ if(S.mode!=='running'||b.serviceStop040!==0||b.dir!==-1||S.job?.dir!==1||S.auto||S.speed>.16||S.throttle>0||S.reverse<0||S.brake<60||
+    Math.abs(playerFront4())>48||Math.abs(b.z)>180||t.idleWatch322?.station!==0||
+    t.bots.some(o=>o!==b&&!o.done&&o.permDepot328)||now<(t.permDepotRetry328||0))return false;
+ t.permDepotRetry328=now+1.25;
+ const tc=throatCenter4(st,b.dir),end=-905,[lo,hi]=botRange4(b);
+ if(!Number.isFinite(b.arriveLane)||Math.abs(b.arriveLane-playerRouteLane11(0))<4.2||
+    !botConsistOnPhysicalRail1212(b)||!commuterPathClear040(b,hi,end)||
+    !commuterDeparturePermit040(b,st))return false;
+ b.permDepot328={end,throat:tc};b.wait=0;b.routeState='depot_transfer';return true;
+}
 function holdCommuter040(b){
+ if(b.permDepot328){
+  const [lo,tail]=botRange4(b),d=b.permDepot328,now=S.visualTime||0;
+  if(lo>=d.end-6&&tail<d.throat-78&&GL&&now>=(d.nextHideAt||0)){
+   d.nextHideAt=now+.4;
+   if(alifeHiddenAtPortal318(b,playerFront4())){b.done=true;return true;}
+  }
+  return false;
+ }
  if(!b.servicePlan040||b.serviceStop040==null||b.departureArmed040)return false;
  const now=S.visualTime||0,remaining=b.readyVisual040-now;
  if(retirePassedCommuterDwell309(b,stops[b.serviceStop040],now))return false;
  if(remaining>0){b.wait=remaining;b.speed=0;b.routeState=b.terminal040?'terminal_dwell':'passenger_stop';return true}
- if(b.terminal040){b.wait=0;b.speed=0;b.routeState='terminus';return true;}
+ if(b.terminal040){if(stagePermDepot328(b,now))return false;b.wait=0;b.speed=0;b.routeState='terminus';return true;}
  if(!commuterDeparturePermit040(b,stops[b.serviceStop040])){
   b.wait=.25;b.speed=0;b.routeState='awaiting_slot';return true;
  }
@@ -12055,7 +12193,7 @@ function displayCommuterTime040(time){
 function commuterDispatch040(b){
  if(!b.servicePlan040)return '';
  const from=stops[b.serviceOrigin],to=stops[b.serviceDestination],st=stops[b.serviceStop040??b.to];
- const phase={awaiting_slot:'Отправление задержано · путь занят',passenger_stop:'Посадка / высадка',terminal_dwell:'Конечная · высадка',terminus:'Рейс завершён',departing:'Отправляется'}[b.routeState]||'В пути';
+ const phase={awaiting_slot:'Отправление задержано · путь занят',passenger_stop:'Посадка / высадка',terminal_dwell:'Конечная · высадка',terminus:'Рейс завершён',depot_transfer:'Без пассажиров · отправление в парк',departing:'Отправляется'}[b.routeState]||'В пути';
  const date=b.serviceStop040!=null?b.plannedDeparture:b.plannedArrival;
  const plan=Number.isFinite(date)?' · план '+displayCommuterTime040(commuterWallTime154(date)):'';
  return `<small>${b.express318?'Экспресс':'Электричка'} ${esc(from.name)} → ${esc(to.name)} · ${esc(st.name)}</small><small>${phase}${plan}</small>`;
@@ -12183,7 +12321,9 @@ function dispatcherExitText069(st,fallback){
  return 'выходной открыт, маршрут свободен'
 }
 
-refreshInterlocks4=function(){baseCommuterRefresh040();refreshCommuterSlots040();playerDepartureYield041();playerFreightExitYield069()};
+refreshInterlocks4=function(){
+ preparePlayerExitFair328();baseCommuterRefresh040();refreshCommuterSlots040();playerDepartureYield041();playerFreightExitYield069();grantPlayerExitFair328();
+};
 
 // Sparse, real yard consists. Geometry and shared interlocking remain authoritative.
 const YARD_STAGE_NEAR045=1250,YARD_STAGE_RANGE045=5850,YARD_STAGE_KEEP045=6460;
@@ -12435,7 +12575,12 @@ function seedStationApproach300(st){
 function seedPermWest327(st,first=false){
  const t=traffic4,j=S.job;
  if(st?.id!==0||j?.from!==0||j.dir!==1||!freightJob035(j)||j.count>8||S.auto||
-    t.bots.length>=(S.quality==='low'?10:13)||t.bots.some(b=>!b.done&&b.permWestLead327))return null;
+    t.bots.length>=(S.quality==='low'?10:13))return null;
+ // Refill only when the previous feeder's entire consist is past the
+ // eastern throat and the following block; at most one local movement
+ // and two such services in the complete physical roster.
+ const far=throatCenter4(st,1)+BLOCK4+95,west=t.bots.filter(b=>!b.done&&b.permWestLead327);
+ if(west.length>=2||west.some(b=>botRange4(b)[0]<far))return null;
  const id=2000001+(t.permWestSerial327||0),lanePlayer=playerRouteLane11(0),dwell=23+Math.floor(yardRand158(shiftTrafficSeed158(),32733+id-2000001)*9);
  for(const lane of stationThroughRoads318(st,1).filter(x=>Math.abs(x-lanePlayer)>=4.2)){
   const b={id,z:-835,dir:1,count:4,loco:'ВЛ23',cargo:regionalFreightCargo304(0,id,1),speed:12,wait:0,done:false,delivered:false,
