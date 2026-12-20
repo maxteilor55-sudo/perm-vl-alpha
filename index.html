@@ -459,7 +459,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-3.0.22';
+const PERM_VL_ALPHA_BUILD='beta-3.0.23';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -3855,17 +3855,74 @@ function stationSignPlaces321(st,dir){
  }
  if(!shelter)push(center-half,-1,width,h);
  push(center+half,1,width,h);
- if(major)for(const side of [-1,1]){
-  const z=center+(st.id===0?(side<0?52:18):side*35)*dir,yaw=trackYaw(z),nx=Math.cos(yaw),nz=-Math.sin(yaw),tx=Math.sin(yaw),tz=Math.cos(yaw),
-    w=16.6,h=6.45,aim=st.id===0?16.5:side*(stationYardHalf4(st.id)+11),
-    spanX=w*Math.max(Math.abs(nx),Math.abs(tx))+.8,spanZ=w*Math.max(Math.abs(nz),Math.abs(tz))+.8,
-    x=clearancePlace034(trackX(z)+aim,z,dir,spanX,spanZ,st,st.id===0?0:side);
-  // Fixed right-angle wing sign. Facing a track end or the platform side,
-  // at least one display remains close to face-on. It never follows the camera.
-  for(const [ax,az] of [[nx*side,nz*side],[tx*-side,tz*-side]])
-   rows.push({x:x+ax*w*.5,y:trackHeight(z)+(st.id===0?9.5:7.35),z:z+az*w*.5,w,h,ax,az,led:true,mount:side});
- }
+ if(major)rows.push(...terminalBoardPlaces323(st,dir));
  cache.set(key,rows);return rows;
+}
+// Use the very same station structure definitions as the renderer, rather
+// than treating every metre outside the rail envelope as empty ground.
+function terminalBoardStructures323(st,dir){
+ const center=st.km*WORLD_PER_KM*dir,boxes=[];
+ const proxy={
+  transform(x,y,z,yaw=0){this.x=x;this.y=y;this.z=z;this.c=Math.cos(yaw);this.s=Math.sin(yaw);return this},
+  box(x,y,z,w,h,l){
+   const X=this.x+x*this.c+z*this.s,Y=this.y+y,Z=this.z-x*this.s+z*this.c;
+   const hx=(Math.abs(this.c)*w+Math.abs(this.s)*l)*.5,hz=(Math.abs(this.s)*w+Math.abs(this.c)*l)*.5;
+   if(Y+h*.5<trackHeight(Z)+.82||Math.abs(center-Z)>220+hz)return;
+   boxes.push([X-hx,Y-h*.5,Z-hz,X+hx,Y+h*.5,Z+hz]);
+  },
+  cylinder(x,y,z,r,len,col,segments,axis='y'){this.box(x,y,z,axis==='x'?len:r*2,axis==='y'?len:r*2,axis==='z'?len:r*2)},
+  quad(){},tri(){},beam(){},cone(){}
+ };
+ stationBuilding4(proxy,st,center,stationTrackCount4(st.id),dir);
+ drawPaxSlabs061(proxy,st,dir,false);
+ return boxes;
+}
+function terminalBoardSolid323(p,boxes,dir,st){
+ const hx=Math.abs(p.ax)*p.w*.5+.26,hz=Math.abs(p.az)*p.w*.5+.26;
+ const overlaps=(x,y,z,dx,dy,dz)=>boxes.some(b=>x+dx>b[0]&&x-dx<b[3]&&y+dy>b[1]&&y-dy<b[4]&&z+dz>b[2]&&z-dz<b[5]);
+ if(clearanceRanges034(p.z,dir,hz,st).some(([a,b])=>p.x+hx>a&&p.x-hx<b)||
+    overlaps(p.x,p.y,p.z,hx,p.h*.5+.22,hz))return false;
+ for(const d of [-.43,.43]){
+  const x=p.x+d*p.w*p.ax,z=p.z+d*p.w*p.az,floor=terrainHeight(x,z),top=p.y-p.h*.44;
+  if(overlaps(x,(floor+top)*.5,z,.27,(top-floor)*.5,.27))return false;
+ }
+ return true;
+}
+function terminalBoardPlaces323(st,dir){
+ const center=st.km*WORLD_PER_KM*dir,boxes=terminalBoardStructures323(st,dir),rows=[];
+ // Perm's island station has two widely separated rail groups. Give each
+ // group its own board. At Ekaterinburg use two separate platform zones.
+ const targets=st.id===0?
+  [[PERM2_PLAYER_MAIN4,-8,1],[PERM2_OPPOSITE_MAIN4,-26,-1]]:
+  [[PLAYER_LANE4,-5,-1],[OPPOSITE_LANE4,-29,1]];
+ for(const [lane,preferred,side] of targets){
+  search:for(const dz of [0,4,-4,8,-8,12,-12,16,-16,20,-20,26,-26]){
+   const z=center+preferred+dz,yaw=trackYaw(z)+(st.id===0?-side*.37:0),rail=trackX(z)+stationBlendOffset4(z,center,lane,st.id,dir);
+   for(const dx of (st.id===0?[5.2,6.45,7.6,8.75,9.85]:[2.65,3.35,4.35,5.2,6.45,-2.65,-3.35,-4.35,-5.2])){
+    const x=rail+side*dx,p={x,z,y:trackHeight(z)+(st.id===0?5.24:4.95),w:14.8,h:st.id===0?4.75:3.85,ax:Math.sin(yaw),az:Math.cos(yaw),led:true,mount:side};
+    if(!terminalBoardSolid323(p,boxes,dir,st)||
+       rows.some(o=>Math.abs(p.z-o.z)<p.w+3&&Math.abs(p.x-o.x)<5))continue;
+    rows.push(p);break search;
+   }
+  }
+ }
+ return rows;
+}
+function terminalBoardDepartures323(st){
+ if(!S.job||S.mode!=='running')return [];
+ const dir=S.job.dir||1,center=st.km*WORLD_PER_KM*dir,now=S.visualTime||0,rows=[];
+ for(const b of traffic4.bots){
+  if(b.done||b.terminal040||b.serviceStop040!==st.id||!b.servicePlan040||
+     !passengerJob033(b)||!Number.isFinite(b.z)||Math.abs(b.z-center)>=stationYardLength4(st.id))continue;
+  const next=stops[b.serviceDestination??b.to];
+  if(!next||next.id===st.id)continue;
+  const lane=b.departLane,track=stationOffsetsFor4(st.id).findIndex(q=>Math.abs(q-lane)<.1)+1;
+  if(track<1)continue;
+  const seconds=Math.max(0,Math.ceil(((b.readyVisual040||now)-now)/5)*5);
+  rows.push({serviceNo:String(b.serviceNo||b.id),destination:next.name,track,seconds,
+   state:b.departureArmed040?'отправляется':b.routeState==='awaiting_slot'?'ждёт сигнала':seconds?'через '+seconds+' с':'на посадке'});
+ }
+ return rows.sort((a,b)=>a.seconds-b.seconds||a.track-b.track);
 }
 function stationBoardRows321(st){
  const book=stationSigns321,now=S.visualTime||0,rows=stationInbound321(st);
@@ -3903,32 +3960,36 @@ function stationSignsProgram321(gl){
 function stationSignTexture321(gl,b,st,led){
  const key=st.id+':'+led;let row=b.textures.get(key);
  if(!row){
-  const c=document.createElement('canvas');c.width=512;c.height=led?216:84;
+  const c=document.createElement('canvas');c.width=512;c.height=led?256:84;
   row={c,ctx:c.getContext('2d'),texture:gl.createTexture(),content:null};b.textures.set(key,row);
   if(b.textures.size>14){const first=b.textures.keys().next().value;gl.deleteTexture(b.textures.get(first).texture);b.textures.delete(first)}
  }
  const tick=Math.floor((S.visualTime||0)*2);
- if(led&&(row.tick!==tick||row.job!==S.job)){row.tick=tick;row.job=S.job;row.rows=stationBoardRows321(st);}
- const rows=led?row.rows:null,content=led?JSON.stringify(rows.map(r=>[r.serviceNo,r.originId,r.track,r.etaSeconds==null?null:Math.ceil(r.etaSeconds/5),r.state,r.approach,r.changed,Math.floor(r.delaySeconds/30)])):st.name;
+ if(led&&(row.tick!==tick||row.job!==S.job)){row.tick=tick;row.job=S.job;row.rows=stationBoardRows321(st);row.departures=terminalBoardDepartures323(st);}
+ const rows=led?row.rows:null,content=led?JSON.stringify([rows.map(r=>[r.serviceNo,r.originId,r.track,r.etaSeconds==null?null:Math.ceil(r.etaSeconds/5),r.state,r.approach,r.changed,Math.floor(r.delaySeconds/30)]),row.departures]):st.name;
  gl.bindTexture(gl.TEXTURE_2D,row.texture);
  if(content===row.content)return;
  const {c,ctx}=row;
  const terminal=st.id===0||st.id===68,kind=stationMetaFor4(st.id).kind,
   panel=st.op?'#234758':terminal?'#213d55':['industrial','freight','sorting'].includes(kind)?'#334c43':'#104b55';
- ctx.fillStyle=led?'#11191c':terminal?'#8b7b62':'#28383e';ctx.fillRect(0,0,c.width,c.height);
- ctx.fillStyle=led?'#211d11':panel;ctx.fillRect(6,6,c.width-12,c.height-12);
+ ctx.setTransform(1,0,0,led?256/144:1,0,0);
+ ctx.fillStyle=led?'#11191c':terminal?'#8b7b62':'#28383e';ctx.fillRect(0,0,c.width,led?144:c.height);
+ ctx.fillStyle=led?'#211d11':panel;ctx.fillRect(6,6,c.width-12,(led?144:c.height)-12);
  if(led){
-  ctx.fillStyle='#ffdb83';ctx.font='bold 31px sans-serif';ctx.fillText('ПРИБЫТИЕ · '+st.name.toUpperCase(),20,34,472);
-  ctx.strokeStyle='#74603e';ctx.beginPath();ctx.moveTo(20,46);ctx.lineTo(492,46);ctx.stroke();
-  if(!rows.length){ctx.font='bold 24px sans-serif';ctx.fillText('На подходе поездов нет',20,105,472);}
-  rows.forEach((r,i)=>{
-   const y=76+i*44,origin=stops[r.originId]?.name||'—';
-   ctx.fillStyle='#ffdc87';ctx.font='bold 24px sans-serif';ctx.fillText('№'+r.serviceNo+'  '+origin,20,y,322);
-   ctx.font='bold 23px sans-serif';ctx.fillText('путь '+r.track,363,y,126);
-   ctx.font='bold 18px sans-serif';ctx.fillStyle=r.changed||r.delaySeconds>=30?'#ff965b':'#c3dca7';
-   const eta=r.approach?'приближается':r.etaSeconds!=null?'≈ '+Math.ceil(r.etaSeconds/5)*5+' с':r.state;
-   ctx.fillText(eta+(r.changed?' · смена пути':'')+(r.delaySeconds>=30?' · задержка':''),20,y+19,475);
-  });
+  const arrival=rows[0],departure=row.departures[0];
+  const print=(y,heading,tint,train,city,state,empty)=>{
+   ctx.fillStyle=tint;ctx.font='bold 22px sans-serif';ctx.fillText(heading,15,y,179);
+   ctx.font='bold 19px sans-serif';ctx.fillText(state,190,y,307);
+   ctx.fillStyle='#fff3c8';ctx.font='bold 31px sans-serif';
+   if(train){
+    ctx.fillText('№'+train.serviceNo+'  '+city,15,y+29,351);
+    ctx.font='bold 26px sans-serif';ctx.fillText('путь '+train.track,375,y+29,122);
+   }else ctx.fillText(empty,15,y+29,470);
+  };
+  const arrivalState=arrival?(arrival.changed?'смена пути':arrival.approach?'приближается':arrival.delaySeconds>=30?'задержка':arrival.etaSeconds!=null?'≈ '+Math.ceil(arrival.etaSeconds/5)*5+' с':arrival.state):'';
+  print(28,'ПРИБЫТИЕ','#ffdb83',arrival,stops[arrival?.originId]?.name||'—',arrivalState,'Нет поездов на подходе');
+  ctx.strokeStyle='#776345';ctx.beginPath();ctx.moveTo(15,72);ctx.lineTo(497,72);ctx.stroke();
+  print(97,'ОТПРАВЛЕНИЕ','#b3e4f0',departure,departure?.destination,departure?.state||'','Нет поездов к отправлению');
  }else{
   ctx.font='bold 51px sans-serif';ctx.fillStyle='#f9fcff';ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.fillText(st.name.toUpperCase(),256,43,472);
@@ -3936,7 +3997,8 @@ function stationSignTexture321(gl,b,st,led){
  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
- gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ if(led)gl.generateMipmap(gl.TEXTURE_2D);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,led?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);row.content=content;
 }
 function drawStationSigns321(front,dir,view){
@@ -3967,8 +4029,8 @@ function drawStationSigns321(front,dir,view){
   if(p.led&&Math.abs(p.z-front)>170)continue;
   stationSignTexture321(gl,b,st,p.led);
   gl.uniform3f(b.p,p.x,p.y,p.z-front);gl.uniform2f(b.size,p.w,p.h);gl.uniform2f(b.axis,p.ax,p.az);
-  const left=project([p.x-p.ax,p.y,p.z-front-p.az],view.matrix),right=project([p.x+p.ax,p.y,p.z-front+p.az],view.matrix);
-  gl.uniform1f(b.rev,right.x>=left.x?1:-1);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  const face=p.ax*(view.eye[2]+front-p.z)-p.az*(view.eye[0]-p.x);
+  gl.uniform1f(b.rev,face>=0?1:-1);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
  }
  gl.disableVertexAttribArray(b.a);gl.useProgram(program3D);
 }
@@ -7056,7 +7118,7 @@ function permForecourt144(mesh,st,center,dir){
  }
 }
 
-function stationBuilding4(mesh,st,z,count){const m=stationMetaFor4(st.id),y=trackHeight(z),side=(st.id%3===0?1:-1),yard=stationYardHalf4(st.id),baseX=trackX(z)+side*(yard+13),major=count>=8,zone=routeZone4(st.km),kind=m.style;
+function stationBuilding4(mesh,st,z,count,dir=S.job?.dir||1){const m=stationMetaFor4(st.id),y=trackHeight(z),side=(st.id%3===0?1:-1),yard=stationYardHalf4(st.id),baseX=trackX(z)+side*(yard+13),major=count>=8,zone=routeZone4(st.km),kind=m.style;
  // Perm II gets a dedicated recognizable model based on public visual references: white modernist block, tall blue glazing, roof sign, clock, broad stairs, tunnel entrances and pedestrian bridge.
  if(st.id===0){
   // Perm II 0.10.0 — recognizable island-station pass based on public 2019 photos:
@@ -7093,7 +7155,7 @@ function stationBuilding4(mesh,st,z,count){const m=stationMetaFor4(st.id),y=trac
   for(const dz of[-126,132]){const span=260;mesh.transform(trackX(z+dz)+15,trackHeight(z+dz),z+dz,0);mesh.box(0,8.35,0,span,.48,4.2,'#78837f');mesh.box(0,9.18,0,span,.12,4.45,'#a7b0ab');for(const sx of[-82,16,105]){const zz=z+dz,yaw=trackYaw(zz),[hx,hz]=clearanceAxis034(2.8,3.8,yaw);mesh.transform(clearancePlace034(trackX(zz)+sx,zz,1,hx,hz,st,sx===16?0:Math.sign(sx)),trackHeight(zz),zz,yaw);mesh.box(0,4.15,0,2.8,8.3,3.8,'#737d79')}}
   // Depot / railway service district on the Gornozavod side.
   for(let d=0;d<(low?5:9);d++){const zz=z-150+Math.floor(d/3)*48,yaw=trackYaw(zz),[hx,hz]=clearanceAxis034(14,39,yaw),xx=clearancePlace034(trackX(zz)+132,zz,1,hx,hz,st,1)+(d%3)*17;mesh.transform(xx,terrainHeight(xx,zz),zz,yaw);mesh.box(0,3.8,0,13,7.6,38,'#737a75');mesh.box(0,7.72,0,14,.36,39,'#3e4b48');for(const bay of[-4,0,4])mesh.box(-6.5,3.0,bay*3.6,.11,4.8,2.2,'#30484b')}
-  permForecourt144(mesh,st,z,S.job?.dir||1);
+  permForecourt144(mesh,st,z,dir);
   // Retain original exterior service road and dense urban edge.
   const westRoad=clearancePlace034(trackX(z)-110,z+6,1,15,155,st,-1);mesh.transform(westRoad,y,z+6);mesh.box(0,.03,0,30,.09,310,'#696f6b');mesh.transform(westRoad-23,y,z+6);mesh.box(0,.005,0,15,.08,280,'#7d837d');
   const blocks=low?30:58;for(let i=0;i<blocks;i++){const side=i%2?-1:1,row=Math.floor(i/2),zz=z-330+(row%22)*30,xx=trackX(zz)+(side<0?-(142+(i%6)*22):(155+(i%7)*23)),h=8+(i%7)*2.05,w=9+(i%3)*4.2,l=18+(i%5)*5.5;if(permCityLot071(xx,zz))continue;const g=terrainHeight(xx,zz),foot=buildingFoot040(xx,zz,w,l,g);mesh.transform(xx,g,zz);mesh.box(0,(h-foot)*.5,0,w,h+foot,l,i%3===0?'#858b86':i%3===1?'#777f7a':'#9a9589');mesh.box(0,h+.22,0,w+.65,.35,l+.7,'#4f5d59');for(let fl=2;fl<h-1;fl+=2.4)for(let wz=-l/2+3;wz<l/2-2;wz+=5)mesh.box(side<0?w*.5+.04:-w*.5-.04,fl,wz,.07,.9,1.5,'#b9cbc5')}
@@ -7103,7 +7165,7 @@ function stationBuilding4(mesh,st,z,count){const m=stationMetaFor4(st.id),y=trac
   for(let i=-13;i<=13;i++){const zz=z+i*17;for(const lx of[-34,68]){const xx=clearancePlace034(trackX(zz)+lx,zz,1,.6,.4,st),yy=trackHeight(zz);mesh.transform(xx,yy,zz,trackYaw(zz));mesh.box(0,2.7,0,.09,5.4,.09,'#5f6d68');mesh.box(0,5.35,0,.82,.11,.30,permNight?'#fff4bc':'#eadb9f');if(permNight){mesh.box(-.27,5.18,.05,.26,.20,.22,'#fff8cf');mesh.box(.27,5.18,.05,.26,.20,.22,'#fff8cf')}}mesh.transform(trackX(zz)+136,terrainHeight(trackX(zz)+136,zz),zz);mesh.box(0,.75,0,.75,1.5,.58,'#92978e')}
   return}
  if(st.id===68){
-  const zz=z+13,xx=clearancePlace034(baseX,zz,S.job?.dir||1,12,43,st,side),g=cityGround071(xx,zz,S.job?.dir||1),f=-side;
+  const zz=z+13,xx=clearancePlace034(baseX,zz,dir,12,43,st,side),g=cityGround071(xx,zz,dir),f=-side;
   const wall='#d3c7b2',stone='#a49988',roof='#586771',glass='#476773';
   mesh.transform(xx,g,zz);
   mesh.box(0,4.7,0,20,10.6,72,wall);mesh.box(0,10.15,0,21,.58,72.8,roof);
