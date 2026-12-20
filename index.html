@@ -459,7 +459,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-3.0.11';
+const PERM_VL_ALPHA_BUILD='beta-3.0.12';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -3589,16 +3589,16 @@ function drawLivingSky334(view,sky,solar){
  }else{gl.uniform3fv(u.east,east);gl.uniform3fv(u.vertical,up)}
  gl.uniform2f(u.spread,spread*renderAspect,spread);
  const t=S.visualTime||0;gl.uniform2f(u.wind,(t*.00215)%1,(t*.0011)%1);
- gl.uniform3f(u.settings,solar.day,solar.twilight,weather4()==='fog'?.93:cloudCover4());
+ gl.uniform3f(u.settings,solar.day,solar.twilight,cloudCover4());
  gl.drawArrays(gl.TRIANGLES,0,3);
  gl.depthMask(true);gl.useProgram(program3D);
 }
 function driftFallbackSky334(){
  const node=$('fallbackScene')?.querySelector('.fb-clouds');if(!node)return;
  // Simple composited motion for phones using the non-WebGL cab scene; no layout or new canvas.
- const w=weather4(),t=S.visualTime||0,inClouds=w==='clouds'||w==='rain'||w==='snow';
- node.style.transform=`translate3d(${Math.sin(t*.046)*(inClouds?9:5)}%,${Math.sin(t*.029)*1.2}%,0)`;
- node.style.opacity=String((inClouds?.43:w==='fog'?.23:.17)*(S.time>345&&S.time<1155?1:.45));
+ const w=weatherProfile312(),t=S.visualTime||0;
+ node.style.transform=`translate3d(${Math.sin(t*.046)*w.drift}%,${Math.sin(t*.029)*1.2}%,0)`;
+ node.style.opacity=String(w.opacity*(S.time>345&&S.time<1155?1:.45));
 }
 
 const dynamicLampMin155=new Float32Array(3),dynamicLampMax155=new Float32Array(3);
@@ -4810,7 +4810,7 @@ function signalModel4(mesh,z,aspect,lane=0,direction=1){const baseY=trackHeight(
 function shuntSignalModel4(mesh,z,lane,direction,open){const y=trackHeight(z);mesh.transform(trackX(z)+signalMastOffset034(z,lane,direction,true),y,z,trackYaw(z)+(direction<0?Math.PI:0));mesh.box(0,.65,0,.16,1.3,.16,'#737d77');mesh.box(0,1.45,0,.52,.70,.34,'#18231f');mesh.cylinder(0,1.62,-.19,.12,.07,open?[2.7,2.8,2.35]:[.08,.22,2.7],9,'z');mesh.cylinder(0,1.30,-.19,.12,.07,open?[.05,.08,.06]:[.07,.09,.12],9,'z')}
 function trafficPanel4(){openModal('traffic',`<button id="closeTraffic" class="modalclose">Закрыть</button><div class="eyebrow">Диспетчерский пост · Early Access 0.12.4</div><h2>Движение на линии</h2><p>Красный — занята следующая блок-секция. Жёлтый — занят следующий за ней блок. Зелёный — два блока свободны.</p><p class="notice">Движение разделено по направлениям: поезд игрока и попутные составы используют правый главный путь, встречные — левый. На всех полноценных станциях AI может принимать боковые пути только своей стороны, проходит стрелочную горловину и возвращается на тот же главный путь. Встречные маршруты через путь игрока запрещены инвариантом диспетчеризации. Горловины станций имеют маршрутную блокировку: один конфликтующий выезд получает разрешение, остальные поезда ждут у сигнала до освобождения стрелочной зоны.</p>${traffic4.bots.map(b=>`<div class="traffic-list"><b>№ ${b.id} · ${b.loco} · ${Math.round(b.speed*3.6)} км/ч</b><small>${esc(stops[b.from].name)} → ${esc(stops[b.to].name)} · ${cargoTypes[b.cargo].name} · ${b.count} ваг.</small><small>${b.wait>0?'Стоянка на станции':b.routeMode==='siding'?'Маршрут через боковой путь':b.dir>0?'Правый главный · попутный':'Левый главный · встречный'}</small></div>`).join('')||'<p>Примите рейс — диспетчер откроет график движения.</p>'}<p class="subline">Обслужено AI-рейсов: ${traffic4.completed}. Контроль маршрутов: ${traffic4.incidents?'исправлено '+traffic4.incidents+' некорректных маршрутов':'нарушений не обнаружено'}.</p>`);$('closeTraffic').onclick=closeModal}
 const weatherNames4={clear:'Ясно',clouds:'Облачно',rain:'Дождь',fog:'Туман',snow:'Снег',auto:'Автопогода'};
-function weather4(){if(!S.weather)return'clear';return S.weatherMode==='auto'?['clear','clouds','rain',S.season===3?'snow':'fog'][Math.floor(S.visualTime/150)%4]:(S.weatherMode||'clear')}
+function weather4(){const w=weatherProfile312();return w.blend<.5?w.from:w.to}
 // Solar lighting for representative points along the line, in local game time.
 function railSolar032(minute,season,km,dir=1){
  const rad=Math.PI/180, position=clamp(km/380.3,0,1),lat=lerp(58.0,56.84,position)*rad,
@@ -4831,15 +4831,9 @@ function visualTimePreset032(preset,season,km){
  for(let minute=begin;minute<=end;minute+=3){const e=Math.abs(railSolar032(minute,season,km).elevation-target);if(e<error){error=e;best=minute}}
  return best;
 }
-function skyColor4(day,twilight=0){const night=[.035,.065,.085],cold=mixColor(night,season3D[S.season].sky,.13+.87*day),base=mixColor(cold,[.73,.46,.31],twilight*.30),w=weather4();return w==='clear'?base:mixColor(base,[.42*day+.09,.49*day+.10,.50*day+.12],w==='clouds'?.45:.74)}
-function cloudCover4(){return({clear:.10,clouds:.68,rain:.91,fog:.96,snow:.80})[weather4()]??.20}
-function weatherFog(){
- const w=weather4();
- // Keep the readable far horizon on High in clear air; actual fog and
- // precipitation still obscure the route. No new geometry or shader pass.
- if(S.quality==='high'&&w==='clear')return 3340;
- return ({clear:2850,clouds:2000,rain:1080,fog:490,snow:980})[w];
-}
+function skyColor4(day,twilight=0){const night=[.035,.065,.085],cold=mixColor(night,season3D[S.season].sky,.13+.87*day),base=mixColor(cold,[.73,.46,.31],twilight*.30),w=weatherProfile312();return !w.tint?base:mixColor(base,[.42*day+.09,.49*day+.10,.50*day+.12],w.tint)}
+function cloudCover4(){return weatherProfile312().cloud}
+function weatherFog(){const w=weatherProfile312();return w.fog+(S.quality==='high'?490*w.clear:0)}
 const baseEnvironment4=buildEnvironment3D;
 const stationMeta4={
 0:{tracks:16,town:1.00,kind:'terminal',style:0},2:{tracks:6,town:.45,kind:'suburban',style:1},5:{tracks:5,town:.34,kind:'freight',style:2},9:{tracks:6,town:.31,kind:'freight',style:3},11:{tracks:5,town:.25,kind:'rural',style:1},14:{tracks:7,town:.43,kind:'junction',style:2},19:{tracks:5,town:.28,kind:'rural',style:0},21:{tracks:5,town:.28,kind:'rural',style:3},24:{tracks:10,town:.88,kind:'city',style:1},28:{tracks:6,town:.38,kind:'junction',style:2},32:{tracks:5,town:.28,kind:'rural',style:0},36:{tracks:4,town:.20,kind:'mountain',style:3},37:{tracks:5,town:.30,kind:'mountain',style:1},41:{tracks:7,town:.46,kind:'junction',style:2},43:{tracks:5,town:.30,kind:'mountain',style:0},45:{tracks:8,town:.58,kind:'city',style:3},47:{tracks:5,town:.31,kind:'mountain',style:2},49:{tracks:5,town:.28,kind:'mountain',style:1},51:{tracks:7,town:.48,kind:'junction',style:0},52:{tracks:6,town:.43,kind:'junction',style:2},53:{tracks:5,town:.30,kind:'industrial',style:3},55:{tracks:7,town:.56,kind:'industrial',style:1},56:{tracks:6,town:.62,kind:'industrial',style:2},57:{tracks:10,town:.95,kind:'city',style:0},61:{tracks:5,town:.36,kind:'suburban',style:3},63:{tracks:5,town:.42,kind:'suburban',style:2},65:{tracks:11,legacyYardTracks:16,town:1.00,kind:'sorting',style:1},68:{tracks:9,legacyYardTracks:12,town:1.00,kind:'terminal',style:0}};
@@ -6389,8 +6383,40 @@ function spawnStationTraffic11(){if(!S.job)return;const open=stops.filter(s=>!s.
 const resetTrafficBase11=resetTraffic4;
 resetTraffic4=function(){resetTrafficBase11();spawnStationTraffic11();playerRoute11={stationId:-1,lane:null,trackNo:0,reason:'',assigned:false}};
 
-// Seasonal dynamic weather. Snow is impossible outside winter even if an old save requested it.
-weather4=function(){if(!S.weather)return'clear';const seasonSets=[['clear','clouds','rain','fog','rain'],['clear','clear','clouds','rain','clear','clouds'],['clouds','rain','fog','clear','clouds'],['snow','clouds','snow','fog','clear','snow']];if(S.weatherMode!=='auto'){if(S.weatherMode==='snow'&&S.season!==3)return S.season===1?'rain':'clouds';return S.weatherMode||'clear'}const slot=Math.floor((S.visualTime||0)/210),set=seasonSets[S.season]||seasonSets[1],idx=Math.floor(rnd(slot*37+S.season*101+(S.dayNumber||1)*13)*set.length);return set[idx]};
+// Keep each front on the saved simulation clock, not the date boundary.
+const seasonalFronts312=[
+ ['clear','clouds','rain','fog','rain'],['clear','clear','clouds','rain','clear','clouds'],
+ ['clouds','rain','fog','clear','clouds'],['snow','clouds','snow','fog','clear','snow']
+];
+const weatherPreset312={
+ clear:[.10,2850,0,.17,5],clouds:[.68,2000,.45,.43,9],rain:[.91,1080,.74,.43,9],
+ fog:[.93,490,.74,.23,5],snow:[.80,980,.74,.43,9]
+};
+const weatherSample312={time:-1};
+function seasonalFront312(slot,season){
+ const set=seasonalFronts312[season]||seasonalFronts312[1];
+ return set[Math.min(set.length-1,Math.floor(rnd(slot*37+season*101+13)*set.length))];
+}
+function weatherProfile312(){
+ const p=weatherSample312,time=S.visualTime||0,season=S.season,mode=S.weather?(S.weatherMode||'clear'):'clear';
+ if(time===p.time&&season===p.season&&mode===p.mode)return p;
+ p.time=time;p.season=season;p.mode=mode;
+ if(mode==='auto'){
+  const slot=Math.floor(time/210),x=clamp((time-slot*210-182)/28,0,1);
+  p.from=seasonalFront312(slot,season);p.to=x>0?seasonalFront312(slot+1,season):p.from;
+  p.blend=p.from===p.to?0:x*x*(3-2*x);
+ }else{
+  p.from=p.to=mode==='snow'&&season!==3?(season===1?'rain':'clouds'):Object.hasOwn(weatherPreset312,mode)?mode:'clear';
+  p.blend=0;
+ }
+ const a=weatherPreset312[p.from],b=weatherPreset312[p.to],t=p.blend;
+ p.cloud=lerp(a[0],b[0],t);p.fog=lerp(a[1],b[1],t);p.tint=lerp(a[2],b[2],t);
+ p.opacity=lerp(a[3],b[3],t);p.drift=lerp(a[4],b[4],t);
+ p.rain=(p.from==='rain'?1-t:0)+(p.to==='rain'?t:0);
+ p.snow=(p.from==='snow'?1-t:0)+(p.to==='snow'?t:0);
+ p.clear=(p.from==='clear'?1-t:0)+(p.to==='clear'?t:0);
+ return p;
+}
 
 function grassClump11(mesh,x,z,seed){if(S.season===3)return;const y=terrainHeight(x,z),aut=S.season===2,col=aut?(rnd(seed)>.45?'#7b7444':'#667044'):(rnd(seed)>.5?'#5f824b':'#739255'),h=.32+rnd(seed+1)*.65;mesh.transform(x,y,z);for(let i=0;i<3;i++)mesh.cone((i-1)*.18,0,(rnd(seed+i*7)-.5)*.28,.18,h*(.82+i*.09),col,4)}
 function footbridge11(mesh,st,z,span,small=false){const y=trackHeight(z),style=st.id%4,h=small?7.88:8.2,w=small?2.4:3.4,col=['#727d77','#65746f','#7f786a','#6c7773'][style];mesh.transform(trackX(z),y,z,trackYaw(z));mesh.box(0,h,0,span,.38,w,col);if(style===1||style===3)mesh.box(0,h+.48,0,span,.14,w+.18,'#a9b2ad');for(const x of[-span*.46,span*.46]){const yaw=trackYaw(z),[hx,hz]=clearanceAxis034(2.7,3.5,yaw);mesh.transform(clearancePlace034(trackX(z)+x,z,z<0?-1:1,hx,hz,st,Math.sign(x)),y,z,yaw);mesh.box(0,h*.50,0,2.2,h,3.0,col);if(style===2)mesh.box(0,h*.88,0,2.7,.18,3.5,'#b7b5a6')}}
@@ -6698,7 +6724,7 @@ function renderCrossings125(front,dir){
 
 // 3D precipitation and night sky. Screen droplets are kept only as a subtle cab-window layer.
 const weatherMesh11=new Mesh3D(140000);let weatherBuffer11=null,weatherTick11=-1;
-function renderWeatherParticles11(front){if(!GL)return;const w=weather4(),night=(S.time<330||S.time>1170);if(w!=='rain'&&w!=='snow'&&!night)return;if(!weatherBuffer11)weatherBuffer11=GL.createBuffer();const tick=w+':'+night+':'+Math.floor(S.visualTime*(S.quality==='low'?8:12)),rebuild=tick!==weatherTick11;if(rebuild){weatherTick11=tick;const mesh=weatherMesh11.clear(),baseX=playerTrackX4(front);if(night){for(let i=0;i<(S.quality==='low'?45:95);i++){const zz=front-650+rnd(i*17)*1300,xx=baseX-620+rnd(i*31)*1240,yy=trackHeight(zz)+95+rnd(i*43)*260;mesh.transform(xx,yy,zz);mesh.box(0,0,0,.18,.18,.18,rnd(i*53)>.65?'#fff3bd':'#d7e7e8')}}if(w==='rain'){for(let i=0;i<(S.quality==='low'?70:150);i++){const zz=front-95+rnd(i*71)*190,xx=baseX-70+rnd(i*89)*140,ground=terrainHeight(xx,zz),phase=(rnd(i*97)*24-S.visualTime*18)%24,yy=ground+3+((phase+24)%24);const gust=.21+Math.sin(S.visualTime*.55+i*.19)*.13,length=1.55+rnd(i*61)*1.28;mesh.beam([xx,yy,zz],[xx+gust,yy-length,zz+.37],.019+rnd(i*19)*.009,'#b8d9e4')}}else if(w==='snow'){for(let i=0;i<(S.quality==='low'?55:120);i++){const zz=front-95+rnd(i*73)*190,xx=baseX-70+rnd(i*91)*140,ground=terrainHeight(xx,zz),phase=(rnd(i*101)*20-S.visualTime*3.2)%20,yy=ground+2+((phase+20)%20),s=.05+rnd(i*37)*.07;mesh.transform(xx+Math.sin(S.visualTime*.64+i*.37)*(1.3+s*3),yy,zz+Math.cos(S.visualTime*.49+i*.73)*1.4);mesh.box(0,0,0,s,s,s,i%4?'#eef6f3':'#cadce7')}}upload3D(weatherBuffer11,mesh)}GL.uniform3fv(loc3D.uTranslate,[0,0,0]);GL.uniform2fv(loc3D.uRotation,[1,0]);renderMesh3D(weatherBuffer11,weatherMesh11)}
+function renderWeatherParticles11(front){if(!GL)return;const p=weatherProfile312(),w=p.rain>0?'rain':p.snow>0?'snow':'clear',night=(S.time<330||S.time>1170);if(w==='clear'&&!night)return;if(!weatherBuffer11)weatherBuffer11=GL.createBuffer();const tick=w+':'+night+':'+Math.floor(S.visualTime*(S.quality==='low'?8:12)),rebuild=tick!==weatherTick11;if(rebuild){weatherTick11=tick;const mesh=weatherMesh11.clear(),baseX=playerTrackX4(front);if(night){for(let i=0;i<(S.quality==='low'?45:95);i++){const zz=front-650+rnd(i*17)*1300,xx=baseX-620+rnd(i*31)*1240,yy=trackHeight(zz)+95+rnd(i*43)*260;mesh.transform(xx,yy,zz);mesh.box(0,0,0,.18,.18,.18,rnd(i*53)>.65?'#fff3bd':'#d7e7e8')}}if(w==='rain'){for(let i=0;i<Math.floor(p.rain*(S.quality==='low'?70:150));i++){const zz=front-95+rnd(i*71)*190,xx=baseX-70+rnd(i*89)*140,ground=terrainHeight(xx,zz),phase=(rnd(i*97)*24-S.visualTime*18)%24,yy=ground+3+((phase+24)%24);const gust=.21+Math.sin(S.visualTime*.55+i*.19)*.13,length=1.55+rnd(i*61)*1.28;mesh.beam([xx,yy,zz],[xx+gust,yy-length,zz+.37],.019+rnd(i*19)*.009,'#b8d9e4')}}else if(w==='snow'){for(let i=0;i<Math.floor(p.snow*(S.quality==='low'?55:120));i++){const zz=front-95+rnd(i*73)*190,xx=baseX-70+rnd(i*91)*140,ground=terrainHeight(xx,zz),phase=(rnd(i*101)*20-S.visualTime*3.2)%20,yy=ground+2+((phase+20)%20),s=.05+rnd(i*37)*.07;mesh.transform(xx+Math.sin(S.visualTime*.64+i*.37)*(1.3+s*3),yy,zz+Math.cos(S.visualTime*.49+i*.73)*1.4);mesh.box(0,0,0,s,s,s,i%4?'#eef6f3':'#cadce7')}}upload3D(weatherBuffer11,mesh)}GL.uniform3fv(loc3D.uTranslate,[0,0,0]);GL.uniform2fv(loc3D.uRotation,[1,0]);renderMesh3D(weatherBuffer11,weatherMesh11)}
 // Dynamic front headlights + rear marker lights for AI and player trains at night. 0.12.6 adds rear markers to the player consist too.
 const lightMesh11=new Mesh3D(100000);let lightBuffer11=null;
 function locoLength125(loco){return Object.hasOwn(modernElectric053,loco)?15.30:loco==='ВЛ23'?14.2:loco==='ВЛ8'?14.9:loco==='ВЛ11'?15.7:15.3}
@@ -7514,7 +7540,7 @@ startAudio=function(){baseAudioStart4();loadRecorded4();if(!ac||environmentGain4
 const baseAudioUpdate4=audioUpdate;
 audioUpdate=function(dt,frozen){
  if(!ac)return;
- const active=!frozen&&ac.state==='running',w=weather4(),rain=w==='rain',speed=Math.max(0,S.speed);
+ const active=!frozen&&ac.state==='running',rain=weatherProfile312().rain,speed=Math.max(0,S.speed);
  baseAudioUpdate4(dt,!active);
  trainSoundUpdate155(active);
  stationPAUpdate032(active);
@@ -7524,8 +7550,8 @@ audioUpdate=function(dt,frozen){
  recordedRolling4(active&&S.railSound,speed);
  if(!active||!S.railSound)stopRecordedShot4('joint');
  if(environmentGain4){
-  environmentGain4.gain.setTargetAtTime(active&&S.ambientSound?(rain?.15:.035):0,ac.currentTime,.25);
-  environmentFilter4.frequency.setTargetAtTime(rain?1800:450,ac.currentTime,.5);
+  environmentGain4.gain.setTargetAtTime(active&&S.ambientSound?lerp(.035,.15,rain):0,ac.currentTime,.25);
+  environmentFilter4.frequency.setTargetAtTime(lerp(450,1800,rain),ac.currentTime,.5);
  }
  const birds=active&&S.ambientSound&&S.time>330&&S.time<1140&&!rain&&S.season!==3&&speed<45;
  if(!birds)stopRecordedShot4('birds');
@@ -7550,7 +7576,7 @@ audioUpdate=function(dt,frozen){
  }
 };
 
-function setupUpgrade4(){if(S.weatherMode==='clear')S.weatherMode='auto';if(MOBILE_4&&S.quality==='auto')S.quality='low';$('trafficBtn').onclick=trafficPanel4;$('settingsBtn').onclick=settings;$('collapseControls').onclick=()=>{const collapsed=document.body.classList.toggle('controls-collapsed');$('collapseControls').textContent=collapsed?'⌃':'⌄'}}
+function setupUpgrade4(){if(MOBILE_4&&S.quality==='auto')S.quality='low';$('trafficBtn').onclick=trafficPanel4;$('settingsBtn').onclick=settings;$('collapseControls').onclick=()=>{const collapsed=document.body.classList.toggle('controls-collapsed');$('collapseControls').textContent=collapsed?'⌃':'⌄'}}
 
 // Stable renderer bootstrap: the UI/game loop must never wait for the full scenery mesh.
 let bootstrapFront4=NaN;
