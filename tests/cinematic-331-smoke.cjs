@@ -6,57 +6,70 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
   const p=await browser.newPage({viewport:{width:393,height:873},isMobile:true,hasTouch:true,deviceScaleFactor:1});
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.route('https://telegram.org/js/telegram-web-app.js*',r=>r.abort());
-  await p.goto(process.env.PERM_URL||'http://127.0.0.1:8331/',{waitUntil:'domcontentloaded'});
+  await p.goto(process.env.PERM_URL||'http://127.0.0.1:8332/',{waitUntil:'domcontentloaded'});
   await p.locator('#menuNew').tap();await p.locator('#garageContract').tap();await p.locator('#acceptBtn').tap();
   await p.waitForFunction(()=>S.mode==='running'&&!!GL&&!contextBroken,undefined,{timeout:85000});
   await p.locator('#cameraBtn').tap();
-  const shot=()=>p.evaluate(()=>cameraView3D(playerFront4(),renderAspect).cineShot);
-  assert.equal(await shot(),'chase');
+  const state=()=>p.evaluate(()=>({shot:cameraView3D(playerFront4(),renderAspect).cineShot,zoom:camera3D.zoom}));
+  const first=await state(),plus=p.locator('#zoomIn3D'),minus=p.locator('#zoomOut3D');
+  assert.equal(await plus.getAttribute('aria-label'),'Следующий ракурс');
+  assert.equal(await minus.getAttribute('aria-label'),'Предыдущий ракурс');
+  await plus.tap();const next=await state();assert.notEqual(first.shot,next.shot);assert.equal(first.zoom,next.zoom);
+  await minus.tap();assert.deepEqual(await state(),first);
+  await minus.tap();const previous=await state();assert.notEqual(previous.shot,first.shot);
+  await plus.tap();assert.deepEqual(await state(),first);
   const box=await p.locator('#world').boundingBox();
   await p.mouse.move(box.x+box.width*.75,box.y+box.height*.45);
   await p.mouse.down();await p.mouse.move(box.x+box.width*.17,box.y+box.height*.45,{steps:10});await p.mouse.up();
-  assert.equal(await shot(),'lead');
+  assert.deepEqual(await state(),next);
   const results=await p.evaluate(()=>{
-   const results=[],prev={pos:S.pos,speed:S.speed,clock:S.visualTime,dir:S.job.dir,pause:S.paused,zoom:camera3D.zoom};
+   const prev={pos:S.pos,speed:S.speed,clock:S.visualTime,dir:S.job.dir,pause:S.paused,zoom:camera3D.zoom,count:S.job.count,loco:S.loco};
    S.paused=true;S.speed=71;
    const check=(v,f)=>{
     if(![...v.eye,...v.target,...v.matrix].every(Number.isFinite))throw Error('non-finite camera');
-    if(v.eye[1]<terrainHeight(v.eye[0],f+v.eye[2])+2.99)throw Error('underground camera');
+    if(v.eye[1]<terrainHeight(v.eye[0],f+v.eye[2])+1.79)throw Error('underground camera');
     if(Math.abs(v.eye[0]-playerTrackX4(f+v.eye[2]))<=5&&v.eye[1]<trackHeight(f+v.eye[2])+6.5)throw Error('inside stock');
    };
-   for(const dir of [-1,1])for(const pos of [0,6.85,52.4,102,211,377.6,380.3])for(const aspect of [.45,1,1.8]){
-    S.job.dir=dir;S.pos=pos;
+   let checked=0;
+   for(const dir of [-1,1])for(const pos of [0,6.85,52.4,102,211,377.6,380.3])for(const aspect of [.45,1,1.8])for(const count of [0,8,32]){
+    S.job.dir=dir;S.pos=pos;S.job.count=count;
     const front=playerFront4();
-    cineCut331(front);let anchor=null;
-    for(let i=0;i<5;i++){
-     if(i){S.visualTime+=cineShots331[i-1].seconds+.01;cineAdvance331(front);}
+    cineCut331(front);const ids=new Set();
+    for(let i=0;i<15;i++){
+     if(i){S.visualTime+=cineShots331[cine331.index].seconds+.01;cineAdvance331(front);}
      for(const zoom of [.22,1,1.8]){
       camera3D.zoom=zoom;
-      const v=cameraView3D(front,aspect);check(v,front);
-      if(v.cineShot!==cineShots331[i].name)throw Error('shot order');
-      if(i===2 && zoom===1)anchor=v;
+      const v=cameraView3D(front,aspect);check(v,front);checked++;
+      if(v.cineShot!==cineShots331[cine331.index].name)throw Error('shot mismatch');
+      if(zoom===1)ids.add(v.cineShot);
      }
     }
-    const a=results.length;results.push({dir,pos,aspect,anchor:anchor.eye});
+    if(ids.size!==15)throw Error('duplicate within shuffled reel');
+    const last=cine331.index;cineCut331(front,1);
+    if(cine331.index===last)throw Error('duplicate at boundary');
+    cineCut331(front,-1);if(cine331.index!==last)throw Error('no back history');
    }
    camera3D.zoom=1;S.job.dir=1;S.pos=6.85;
-   const f=playerFront4();cineCut331(f);cineCut331(f,1);cineCut331(f,1);
+   const f=playerFront4();cineCut331(f);
+   for(let i=0;i<15&&cine331.index!==2;i++)cineCut331(f,1);
    const v1=cameraView3D(f,.45),q=cine331,v2=cameraView3D(f+50,.45);
    if(v1.eye[0]!==v2.eye[0]||Math.abs(v1.eye[2]-v2.eye[2]-50)>1e-8||v1.target[2]+f===v2.target[2]+f+50||q!==cine331)throw Error('trackside must remain anchored and pan');
    if(S.speed!==71||S.pos!==6.85)throw Error('camera mutated the train');
-   S.pos=prev.pos;S.speed=prev.speed;S.visualTime=prev.clock;S.job.dir=prev.dir;S.paused=prev.pause;camera3D.zoom=prev.zoom;
+   S.pos=prev.pos;S.speed=prev.speed;S.visualTime=prev.clock;S.job.dir=prev.dir;S.paused=prev.pause;S.loco=prev.loco;S.job.count=prev.count;camera3D.zoom=prev.zoom;
    cineCut331(playerFront4());lastRenderSignature='';draw();
-   return results.length;
+   return checked;
   });
-  assert.equal(results,42);
-  await p.locator('#zoomIn3D').tap();assert.equal(await shot(),'chase');
+  assert.equal(results,5670);
+  await p.screenshot({path:'/tmp/cine-qa/current.png'});
   await p.locator('#cameraBtn').tap();assert.match(await p.locator('#cameraBtn').textContent(),/Кабина/);
+  assert.equal(await plus.getAttribute('aria-label'),'Приблизить');
   await p.emulateMedia({reducedMotion:'reduce'});
   assert.equal(await p.evaluate(()=>{
    camera3D.mode=1;const front=playerFront4(),q=cineCut331(front);S.visualTime+=60;cineAdvance331(front);
-   return q===cine331&&cameraView3D(front,renderAspect).cineShot==='chase';
+   if(q!==cine331||cameraView3D(front,renderAspect).cineShot!=='chase')return false;
+   cineManual332(1);return cine331.index!==0;
   }),true);
   assert.deepEqual(errors,[]);
-  console.log('Mobile controls and WebGL passed. 630 camera poses passed in both directions. Reduced-motion mode passed.');
+  console.log('Mobile UI and WebGL passed, 5670 camera poses; random cycles, two-way history, swipe, button labels and reduced motion passed.');
  }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exit(1)});
