@@ -459,7 +459,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-3.0.10';
+const PERM_VL_ALPHA_BUILD='beta-3.0.11';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -911,6 +911,30 @@ function applyLocalSignalFence044(fence,previous){
   S.pos=previous+fence.direction*Math.max(0,gap-4)/scale;S.speed=0;S.throttle=0;S.brake=100;protection4=true;
  }
 }
+// The shift journal is saved independently from transient PA queues and live AI.
+function playerBoardKind311(j,id,kind){
+ if(!Number.isInteger(id)||!stops[id])return false;
+ if(kind==='arrival')return paxOnRoute063(j,stops[id]);
+ return kind==='departure'&&(id===j.from||paxOnRoute063(j,stops[id],false));
+}
+function recordPlayerBoard311(j,id,kind){
+ if(!playerBoardKind311(j,id,kind))return;
+ const rows=j.boardMovement311??(j.boardMovement311=[]);
+ if(rows.some(e=>e.id===id&&e.kind===kind))return;
+ rows.push({id,kind,t:S.visualTime||0,clock:S.time});
+ if(rows.length>24)rows.shift();
+}
+function restorePlayerBoard311(n,old){
+ if(!Array.isArray(old.boardMovement311))return;
+ const j=n.job,rows=[],seen=new Set();
+ for(const e of old.boardMovement311.slice(-24)){
+  if(!e||!playerBoardKind311(j,e.id,e.kind)||!Number.isFinite(e.t)||e.t<0||e.t>n.visualTime||
+    !Number.isFinite(e.clock)||e.clock<0||e.clock>=1440)continue;
+  const key=e.kind+':'+e.id;if(seen.has(key))continue;seen.add(key);
+  rows.push({id:e.id,kind:e.kind,t:e.t,clock:e.clock});
+ }
+ if(rows.length)j.boardMovement311=rows;
+}
 let playerLocalBoard040={job:null,seq:0,events:[]};
 function localPlayerEvents044(){
  if(playerLocalBoard040.job!==S.job)return [];
@@ -918,6 +942,7 @@ function localPlayerEvents044(){
 }
 function emitLocalStop044(kind,id,j=S.job){
  if(!localPax044(j)||!stops[id])return;
+ recordPlayerBoard311(j,id,kind);
  const q=playerLocalBoard040;if(q.job!==j){q.job=j;q.events=[]}
  q.events.push({serial:++q.seq,kind,stationId:id,serviceNo:paxPlayerService041(j),serviceOrigin:j.from,serviceDestination:j.to,
    eventVisualTime:S.visualTime||0,clock304:S.time,terminal:id===j.to,local:true});
@@ -931,6 +956,7 @@ function emitPlayerDeparture154(id,j){
 }
 // Read-only record of the driver's actual stop and outbound movement.
 function emitExpressMovement310(kind,id,j){
+ recordPlayerBoard311(j,id,kind);
  let events=playerRegularDepart154.get(j);
  if(!events){events=[];playerRegularDepart154.set(j,events)}
  if(events.some(e=>e.kind===kind&&e.stationId===id))return;
@@ -1003,14 +1029,16 @@ function passengerStopsNormal038(j,values){
 function restorePassengerPlan038(n,j){
  if(!passengerJob033(n.job))return;
  const k=n.job;
+ restorePlayerBoard311(n,j);
  if(j.originDeparturePA154===true)k.originDeparturePA154=true;
  const platformEdge=(n.loco==='ВЛ23'?23:39)+(k.count-1)*13.8/2+26;
  const behind=stops.filter(st=>(n.pos-st.km)*k.dir>Math.max(.12,platformEdge*ROUTE_SCALE/1000)).map(st=>st.id);
  const skip=[...(Array.isArray(j.passengerSkipped)?j.passengerSkipped:[]),...behind];
  k.passengerSkipped=localPax044(k)?[]:passengerStopsNormal038(k,skip).filter(id=>!k.passengerStops.includes(id));
- if(localPax044(k)&&k.passengerStops.includes(j.localDeparture044?.id)&&Number.isFinite(j.localDeparture044?.pos))k.localDeparture044={id:j.localDeparture044.id,pos:clamp(j.localDeparture044.pos,0,stops.at(-1).km)};
- if(!localPax044(k)&&k.passengerStops.includes(j.playerDeparture154?.id)&&Number.isFinite(j.playerDeparture154?.pos))
-  k.playerDeparture154={id:j.playerDeparture154.id,pos:clamp(j.playerDeparture154.pos,0,stops.at(-1).km)};
+ const departureKey=localPax044(k)?'localDeparture044':'playerDeparture154',pending=j[departureKey];
+ if(pending&&Number.isFinite(pending.pos)&&paxOnRoute063(k,stops[pending.id],false)&&
+   (k.passengerStops.includes(pending.id)||k.passengerOptional063.includes(pending.id)))
+  k[departureKey]={id:pending.id,pos:clamp(pending.pos,0,stops.at(-1).km)};
  const validTimes=j.passengerTimes&&typeof j.passengerTimes==='object'?j.passengerTimes:{};
  k.passengerTimes=Object.fromEntries(k.passengerStops.map(id=>[id,clamp(finite(validTimes[id],0),0,n.elapsed)]));
  const open=stops[n.passengerStopId],atOrigin=open?.id===k.from&&j.boarding061?.visitKind063==='origin',confirming=j.boarding061?.visitKind063==='confirmation'&&k.passengerOptional063.includes(n.passengerStopId);
@@ -8042,8 +8070,8 @@ function trafficBoardRows304(stationId=-1,kind='all'){
  const rows=[
   ...(traffic4.stationMovements300||[]).map(e=>toRow(e,e.passenger?'Пассажирский':'Грузовой')),
   ...commuterEvents040().map(e=>toRow(e,'ЭД4М')),
-  ...localPlayerEvents044().map(e=>toRow(e,'ЭД4М',true)),
-  ...(playerRegularDepart154.get(job)||[]).map(e=>toRow(e,'Экспресс',true))
+  ...(job.boardMovement311||[]).map(e=>({kind:e.kind,stationId:e.id,serviceNo:paxPlayerService041(job),
+   origin:job.from,destination:job.to,clock:e.clock,t:e.t,type:localPax044(job)?'ЭД4М':'Экспресс',player:true}))
  ].filter(e=>stops[e.stationId]&&(stationId<0||stationId===e.stationId)&&
    (e.kind==='arrival'||e.kind==='departure')&&(kind==='all'||kind===e.kind)&&Number.isFinite(e.t)&&e.t<=now+1e-6);
  rows.sort((a,b)=>b.t-a.t||Number(b.player)-Number(a.player)||Number(b.type==='ЭД4М')-Number(a.type==='ЭД4М'));
@@ -8064,7 +8092,7 @@ function showTrafficBoard304(){
  const choices=stops.map(st=>`<option value="${st.id}">${esc(st.name)}</option>`).join('');
  openModal('traffic',`<button id="trafficBoardBack304" class="modalclose">Назад</button>
  <div class="eyebrow">Диспетчерский пост · журнал движения</div><h2>Табло движения</h2>
- <p class="notice">Только уже произошедшие события текущего рейса. Это не расписание и не разрешение на движение.</p>
+ <p class="notice">События уже произошли. Записи вашего поезда сохраняются, движение других поездов показано с последней загрузки. Это не расписание.</p>
  <div class="newgame-grid4"><div><label for="boardStation304">Станция или платформа</label>
  <select id="boardStation304"><option value="-1">Весь маршрут</option>${choices}</select></div>
  <div><label for="boardKind304">Событие</label><select id="boardKind304"><option value="all">Все события</option>
