@@ -471,7 +471,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-3.0.26';
+const PERM_VL_ALPHA_BUILD='beta-3.0.27';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -3851,7 +3851,7 @@ function stationInbound321(st){
    delaySeconds=here||!slot||!Number.isFinite(b.serviceStart040)?0:Math.max(0,Math.round(now+(etaSeconds||0)-b.serviceStart040-slot.arrive)),
    serviceNo=String(b.serviceNo||b.id),state=here?'прибыл':moving?'в пути':'ожидает сигнала';
   rows.push({key:[b.id,b.serviceKey040,serviceNo,st.id].join(':'),botId:b.id,serviceNo,originId:b.serviceOrigin,
-   stationId:st.id,lane,track,etaSeconds,delaySeconds,state,gap,
+   stationId:st.id,destinationId:b.serviceDestination??b.to,lane,track,etaSeconds,delaySeconds,state,gap,
    approach:inbound&&moving&&gap>=0&&gap<=420});
  }
  return rows.sort((a,b)=>a.gap-b.gap||a.botId-b.botId);
@@ -3976,7 +3976,7 @@ function terminalBoardDepartures323(st){
   const lane=b.departLane,track=stationOffsetsFor4(st.id).findIndex(q=>Math.abs(q-lane)<.1)+1;
   if(track<1)continue;
   const seconds=Math.max(0,Math.ceil(((b.readyVisual040||now)-now)/5)*5);
-  rows.push({serviceNo:String(b.serviceNo||b.id),destination:next.name,track,seconds,
+  rows.push({serviceNo:String(b.serviceNo||b.id),originId:b.serviceOrigin,destination:next.name,track,seconds,
    state:b.departureArmed040?'отправляется':b.routeState==='awaiting_slot'?'ждёт сигнала':seconds?'через '+seconds+' с':'на посадке'});
  }
  return rows.sort((a,b)=>a.seconds-b.seconds||a.track-b.track);
@@ -4014,6 +4014,53 @@ function stationSignsProgram321(gl){
  b.textures.clear();return b;
  }catch(e){b.program=program3D;b.shader=null;console.error(e);return b;}
 }
+// Display exactly the trains admitted by the simulation; all rows are live.
+function stationLiveBoard327(st,arrivals=stationBoardRows321(st),departures=terminalBoardDepartures323(st)){
+ const clock=trafficClock304(S.time),timeFor=s=>Number.isFinite(s)&&Number.isFinite(S.time)?
+  (s>0?'≈':'')+trafficClock304(S.time+s*DAY_CLOCK_RATE154):'—';
+ const trip=(a,b)=>a&&b&&a!==b?a+' → '+b:a||b||'—';
+ const ledger=arrivals.some(r=>r.state==='прибыл')?trafficBoardRows304(st.id,'arrival'):[];
+ return {station:st.name,clock,
+  arrivals:arrivals.slice(0,3).map(r=>{
+   const recorded=ledger.find(e=>e.serviceNo===r.serviceNo),here=r.state==='прибыл',
+    from=stops[r.originId]?.name,to=stops[r.destinationId]?.name||st.name;
+   const state=r.changed?'смена пути':r.delaySeconds>=30?'задержка':here?'прибыл':r.approach?'подход':r.state;
+   return {number:r.serviceNo,route:trip(from,to),track:r.track,
+    time:here?trafficClock304(recorded?.clock):timeFor(r.etaSeconds==null?null:Math.ceil(r.etaSeconds/5)*5),state,
+    warn:r.changed||r.delaySeconds>=30||r.state==='ожидает сигнала'};
+  }),
+  departures:departures.slice(0,3).map(r=>{
+   const held=r.state==='ждёт сигнала',moving=r.state==='отправляется',
+    state=held?r.state:moving?r.state:r.seconds?'к отправлению':'посадка',
+    from=stops[r.originId]?.name||st.name;
+   return {number:r.serviceNo,route:trip(from,r.destination),track:r.track,
+    time:moving?clock:!held&&r.seconds>0?timeFor(r.seconds):'—',state,warn:held};
+  })};
+}
+function paintStationLiveBoard327(ctx,board){
+ const line=(y,color)=>{ctx.fillStyle=color;ctx.fillRect(10,y,492,1)};
+ ctx.fillStyle='#11191c';ctx.fillRect(0,0,512,256);
+ ctx.fillStyle='#211d11';ctx.fillRect(6,6,500,244);
+ ctx.fillStyle='#ffdb83';ctx.font='bold 23px sans-serif';ctx.fillText(board.station.toUpperCase(),14,28,400);
+ ctx.fillStyle='#a5a890';ctx.font='bold 19px sans-serif';ctx.fillText(board.clock,443,28,57);
+ const print=(y,heading,tint,rows,empty)=>{
+  ctx.fillStyle='#31291d';ctx.fillRect(10,y-16,492,20);
+  ctx.fillStyle=tint;ctx.font='bold 15px sans-serif';ctx.fillText(heading,15,y,103);
+  ctx.fillStyle='#ccbc99';ctx.font='bold 13px sans-serif';
+  ctx.fillText('МАРШРУТ',116,y,135);ctx.fillText('ВРЕМЯ',269,y,63);ctx.fillText('ПУТЬ',343,y,47);ctx.fillText('СТАТУС',392,y,106);
+  if(!rows.length){ctx.fillStyle='#b9ac8a';ctx.font='bold 18px sans-serif';ctx.fillText(empty,15,y+34,481);return}
+  rows.forEach((train,i)=>{
+   const yRow=y+23+i*25;
+   if(i%2===0){ctx.fillStyle='#272217';ctx.fillRect(10,yRow-16,492,23)}
+   ctx.fillStyle=tint;ctx.font='bold 20px sans-serif';ctx.fillText('№'+train.number,15,yRow,90);
+   ctx.fillStyle='#fff3c8';ctx.font='bold 18px sans-serif';ctx.fillText(train.route,116,yRow,147);
+   ctx.fillStyle='#e2d5a5';ctx.fillText(train.time,269,yRow,65);ctx.fillText(String(train.track),348,yRow,37);
+   ctx.fillStyle=train.warn?'#ff9b64':'#bcdba7';ctx.font='bold 15px sans-serif';ctx.fillText(train.state,392,yRow,104);
+  });
+ };
+ print(50,'ПРИБЫТИЕ','#ffdb83',board.arrivals,'Нет поездов на подходе');line(132,'#776345');
+ print(151,'ОТПРАВЛЕНИЕ','#b3e4f0',board.departures,'Нет поездов к отправлению');
+}
 function stationSignTexture321(gl,b,st,led){
  const key=st.id+':'+led;let row=b.textures.get(key);
  if(!row){
@@ -4022,32 +4069,21 @@ function stationSignTexture321(gl,b,st,led){
   if(b.textures.size>14){const first=b.textures.keys().next().value;gl.deleteTexture(b.textures.get(first).texture);b.textures.delete(first)}
  }
  const tick=Math.floor((S.visualTime||0)*2);
- if(led&&(row.tick!==tick||row.job!==S.job)){row.tick=tick;row.job=S.job;row.rows=stationBoardRows321(st);row.departures=terminalBoardDepartures323(st);}
- const rows=led?row.rows:null,content=led?JSON.stringify([rows.map(r=>[r.serviceNo,r.originId,r.track,r.etaSeconds==null?null:Math.ceil(r.etaSeconds/5),r.state,r.approach,r.changed,Math.floor(r.delaySeconds/30)]),row.departures]):st.name;
+ if(led&&(row.tick!==tick||row.job!==S.job)){
+  row.tick=tick;row.job=S.job;row.rows=stationBoardRows321(st);row.departures=terminalBoardDepartures323(st);
+  row.display=stationLiveBoard327(st,row.rows,row.departures);row.displaySignature=JSON.stringify(row.display);
+ }
+ const content=led?row.displaySignature:st.name;
  gl.bindTexture(gl.TEXTURE_2D,row.texture);
  if(content===row.content)return;
  const {c,ctx}=row;
- const terminal=st.id===0||st.id===68,kind=stationMetaFor4(st.id).kind,
-  panel=st.op?'#234758':terminal?'#213d55':['industrial','freight','sorting'].includes(kind)?'#334c43':'#104b55';
- ctx.setTransform(1,0,0,led?256/144:1,0,0);
- ctx.fillStyle=led?'#11191c':terminal?'#8b7b62':'#28383e';ctx.fillRect(0,0,c.width,led?144:c.height);
- ctx.fillStyle=led?'#211d11':panel;ctx.fillRect(6,6,c.width-12,(led?144:c.height)-12);
- if(led){
-  const arrival=rows[0],departure=row.departures[0];
-  const print=(y,heading,tint,train,city,state,empty)=>{
-   ctx.fillStyle=tint;ctx.font='bold 22px sans-serif';ctx.fillText(heading,15,y,179);
-   ctx.font='bold 19px sans-serif';ctx.fillText(state,190,y,307);
-   ctx.fillStyle='#fff3c8';ctx.font='bold 31px sans-serif';
-   if(train){
-    ctx.fillText('№'+train.serviceNo+'  '+city,15,y+29,351);
-    ctx.font='bold 26px sans-serif';ctx.fillText('путь '+train.track,375,y+29,122);
-   }else ctx.fillText(empty,15,y+29,470);
-  };
-  const arrivalState=arrival?(arrival.changed?'смена пути':arrival.approach?'приближается':arrival.delaySeconds>=30?'задержка':arrival.etaSeconds!=null?'≈ '+Math.ceil(arrival.etaSeconds/5)*5+' с':arrival.state):'';
-  print(28,'ПРИБЫТИЕ','#ffdb83',arrival,stops[arrival?.originId]?.name||'—',arrivalState,'Нет поездов на подходе');
-  ctx.strokeStyle='#776345';ctx.beginPath();ctx.moveTo(15,72);ctx.lineTo(497,72);ctx.stroke();
-  print(97,'ОТПРАВЛЕНИЕ','#b3e4f0',departure,departure?.destination,departure?.state||'','Нет поездов к отправлению');
- }else{
+ ctx.setTransform(1,0,0,1,0,0);ctx.textAlign='left';ctx.textBaseline='alphabetic';
+ if(led)paintStationLiveBoard327(ctx,row.display);
+ else{
+  const terminal=st.id===0||st.id===68,kind=stationMetaFor4(st.id).kind,
+   panel=st.op?'#234758':terminal?'#213d55':['industrial','freight','sorting'].includes(kind)?'#334c43':'#104b55';
+  ctx.fillStyle=terminal?'#8b7b62':'#28383e';ctx.fillRect(0,0,c.width,c.height);
+  ctx.fillStyle=panel;ctx.fillRect(6,6,c.width-12,c.height-12);
   ctx.font='bold 51px sans-serif';ctx.fillStyle='#f9fcff';ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.fillText(st.name.toUpperCase(),256,43,472);
  }
@@ -11829,6 +11865,33 @@ function expressRoad318(b,stationId){
  const slot=b.servicePlan040.find(s=>s.id===stationId),st=stops[stationId],roads=slot?.expressRoads318||[];
  const main=st.id!==0?baseLaneForDir4(b.dir):b.dir>0?PERM2_PLAYER_MAIN4:PERM2_OPPOSITE_MAIN4;
  const safe=stationId===b.serviceDestination?roads.filter(x=>Math.abs(x.lane-main)>3.35):roads;
+ // At the west terminal, pre-assign an unclaimed passenger berth. A
+ // preceding EMU can already own a future platform before it occupies it.
+ // This is a choice before turnout entry, never a relocation or permission
+ // to run through a stop signal.
+ if(stationId===0&&stationId===b.serviceDestination&&S.job?.dir===1&&b.dir<0&&
+    b.z>=stationYardLength4(0)+18&&idleStation322()?.id===0){
+  const claimed=new Set();
+  for(const other of traffic4.bots){
+   if(other===b||other.done||other.dir!==b.dir||other.to!==0||other.arriveStation!==0||
+      !Number.isFinite(other.arriveLane)||other.z<-60||other.z>AI_VIEW4+350)continue;
+   claimed.add(other.arriveLane);
+  }
+  const freeBerth=q=>{
+   const range=expandedInterval14(interval4(q.front,b.dir,length4(b.count,b.loco)),14),
+    laneAt=z=>stationBlendOffset4(z,0,q.lane,0,1);
+   const clear=(other,path)=>{
+    const lo=Math.max(range[0],other[0]),hi=Math.min(range[1],other[1]);
+    if(lo>hi)return true;
+    const n=Math.max(1,Math.ceil((hi-lo)/4));
+    for(let i=0;i<=n;i++){const z=lerp(lo,hi,i/n);if(Math.abs(path(z)-laneAt(z))<4.27)return false;}
+    return true;
+   };
+   return clear(playerRange4(),playerRouteLane11)&&traffic4.bots.every(o=>o===b||o.done||clear(botRange4(o),z=>laneAt4(o,z)));
+  };
+  const open=safe.find(q=>!claimed.has(q.lane)&&freeBerth(q));
+  if(open)return open;
+ }
  return safe.find(q=>!passingRoadOccupied203(st,q.lane,b))||safe[0]||null;
 }
 function addExpress318(preferred,dir){
@@ -12367,6 +12430,25 @@ function seedStationApproach300(st){
  }
  return null
 }
+// Perm II has an actual rendered western double-track lead. This local
+// freight feeder is not a new station or a cross-network portal.
+function seedPermWest327(st,first=false){
+ const t=traffic4,j=S.job;
+ if(st?.id!==0||j?.from!==0||j.dir!==1||!freightJob035(j)||j.count>8||S.auto||
+    t.bots.length>=(S.quality==='low'?10:13)||t.bots.some(b=>!b.done&&b.permWestLead327))return null;
+ const id=2000001+(t.permWestSerial327||0),lanePlayer=playerRouteLane11(0),dwell=23+Math.floor(yardRand158(shiftTrafficSeed158(),32733+id-2000001)*9);
+ for(const lane of stationThroughRoads318(st,1).filter(x=>Math.abs(x-lanePlayer)>=4.2)){
+  const b={id,z:-835,dir:1,count:4,loco:'ВЛ23',cargo:regionalFreightCargo304(0,id,1),speed:12,wait:0,done:false,delivered:false,
+   from:0,to:0,lane:PLAYER_LANE4,departStation:null,arriveStation:0,departLane:PLAYER_LANE4,arriveLane:lane,routeLane:lane,routeStation:0,routeMode:'siding',routeState:'route_set',
+   passingBerth318:{station:0,front:50},dwellTarget:dwell,permWestLead327:true,committedPath036:true};
+  if(botRange4(b)[0]<-1020||!botRailInvariant4(b)||!botConsistOnPhysicalRail1212(b)||spawnBotConflict129(b,45)||overlapPlayer1211(b,50)||
+     passingRoadOccupied203(st,lane,b)||!commuterPathClear040(b,botRange4(b)[0],62)||botLineSignalLimit127(b,15)<14||
+     (!first&&(!GL||!alifeHiddenAtPortal318(b,playerFront4()))))continue;
+  decorateBot12(b,0);b.dwellTarget=dwell;b.serviceType='станционная подача';
+  t.permWestSerial327=(t.permWestSerial327||0)+1;t.bots.push(b);return b;
+ }
+ return null;
+}
 const yardResetBase076=resetTraffic4;
 resetTraffic4=function(){
  yardResetBase076();
@@ -12374,7 +12456,7 @@ resetTraffic4=function(){
  if(st){
   restorePlayerRoute036();
   if(!st.op)stageYard045(st,true);
-  seedStationApproach300(st)
+  seedStationApproach300(st);seedPermWest327(st,true)
  }
 };
 const yardAcceptBase045=acceptJob;
@@ -12447,6 +12529,10 @@ function updateIdleStation322(){
  if(!st){t.idleWatch322=null;return}
  const q=t.idleWatch322;
  if(!q||q.station!==st.id){t.idleWatch322={station:st.id,next:now+(st.op?8:5),slot:0};return}
+ if(st.id===0&&now>=(q.westNext327??90)){
+  const west=seedPermWest327(st);
+  q.westNext327=now+(west?115:15);
+ }
  if(now<q.next)return;
  const b=admitIdleService322(st,q.slot);
  q.next=now+(b?(st.op?82:62):(st.op?11:8));if(b)q.slot++
