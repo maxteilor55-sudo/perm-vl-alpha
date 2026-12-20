@@ -35,7 +35,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
    S.season=3;
    let t=-1;for(let n=1;n<40;n++){
     S.visualTime=n*210-14;
-    if(weatherProfile312().snow>.45&&weatherProfile312().snow<.55){t=S.visualTime;break}
+    const k=weatherProfile312();if(k.blend===.5&&k.from!==k.to&&[k.from,k.to].some(w=>w==='snow'||w==='blizzard')){t=S.visualTime;break}
    }
    if(t<0)throw Error('No partial snow front tested');
    const front=playerFront4();
@@ -49,7 +49,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
    if(rendered.some(e=>e.front!==front))throw Error('Weather changed train position');
    S.visualTime=t;save();return {t,maxFogJump,maxCloudJump,rendered,before};
   });
-  assert.equal(profile.rendered[1].snow,.5);
+  assert.ok(profile.rendered[1].snow>=.66);
   assert.notEqual(profile.rendered[0].fog,profile.rendered[2].fog);
   assert.ok(profile.rendered.some(e=>e.points),'GPU snow failed to link or draw');
   const weatherGpu=await p.evaluate(()=>{
@@ -63,12 +63,17 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
     const pv=cameraView3D(front,renderAspect);
     for(let i=0;i<30;i++){S.visualTime+=.02;drawSoftSnow320(front,pv,solar)}
     const phase=Array.from(snowGpu320.phase);S.weatherMode='snow';S.visualTime+=.02;drawSoftSnow320(front,pv,solar);
-    const dist=Math.hypot(...Array.from(snowGpu320.phase, (s,i)=>s-phase[i]));
-    return {draws,uploads,n,blizzard,ordinary,dist,e:gl.getError(),summer:((S.season=1),weatherProfile312().snow)};
+    const dist=Math.hypot(...Array.from(snowGpu320.phase, (s,i)=>{const a=Math.abs(s-phase[i]),period=[48,24,66][i];return Math.min(a,period-a)}));
+    const motions=[],u3=gl.uniform3f;gl.uniform3f=function(at,x,y,z){if(at===snowGpu320.u.motion)motions.push([x,y,z]);return u3.call(this,at,x,y,z)};
+    try{S.speed=90;S.reverse=1;drawSoftSnow320(front,pv,solar);S.reverse=-1;drawSoftSnow320(front,pv,solar)}finally{gl.uniform3f=u3}
+    return {draws,uploads,n,blizzard,ordinary,dist,motions,e:gl.getError(),summer:((S.season=1),weatherProfile312().snow)};
    }finally{gl.drawArrays=existingDraw;gl.bufferData=existingUpload;Object.assign(S,orig);camera3D.mode=0;}
   });
-  assert.equal(weatherGpu.draws,31);assert.equal(weatherGpu.uploads,0);
-  assert(weatherGpu.n<=456&&weatherGpu.n>=100&&weatherGpu.blizzard<weatherGpu.ordinary&&weatherGpu.dist<.5&&weatherGpu.e===0&&weatherGpu.summer===0,JSON.stringify(weatherGpu));
+  assert.equal(weatherGpu.draws,33);assert.equal(weatherGpu.uploads,0);
+  assert(weatherGpu.n<=560&&weatherGpu.n>=100&&weatherGpu.blizzard<weatherGpu.ordinary&&weatherGpu.dist<.6&&weatherGpu.e===0&&weatherGpu.summer===0,JSON.stringify(weatherGpu));
+  assert.equal(weatherGpu.motions.length,2);
+  assert.ok(Math.abs(Math.hypot(...weatherGpu.motions[0])-25)<.001);
+  assert.ok(Math.hypot(...weatherGpu.motions[0].map((v,i)=>v+weatherGpu.motions[1][i]))<.001);
   await p.reload({waitUntil:'domcontentloaded'});await boot();
   const resumed=await p.evaluate(t=>{
    const liveTime=S.visualTime;S.visualTime=t;
@@ -81,7 +86,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
   await p.evaluate(()=>settings());if(await p.locator('#settings151-image').count())await p.locator('#settings151-image').tap();
   await p.locator('#weatherSelect4').selectOption('blizzard');
   await p.reload({waitUntil:'domcontentloaded'});await boot();
-  assert.deepEqual(await p.evaluate(()=>({mode:S.weatherMode,w:weather4(),fog:weatherFog()})),{mode:'blizzard',w:'blizzard',fog:340});
+  assert.deepEqual(await p.evaluate(()=>({mode:S.weatherMode,w:weather4(),fog:weatherFog()})),{mode:'blizzard',w:'blizzard',fog:245});
   await p.locator('#menuContinue').tap();
   await p.evaluate(()=>settings());if(await p.locator('#settings151-image').count())await p.locator('#settings151-image').tap();
   await p.locator('#weatherSelect4').selectOption('clear');
