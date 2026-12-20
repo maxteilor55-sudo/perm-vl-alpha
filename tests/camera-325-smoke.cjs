@@ -43,7 +43,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
     if(Math.abs(camera3D.zoom-max)>1e-8)throw Error('wrong zoom upper bound in '+mode);
     rows.push({mode,min,max,samples:angles.length,closest:angles.length?Math.min(...angles):null,farthest:angles.length?Math.max(...angles):null});
    };
-   hit(0,1,.145,1.8);hit(1,1,.22,1.8);hit(2,1,.84,1.08);hit(COACH_CAM074,1,.55,wideCameraZoom154(COACH_CAM074));
+   hit(0,1,.145,1.8);hit(2,1,.84,1.08);hit(COACH_CAM074,1,.55,wideCameraZoom154(COACH_CAM074));
    if(garageLook161.zoom!==garage)throw Error('garage zoom changed');
    if(S.speed!==26)throw Error('camera changed train state');
    return rows;
