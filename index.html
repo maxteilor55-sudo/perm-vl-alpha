@@ -459,7 +459,7 @@ body:has(#overlay:not([hidden])) #permFlashStack165{--flashY165:14px}
 
 'use strict';
 // PERM VL ALPHA — public GitHub Pages / Telegram Mini App bootstrap.
-const PERM_VL_ALPHA_BUILD='beta-3.0.23';
+const PERM_VL_ALPHA_BUILD='beta-3.0.24';
 const PERM_VL_RELEASE_LABEL=PERM_VL_ALPHA_BUILD.replace(/^beta-/i,'Beta ');
 function bindTelegramSafeArea4(tg){
  const root=document.documentElement;
@@ -3891,14 +3891,15 @@ function terminalBoardSolid323(p,boxes,dir,st){
 function terminalBoardPlaces323(st,dir){
  const center=st.km*WORLD_PER_KM*dir,boxes=terminalBoardStructures323(st,dir),rows=[];
  // Perm's island station has two widely separated rail groups. Give each
- // group its own board. At Ekaterinburg use two separate platform zones.
+ // group its own board. Ekaterinburg has one compact group, so one board
+ // serves it without two faces competing in the same sightline.
  const targets=st.id===0?
   [[PERM2_PLAYER_MAIN4,-8,1],[PERM2_OPPOSITE_MAIN4,-26,-1]]:
-  [[PLAYER_LANE4,-5,-1],[OPPOSITE_LANE4,-29,1]];
+  [[PLAYER_LANE4,-5,-1]];
  for(const [lane,preferred,side] of targets){
   search:for(const dz of [0,4,-4,8,-8,12,-12,16,-16,20,-20,26,-26]){
-   const z=center+preferred+dz,yaw=trackYaw(z)+(st.id===0?-side*.37:0),rail=trackX(z)+stationBlendOffset4(z,center,lane,st.id,dir);
-   for(const dx of (st.id===0?[5.2,6.45,7.6,8.75,9.85]:[2.65,3.35,4.35,5.2,6.45,-2.65,-3.35,-4.35,-5.2])){
+   const z=center+preferred+dz,yaw=trackYaw(z),rail=trackX(z)+stationBlendOffset4(z,center,lane,st.id,dir);
+   for(const dx of (st.id===0?[7.6,5.2,6.45,8.75,9.85]:[2.65,3.35,4.35,5.2,6.45,-2.65,-3.35,-4.35,-5.2])){
     const x=rail+side*dx,p={x,z,y:trackHeight(z)+(st.id===0?5.24:4.95),w:14.8,h:st.id===0?4.75:3.85,ax:Math.sin(yaw),az:Math.cos(yaw),led:true,mount:side};
     if(!terminalBoardSolid323(p,boxes,dir,st)||
        rows.some(o=>Math.abs(p.z-o.z)<p.w+3&&Math.abs(p.x-o.x)<5))continue;
@@ -3925,7 +3926,7 @@ function terminalBoardDepartures323(st){
  return rows.sort((a,b)=>a.seconds-b.seconds||a.track-b.track);
 }
 function stationBoardRows321(st){
- const book=stationSigns321,now=S.visualTime||0,rows=stationInbound321(st);
+ const book=stationSigns321,now=S.visualTime||0,rows=stationInbound321(st).filter(row=>row.originId!==st.id);
  if(book.job!==S.job){book.job=S.job;book.trackHistory.clear()}
  const valid=new Set(rows.map(r=>r.key));
  for(const k of book.trackHistory.keys())if(k.endsWith(':'+st.id)&&!valid.has(k))book.trackHistory.delete(k);
@@ -12320,6 +12321,12 @@ function idleStation322(){
  const range=st.op?.18:clamp(stationYardLength4(st.id)/WORLD_PER_KM,.22,1.05);
  return Math.abs(st.km-S.pos)<=range?st:null;
 }
+function idlePortalFits324(b,front,outer){
+ if(outer)return trafficPortalAllowed037(b)&&alifeHiddenAtPortal318(b,front);
+ if(!GL||!Number.isFinite(b.z))return false;
+ const [lo,hi]=botRange4(b),end=stops.at(-1).km*WORLD_PER_KM*S.job.dir;
+ return lo>=Math.min(0,end)+8&&hi<=Math.max(0,end)-8&&trafficDistance037(b,front)>=1450&&alifeHiddenAtPortal318(b,front);
+}
 function admitIdleService322(st,slot){
  const t=traffic4,j=S.job,front=playerFront4(),center=st.km*WORLD_PER_KM*j.dir,
   endOfLine=stops.at(-1).km*WORLD_PER_KM*j.dir,lo=Math.min(0,endOfLine),hi=Math.max(0,endOfLine),
@@ -12333,8 +12340,12 @@ function admitIdleService322(st,slot){
  if(st.op&&live.some(b=>b.dir===d&&(center-b.z)*d>0))return null;
  const id=1000000+(t.idleSerial322||0)+1,canPassenger=!st.op&&live.filter(b=>b.servicePlan040).length<3;
  const phase=yardRand158(shiftTrafficSeed158(),32219+st.id*13+slot*71),loco=phase<.33?'ВЛ11':phase<.66?'2ЭС6':'ВЛ10';
- for(const spread of [152,194,228,256]){
-  const z=front-d*(AI_VIEW4+spread),km=z/WORLD_PER_KM*j.dir;
+ // Staffed stations may get the same one extra service sooner, but only
+ // from an off-camera point on a fully clear opposing approach.
+ const remote=[AI_VIEW4+152,AI_VIEW4+194,AI_VIEW4+228,AI_VIEW4+256];
+ const gaps=st.op||d>0?remote:[1510,1810,2180,2510,...remote];
+ for(const gap of gaps){
+  const z=front-d*gap,km=z/WORLD_PER_KM*j.dir;
   if((center-z)*d<300)continue;
   const last=stops.filter(q=>!q.op&&(km-q.km)*geo>.35).sort((a,b)=>(b.km-a.km)*geo)[0];
   const next=st.op?stops.filter(q=>!q.op&&(q.km-st.km)*geo>.30).sort((a,b)=>(a.km-b.km)*geo)[0]:st;
@@ -12347,8 +12358,7 @@ function admitIdleService322(st,slot){
    if(passenger)configureCommuter040(b,plan);else{configureBotRoute4(b);decorateBot12(b,st.id);b.dwellTarget=16+Math.floor(phase*18)}
    if(d>0&&(!terminal||Math.abs(b.arriveLane-playerRouteLane11(center))<3.35||
     [playerRoute11.stationId===st.id?playerRoute11.lane:null,S.job.reception035?.lane].some(l=>Number.isFinite(l)&&Math.abs(l-b.arriveLane)<3.35)))continue;
-   if(!trafficPortalAllowed037(b)||!botRailInvariant4(b)||!botConsistOnPhysicalRail1212(b)||
-      spawnBotConflict129(b,42)||!alifeHiddenAtPortal318(b,front))continue;
+   if(!idlePortalFits324(b,front,gap>AI_VIEW4)||!botRailInvariant4(b)||!botConsistOnPhysicalRail1212(b)||spawnBotConflict129(b,42))continue;
    const end=st.op?center+d*185:center+d*(terminal?145:90);
    if(!commuterPathClear040(b,z,end))continue;
    if(!st.op&&passingRoadOccupied203(st,b.arriveLane,b))continue;
@@ -12364,10 +12374,10 @@ function updateIdleStation322(){
  const st=idleStation322();
  if(!st){t.idleWatch322=null;return}
  const q=t.idleWatch322;
- if(!q||q.station!==st.id){t.idleWatch322={station:st.id,next:now+8,slot:0};return}
+ if(!q||q.station!==st.id){t.idleWatch322={station:st.id,next:now+(st.op?8:5),slot:0};return}
  if(now<q.next)return;
  const b=admitIdleService322(st,q.slot);
- q.next=now+(b?(st.op?82:62):11);if(b)q.slot++
+ q.next=now+(b?(st.op?82:62):(st.op?11:8));if(b)q.slot++
 }
 updateTraffic=function(dt){yardUpdateBase045(dt);lookAheadYards045();updateIdleStation322()};
 

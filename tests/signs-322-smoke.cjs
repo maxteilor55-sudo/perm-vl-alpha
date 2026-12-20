@@ -15,7 +15,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
    S.job.dir=dir;
    const places=stationSignPlaces321(st,dir),names=places.filter(x=>!x.led),boards=places.filter(x=>x.led);
    if(names.length!==2||!st.name||names.some(p=>p.w>10||p.h>1.3))bad.push(['name',st.id,dir]);
-   if(boards.length!==([0,68].includes(st.id)?2:0))bad.push(['terminalBoard',st.id,dir]);
+   if(boards.length!==(st.id===0?2:st.id===68?1:0))bad.push(['terminalBoard',st.id,dir]);
    for(const a of places){
     if(a.attached)attached++;
     if(![a.x,a.y,a.z,a.w,a.h,a.ax,a.az].every(Number.isFinite))bad.push(['finite',st.id,dir,a]);
@@ -30,7 +30,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
      if(!terminalBoardSolid323(f,boxes,dir,st))bad.push(['structureOrRailOverlap',st.id,dir,f]);
      const nearRail=Math.min(...clearanceRails034(f.z,dir,st).map(x=>Math.abs(f.x-x)));
      if(nearRail>8||nearRail<2.1)bad.push(['farFromPlatform',nearRail]);
-     minNormal=Math.min(minNormal,Math.abs(f.az));
+     const yaw=trackYaw(f.z);minNormal=Math.min(minNormal,f.az*Math.cos(yaw)+f.ax*Math.sin(yaw));
     }
    }
    signs+=names.length;led+=boards.length;
@@ -51,11 +51,14 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
    const departure=terminalBoardDepartures323(st);
    if(departure.length!==1||departure[0].destination!==stops[destination].name||departure[0].track!==2||departure[0].seconds!==20)
     bad.push(['departures',departure]);
+   traffic4.bots.at(-1).serviceOrigin=st.id;
+   if(stationBoardRows321(st).some(row=>row.serviceNo==='6812'))bad.push(['ownStationArrival',st.id]);
+   if(terminalBoardDepartures323(st).length!==1)bad.push(['originMustStillDepart',st.id]);
    traffic4.bots.at(-1).terminal040=true;if(terminalBoardDepartures323(st).length)bad.push(['terminalCanNotDepart',st.id]);
    traffic4.bots=[];if(stationBoardRows321(st).length||terminalBoardDepartures323(st).length)bad.push(['phantom',st.id]);
   }
   return {signs,led,actual,delay,attached,minNormal,bad};
  });
- assert.deepEqual(errors,[]);assert.deepEqual(stats.bad,[],JSON.stringify(stats));assert.equal(stats.signs,276);assert.equal(stats.led,8);assert.equal(stats.actual,4);assert.equal(stats.delay,4);assert(stats.attached>0);assert(stats.minNormal>.90);console.log(JSON.stringify(stats));
+ assert.deepEqual(errors,[]);assert.deepEqual(stats.bad,[],JSON.stringify(stats));assert.equal(stats.signs,276);assert.equal(stats.led,6);assert.equal(stats.actual,4);assert.equal(stats.delay,4);assert(stats.attached>0);assert(stats.minNormal>.999999);console.log(JSON.stringify(stats));
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
